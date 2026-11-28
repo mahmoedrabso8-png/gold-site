@@ -13,6 +13,7 @@ export function historyCsv(data, cur, asOf) {
   return ['date,currency,karat_24_per_gram,karat_22_per_gram,karat_21_per_gram,karat_18_per_gram', ...rows.map(p => [p.day, cur, ...KS.map(k => f2(p.value * k / 24))].join(','))].join('\n') + '\n';
 }
 const pc = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+export function commentaryFor(data, market, L, asOf, karat, live) { return historyCommentary(historySeries(data, market.currency, 24, '30', asOf), market.currency, L, karat, live); }
 export function historyCommentary(rows, cur, L, karat, live) {
   if (rows.length < 5) return '';
   const k = karat / 24, last = rows.at(-1), first = rows[0], en = L === 'en';
@@ -34,9 +35,9 @@ export function historyCommentary(rows, cur, L, karat, live) {
   }
   return `<div class="history-commentary">${out}</div>`;
 }
-export function historyTable30(data, market, L, asOf, karat = 24, live = null) {
+export function historyTable30(data, market, L, asOf, karat = 24, live = null, noComm = false) {
   const t = TXT[L], cur = market.currency, rows = historySeries(data, cur, 24, '30', asOf);
   if (rows.length < 2) return '';
   const body = rows.slice().reverse().map(p => `<tr><td dir="ltr">${p.day}</td>${KS.map(k => `<td class="n" dir="ltr">${nf(p.value * k / 24)}</td>`).join('')}</tr>`).join('');
-  return `<div class="history-table30"><h3>${t.h}</h3>${historyCommentary(rows, cur, L, karat, live)}<div class="table-wrap"><table class="data-table"><caption>${t.cap(cur)}</caption><thead><tr><th scope="col">${t.date}</th>${KS.map(k => `<th scope="col">${t.k(k)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div><p class="note">${t.note} <a href="${csvPath(cur)}" download>${t.csv}</a></p></div>`;
+  return `<div class="history-table30"><h3>${t.h}</h3>${noComm ? '' : historyCommentary(rows, cur, L, karat, live)}<div class="table-wrap"><table class="data-table"><caption>${t.cap(cur)}</caption><thead><tr><th scope="col">${t.date}</th>${KS.map(k => `<th scope="col">${t.k(k)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div><p class="note">${t.note} <a href="${csvPath(cur)}" download>${t.csv}</a></p></div>`;
 }
