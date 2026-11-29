@@ -15,6 +15,7 @@ import { loadCountryHistory } from './history-data.mjs';
 import { historySection } from './history-core.mjs';
 import { historyTable30, historyCsv, commentaryFor } from './history-table.mjs';
 import { ARTICLES, ARTICLES_EN } from './articles.mjs';
+import { fillArticleTokens } from './articles-ar3.mjs';
 import { priceState, priceLabel } from './price-state.mjs';
 
 const SITE   = 'https://www.maelumatii.com';
@@ -384,6 +385,7 @@ function layout(p, ctx) {
   <meta name="twitter:image" content="${SITE}/icons/og-image-v2.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#e8b800" />
+  ${(L==='ar'&&p.slug===''&&!p.file)?`<meta name='impact-site-verification' value='ee223c5b-b180-4a88-be01-07f2f845a6a9'>`:''}
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -468,6 +470,7 @@ if (process.env.FAKE_PRICE) { price.g24 = +process.env.FAKE_PRICE; price.at = ne
 const ctx = makeCtx(price, daily, { ag, fx });
 ctx.agSourceAt=agSourceAt;ctx.fxSourceAt=fxSourceAt;
 ctx.countryHistory = await loadCountryHistory(TODAY);
+fillArticleTokens(ARTICLES, ctx.countryHistory, TODAY);
 console.log('price 24k:', price.g24 ? price.g24.toFixed(2) : 'n/a', '| days in archive:', daily.length);
 
 await fs.rm(OUT, { recursive: true, force: true });
