@@ -391,6 +391,7 @@ function layout(p, ctx) {
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="${tr ? 'Altın' : L === 'hi' ? 'सोना' : L === 'ur' ? 'سونا' : L === 'id' ? 'Emas' : L === 'bn' ? 'সোনা' : L === 'tl' ? 'Ginto' : L === 'ms' ? 'Emas' : en ? 'Gold Prices' : 'ذهب الإمارات'}" />
   <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="/icons/icon-96x96.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -516,6 +517,7 @@ for (const s of [72, 96, 128, 144, 152, 192, 384, 512]) {
   await place(f, ['static/icons', 'icons', '.'], path.join(OUT, 'icons', f));
 }
 await place('og-image-v2.png', ['static/icons', 'icons', '.'], path.join(OUT, 'icons', 'og-image-v2.png'));
+await place('favicon.ico', ['.'], path.join(OUT, 'favicon.ico'));
 
 // رقم نسخة من محتوى الملف نفسه: أي تعديل في السكريبت أو التصميم يغيّر الرابط، فالمتصفح يجيب النسخة الجديدة فوراً
 const hashOf = async f => crypto.createHash('md5').update(await fs.readFile(path.join(OUT, 'assets', f))).digest('hex').slice(0, 10);
