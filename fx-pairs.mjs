@@ -29,7 +29,7 @@ export function fxPairPages(ctx) {
     const table = `<div class="table-wrap"><table class="data-table"><caption>سعر ${A.n} مقابل ${B.n}: آخر ${s.length} لقطة يومية</caption><thead><tr><th scope="col">التاريخ</th><th scope="col">1 ${A.s} بال${B.s}</th></tr></thead><tbody>${s.slice().reverse().map(x => `<tr><td dir="ltr">${x.day}</td><td class="n" dir="ltr">${F(x.v, dp)}</td></tr>`).join('')}</tbody></table></div>`;
     const conv = [1, 10, 100, 1000, 5000].map(w => `<tr><td class="n" dir="ltr">${F(w, 0)} ${A.s}</td><td class="n" dir="ltr">${F(R(w * r, 2), 2)} ${B.s}</td><td class="n" dir="ltr">${F(w, 0)} ${B.s}</td><td class="n" dir="ltr">${F(R(w * inv, 2), 2)} ${A.s}</td></tr>`).join('');
     const rel = FX_PAIRS.filter(([x, y]) => (x === a || y === a || x === b || y === b) && !(x === a && y === b)).slice(0, 8).map(([x, y]) => `<a href="/${slugOf(x, y)}/">${CUR[x].s} إلى ${CUR[y].s}</a>`).join(' · ');
-    const title = `سعر ${A.n} مقابل ${B.n} اليوم | تحويل ${A.s} إلى ${B.s}`;
+    const title = `تحويل ${A.s} إلى ${B.s} | سعر ${A.n} مقابل ${B.n}`;
     return {
       lang: 'ar', fixed: true, slug: slugOf(a, b), lastmod: last.day, title,
       desc: `سعر ${A.n} مقابل ${B.n} اليوم كسعر مرجعي يومي مؤرخ بتاريخ ${last.day}، مع جدول تحويل وحاسبة وجدول آخر ${s.length} يوماً. ليس سعر بنك أو صرافة.`,
