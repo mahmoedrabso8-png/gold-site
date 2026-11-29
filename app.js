@@ -209,7 +209,7 @@ function renderChange(pct,baselineAt,baseDay){
   $$('[data-chg]').forEach(el=>{
     const dir=pct>0.005?'up':pct<-0.005?'dn':'fl';
     el.className='chg '+dir;
-    el.textContent=(dir==='up'?'▲ ':dir==='dn'?'▼ ':'● ')+Math.abs(pct).toFixed(2)+'%'+(EN?(baseDay?(EN?' vs close of ':' مقارنة بإغلاق ')+baseDay:(EN?' vs stored quote':' مقارنة بآخر سعر مسجّل')));
+    el.textContent=(dir==='up'?'▲ ':dir==='dn'?'▼ ':'● ')+Math.abs(pct).toFixed(2)+'%'+(baseDay?(EN?' vs close of ':' مقارنة بإغلاق ')+baseDay:(EN?' vs stored quote':' مقارنة بآخر سعر مسجّل'));
     el.title=baseDay?(EN?'Stored daily close (Dubai archive), not rolling 24h: ':'إغلاق يومي محفوظ (أرشيف دبي) وليس 24 ساعة متحركة: ')+baseDay:(EN?'Stored baseline: ':'المرجع المحفوظ: ')+(baselineAt?dubaiTime(baselineAt):'—');el.hidden=false;
   });
 }
