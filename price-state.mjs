@@ -16,6 +16,6 @@ export function priceState(quote,now=Date.now()){
 export function priceLabel(state,lang='en',sourceAt){
  const labels=lang==='ar'?{LIVE:'LIVE · سعر مرجعي حديث',DELAYED:'DELAYED · سعر مرجعي متأخر',STALE:'STALE · آخر سعر محفوظ، ليس مباشراً',UNAVAILABLE:'UNAVAILABLE · السعر غير متاح',CLOSED:'آخر إغلاق · السوق العالمي مغلق في عطلة الأسبوع، وهذا آخر سعر مرجعي'}:{LIVE:'LIVE · recent reference quote',DELAYED:'DELAYED · delayed reference quote',STALE:'STALE · saved quote, not live',UNAVAILABLE:'UNAVAILABLE · no quote available',CLOSED:'LAST CLOSE · global gold market closed for the weekend, last reference quote'};
  let out=labels[state]||labels.UNAVAILABLE;
- if(state==='CLOSED'){const t=epoch(sourceAt);if(t){try{out+=' · '+new Intl.DateTimeFormat(lang==='ar'?'ar-EG':'en-GB',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'}).format(new Date(t))+(lang==='ar'?' بتوقيت القاهرة':' Cairo time');}catch(e){}}}
+ if(state==='CLOSED'){const t=epoch(sourceAt);if(t){try{out+=' · '+new Intl.DateTimeFormat(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'}).format(new Date(t))+(lang==='ar'?' بتوقيت القاهرة':' Cairo time');}catch(e){}}}
  return out;
 }
