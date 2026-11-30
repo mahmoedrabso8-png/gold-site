@@ -368,3 +368,8 @@ select:focus-visible{outline:2px solid var(--g5);outline-offset:2px}
 
 .crumbs a{text-decoration:underline;text-underline-offset:2px}
 @media(max-width:720px){body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}#chat-widget{bottom:calc(12px + env(safe-area-inset-bottom))}.tg-float{bottom:calc(12px + env(safe-area-inset-bottom))}body.field-focus #chat-widget:not(.open),body.field-focus .tg-float{opacity:0;pointer-events:none;transform:translateY(14px)}}
+
+/* Tap targets: at least 24px high (WCAG 2.2 target size). Padding on inline links does not change line layout. */
+p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,.crumbs a,.country-alert-link a{padding-block:5px}
+.footer-links a{display:inline-block;min-height:24px;padding-block:2px;box-sizing:border-box}
+.section-heading a,a.text-link{display:inline-flex;align-items:center;min-height:24px}
