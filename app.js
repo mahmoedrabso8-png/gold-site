@@ -86,13 +86,17 @@ async function getPrice(){
   let cached=null;
   try{cached=await latestRow();}catch(e){}
   const stored=cached?{g24:+cached.price_24k,at:cached.raw_json?.sourceAt||cached.fetched_at,sourceAt:cached.raw_json?.sourceAt||null,storedAt:cached.fetched_at,fetchedAt:new Date().toISOString()}:null;
-  if(stored&&['LIVE','CLOSED'].includes(priceState(stored).state))return stored;
+  // Sanity check: the stored row is public-writable, so ignore it when it is far from the price baked into this page at build time.
+  const ref=+(window.__G||0),sane=!!stored&&Number.isFinite(stored.g24)&&stored.g24>0&&(!(ref>0)||Math.abs(stored.g24/ref-1)<=0.10);
+  if(stored&&!sane){console.warn('Stored price rejected: too far from the reference');}
+  if(stored&&sane&&['LIVE','CLOSED'].includes(priceState(stored).state))return stored;
   try{
     const live=await fetchLive();
     saveRow(live.g24,live.usd,live.sourceAt).catch(()=>{});
     return live;
   }catch(e){
-    if(stored) return stored;
+    if(stored&&sane) return stored;
+    if(stored&&window.__QUOTE&&ref>0)return {g24:ref,at:window.__QUOTE.sourceAt||null,sourceAt:window.__QUOTE.sourceAt||null,fetchedAt:new Date().toISOString(),storedAt:null};
     throw e;
   }
 }
