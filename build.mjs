@@ -370,8 +370,8 @@ function layout(p, ctx) {
   <title>${esc(p.title)}</title>
   <meta name="description" content="${esc(trimDesc(p.desc))}" />
   <meta name="robots" content="${p.noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large'}" />
-  <link rel="canonical" href="${self}" />
-  ${altLinks}
+  ${p.slug==='404'&&p.file?'':`<link rel="canonical" href="${self}" />
+  ${altLinks}`}
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${self}" />
   <meta property="og:title" content="${esc(p.title)}" />
