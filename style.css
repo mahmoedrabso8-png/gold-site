@@ -375,3 +375,9 @@ select:focus-visible{outline:2px solid var(--g5);outline-offset:2px}
 p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,.crumbs a,.country-alert-link a{padding-block:5px}
 .footer-links a{display:inline-block;min-height:24px;padding-block:2px;box-sizing:border-box}
 .section-heading a,a.text-link{display:inline-flex;align-items:center;min-height:24px}
+.bullion-strip{margin:20px 0}.bullion-strip .section-heading{margin-bottom:14px}.bullion-strip h2{margin:0;border:0;padding:0;font-size:1.15rem}
+.bullion-pills{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0 8px}
+.bullion-pill{display:flex;flex-direction:column;gap:4px;padding:12px;background:var(--bc2);border:1px solid var(--bb);border-radius:12px;text-decoration:none;color:var(--t1);min-height:44px}
+.bullion-pill:hover{border-color:var(--g5)}
+.bullion-pill span{font-size:.76rem;color:var(--t2)}.bullion-pill strong{font-size:.98rem;direction:ltr;text-align:start;color:var(--g3)}.bullion-pill small{font-size:.7rem;color:var(--t3)}
+@media(max-width:800px){.bullion-pills{grid-template-columns:repeat(2,minmax(0,1fr))}}

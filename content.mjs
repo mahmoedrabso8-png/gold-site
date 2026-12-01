@@ -11,7 +11,7 @@ import { silverCountryPages } from './silver-content.mjs';
 import { euroCountryNote } from './euro-country-notes.mjs';
 import { quoteToolPages } from './quote-tools-content.mjs';
 import { portfolioPages } from './portfolio-content.mjs';
-import { homeTools, homeMarkets } from './home-components.mjs';
+import { homeTools, homeMarkets, bullionStrip } from './home-components.mjs';
 import { articleLibrary, articleBody, relatedArticles } from './article-discovery.mjs';
 import { weightPages } from './weight-content.mjs';
 import { resalePages } from './resale-content.mjs';
@@ -172,6 +172,7 @@ export function pages(ctx) {
     desc: 'سعر الذهب اليوم في الإمارات ودبي بالدرهم لعيار 24 و22 و21 و18 للغرام. ' + 'وقت المصدر وحالة السعر، مع الأونصة والسبائك والحاسبة.',
     body: `${hero('سعر الذهب اليوم في الإمارات بالدرهم', 'سعر غرام الذهب الخام لعيار 24 و22 و21 و18 بالدرهم الإماراتي والدولار', 'ar')}
 ${errBox}${karatCards('ar')}${metaRow('ar')}
+${bullionStrip('ar',ctx)}
 ${homeTools('ar',ctx)}
 <section class="card-section"><h2>جدول أسعار الذهب في الإمارات اليوم</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>العيار</th><th>الغرام (درهم)</th><th>الغرام (دولار)</th><th>10 غرام (درهم)</th><th>التولة (درهم)</th><th>الأونصة (درهم)</th></tr></thead><tbody>
@@ -210,6 +211,7 @@ ${sources('ar')}`,
     desc: 'Today\'s gold rate in the UAE and Dubai in AED, with source time: 24K, 22K, 21K and 18K per gram, tola and ounce, plus gold bar prices and a gold calculator.',
     body: `${hero('Gold Rate in UAE Today', '24K, 22K, 21K and 18K gold price per gram in UAE dirhams (AED) and US dollars', 'en')}
 ${errBox}${karatCards('en')}${metaRow('en')}
+${bullionStrip('en',ctx)}
 ${homeTools('en',ctx)}
 <section class="card-section"><h2>UAE gold price table today</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>Karat</th><th>1 gram (AED)</th><th>1 gram (USD)</th><th>10 grams (AED)</th><th>1 tola (AED)</th><th>1 ounce (AED)</th></tr></thead><tbody>
