@@ -72,9 +72,9 @@ a.karat-card:hover{transform:translateY(-3px);border-color:rgba(233,184,0,.5);bo
 .btn-sm:disabled{opacity:.5;cursor:wait}
 .share-row{display:flex;flex-wrap:wrap;gap:10px}
 .share-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:var(--rmd);font-size:.85rem;font-weight:700;text-decoration:none;border:1px solid var(--bb)}
-.share-btn.wa{background:rgba(37,211,102,.12);border-color:rgba(37,211,102,.35);color:#1da851}
+.share-btn.wa{background:rgba(37,211,102,.12);border-color:rgba(37,211,102,.35);color:#3fd278}
 .share-btn.wa:hover{border-color:#25d366}
-.share-btn.tg{background:rgba(34,158,217,.12);border-color:rgba(34,158,217,.35);color:#1d8bc2}
+.share-btn.tg{background:rgba(34,158,217,.12);border-color:rgba(34,158,217,.35);color:#4db3ea}
 .share-btn.tg:hover{border-color:#229ed9}
 .share-btn.join{background:rgba(233,184,0,.12);border-color:rgba(233,184,0,.4);color:var(--g4)}
 .share-btn.join:hover{border-color:var(--g4)}
@@ -390,3 +390,6 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
 .bullion-pill:hover{border-color:var(--g5)}
 .bullion-pill span{font-size:.76rem;color:var(--t2)}.bullion-pill strong{font-size:.98rem;direction:ltr;text-align:start;color:var(--g3)}.bullion-pill small{font-size:.7rem;color:var(--t3)}
 @media(max-width:800px){.bullion-pills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+:root[data-theme=light] .share-btn.wa{color:#147a39}
+:root[data-theme=light] .share-btn.tg{color:#0b6a9c}
