@@ -452,6 +452,56 @@ if(chatFab&&chatPanel){
   /* رفع الزر فوق بانر التثبيت عند ظهوره */
   new MutationObserver(()=>document.body.classList.toggle('ib',!!document.getElementById('install-banner'))).observe(document.body,{childList:true});
 }
+
+/* ── تحميل بطاقة السعر اليومية كصورة PNG ── */
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.card-dl');
+  if(!btn||!G.g24)return;
+  const cur=PAGE_CUR||effCur()||'AED',r=rate(cur)||AED,dec=DEC[cur]??2;
+  const g24=G.g24/AED*r,h1=($('h1')?.textContent||'').trim();
+  const c=document.createElement('canvas');c.width=1080;c.height=580;
+  const x=c.getContext('2d');
+  const bg=x.createLinearGradient(0,0,1080,580);bg.addColorStop(0,'#111319');bg.addColorStop(1,'#1c1708');
+  x.fillStyle=bg;x.fillRect(0,0,1080,580);
+  x.strokeStyle='rgba(233,184,0,.45)';x.lineWidth=3;x.strokeRect(24,24,1032,532);
+  x.fillStyle='#e9b800';x.font='bold 38px Cairo,system-ui,sans-serif';x.textAlign='center';
+  x.fillText(h1||(EN?'Gold Prices Today':'أسعار الذهب اليوم'),540,92);
+  x.fillStyle='#a8b0bf';x.font='22px Cairo,system-ui,sans-serif';
+  const dt=new Date().toLocaleDateString(EN?'en-GB':'ar-AE',{year:'numeric',month:'short',day:'numeric'});
+  x.fillText((EN?'Currency: ':'العملة: ')+cur+'  |  '+dt,540,136);
+  const ks=[24,22,21,18];
+  ks.forEach((k,i)=>{
+    const bx=64+i*245,by=180,bw=220,bh=240;
+    x.fillStyle='rgba(255,255,255,.04)';x.fillRect(bx,by,bw,bh);
+    x.strokeStyle=k===21?'#e9b800':'rgba(255,255,255,.14)';x.lineWidth=2;x.strokeRect(bx,by,bw,bh);
+    x.fillStyle='#e9b800';x.font='bold 28px Cairo,system-ui,sans-serif';
+    x.fillText(EN?(k+'K Gold'):('عيار '+k),bx+bw/2,by+62);
+    x.fillStyle='#ffffff';x.font='bold 38px system-ui,sans-serif';
+    x.fillText(fmt(g24*k/24,dec),bx+bw/2,by+142);
+    x.fillStyle='#9aa3b2';x.font='22px Cairo,system-ui,sans-serif';
+    x.fillText(cur+(EN?' / g':' / غرام'),bx+bw/2,by+195);
+  });
+  x.fillStyle='#e9b800';x.font='bold 26px system-ui,sans-serif';
+  x.fillText('www.maelumatii.com',540,505);
+  const a=document.createElement('a');a.download='gold-price-'+cur.toLowerCase()+'.png';
+  a.href=c.toDataURL('image/png');a.click();
+});
+
+/* ── مُنشئ كود تضمين الويدجت ── */
+const gwCity=$('#gw-city'),gwTheme=$('#gw-theme');
+if(gwCity&&gwTheme){
+  const updW=()=>{
+    const opt=gwCity.options[gwCity.selectedIndex],sl=gwCity.value,name=opt.textContent,th=gwTheme.value,lg=EN?'en':'ar';
+    const base=(lg==='en'?'/en/':'/')+(sl==='uae'?'':sl+'/');
+    const src='https://www.maelumatii.com/widget/?country='+encodeURIComponent(sl)+'&lang='+lg+'&theme='+th;
+    $('#gw-prev').src='/widget/?country='+encodeURIComponent(sl)+'&lang='+lg+'&theme='+th;
+    $('#gw-code').value='<iframe src="'+src+'" width="100%" height="215" style="max-width:440px;border:0;border-radius:14px" loading="lazy" title="'+name+'"></iframe>\n<p style="font-size:12px;margin:4px 0">'+(EN?'Live gold prices in ':'أسعار الذهب اليوم في ')+name+' — <a href="https://www.maelumatii.com'+base+'" target="_blank" rel="noopener">'+(EN?'Maelumatii':'معلوماتي')+'</a></p>';
+  };
+  gwCity.addEventListener('change',updW);gwTheme.addEventListener('change',updW);
+  const cp=$('#gw-copy');
+  if(cp)cp.addEventListener('click',()=>{const ta=$('#gw-code');ta.select();(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.resolve(document.execCommand('copy'))).then(()=>{const t=cp.textContent;cp.textContent=EN?'✓ Copied':'✓ تم النسخ';setTimeout(()=>{cp.textContent=t;},1800);});});
+  updW();
+}
 })();
 
 try{const tgf=document.querySelector('.tg-float'),rb=document.getElementById('refresh');if(tgf&&rb&&'IntersectionObserver'in window){new IntersectionObserver(es=>{tgf.classList.toggle('tg-away',es[0].isIntersecting);},{threshold:0}).observe(rb);}}catch(e){}

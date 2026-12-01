@@ -162,6 +162,7 @@ export function pages(ctx) {
     return `<section class="card-section share-section"><h2>${en ? 'Share & follow' : 'شارك وتابع'}</h2><div class="share-row">
 <a class="share-btn wa" href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">${en ? 'Share on WhatsApp' : 'مشاركة واتساب'}</a>
 <a class="share-btn tg" href="https://t.me/share/url?url=${u}&text=${t}" target="_blank" rel="noopener">${en ? 'Share on Telegram' : 'مشاركة تيليجرام'}</a>
+<button type="button" class="share-btn card-dl" data-dl-card="${en ? 'en' : 'ar'}">🖼 ${en ? 'Download price card (PNG)' : 'تحميل بطاقة السعر (صورة)'}</button>
 <a class="share-btn join" href="${TG_CHANNEL}" target="_blank" rel="noopener">📢 ${en ? 'Daily gold prices on our Telegram channel' : 'أسعار الذهب يومياً على قناتنا في تيليجرام'}</a>
 </div></section>`;
   };
@@ -193,6 +194,7 @@ ${AD}
 <p>تُعدّ <strong>الإمارات</strong> من أكبر مراكز تجارة الذهب في العالم، ويشتهر <strong>سوق الذهب في ديرة بدبي</strong> وسوق الذهب في الشارقة بتنوع المحلات وتنافس الأسعار. تتحدد <strong>أسعار الذهب في الإمارات</strong> على أساس السعر العالمي للأونصة بالدولار، ولأن الدرهم مربوط بالدولار عند 3.6725 فإن حركة السعر المحلي تتبع السوق العالمية مباشرة.</p>
 <p>يُتداول الذهب بعدة عيارات: <a href="/gold-24k/">عيار 24</a> للسبائك والادخار، و<a href="/gold-22k/">عيار 22</a> المنتشر في المجوهرات الهندية، و<a href="/gold-21k/">عيار 21</a> الأكثر طلباً في المجوهرات الخليجية، و<a href="/gold-18k/">عيار 18</a> لمجوهرات الألماس.</p>
 <p>قبل الشراء احسب السعر النهائي بالمصنعية والضريبة من <a href="/gold-calculator/">حاسبة الذهب</a>، وإذا كنت تملك ذهباً بلغ النصاب فاحسب زكاته من <a href="/zakat-calculator/">حاسبة زكاة الذهب</a>. ويمكنك متابعة تغيّر السعر يوماً بيوم في <a href="/history/">أرشيف أسعار الذهب</a>.</p></div></section>
+${share('ar', '', 'سعر الذهب اليوم في الإمارات بالدرهم')}
 ${sources('ar')}`,
     faq: [
       ['كم سعر غرام الذهب عيار 21 في الإمارات اليوم؟', 'يظهر سعر غرام عيار 21 محدَّثاً في أعلى الصفحة بالدرهم والدولار، وتظهر حالة حداثته ووقت مصدره. وهو سعر الذهب الخام بدون مصنعية أو ضريبة.'],
@@ -230,6 +232,7 @@ ${AD}
 <p>The <strong>UAE</strong> is one of the world's biggest gold trading hubs, and the <strong>Deira Gold Souk in Dubai</strong> and the Sharjah gold souk are known for competitive prices. Because the dirham is pegged to the US dollar at 3.6725, the <strong>gold rate in Dubai</strong> moves directly with the global ounce price.</p>
 <p>Gold is sold in several karats: <a href="/en/gold-24k/">24K</a> for bars and savings, <a href="/en/gold-22k/">22K</a> — the most popular choice for Indian jewellery — <a href="/en/gold-21k/">21K</a> for Gulf-style jewellery and <a href="/en/gold-18k/">18K</a> for diamond pieces.</p>
 <p>Before you buy, work out the final price including making charges and VAT with the <a href="/en/gold-calculator/">gold calculator</a>, and compare <a href="/en/gold-bars/">gold bar prices</a> if you are buying for investment.</p></div></section>
+${share('en', '', 'Gold Rate in UAE Today')}
 ${sources('en')}`,
     faq: [
       ['What is the gold rate today in the UAE?', 'The live gold rate per gram in AED is at the top of this page for 24K, 22K, 21K and 18K, with its source time and freshness status. It is the raw gold price before making charges and 5% VAT.'],
@@ -2198,6 +2201,82 @@ ${share('en', `articles/${a.slug}`, a.h1)}`,
     title: 'لا يوجد اتصال | Offline', desc: 'لا يوجد اتصال بالإنترنت',
     body: `<div class="hero"><h1>لا يوجد اتصال بالإنترنت</h1><p class="hero-sub">You are offline — prices will refresh when you reconnect.</p></div>
 <section class="card-section"><p class="prose">افتح <a href="/">الصفحة الرئيسية</a> لعرض آخر سعر محفوظ على جهازك.</p></section>` });
+
+  {
+    const wMarkets = JSON.stringify(Object.fromEntries(ctx.markets.map(m => [m.slug, { c: m.currency, a: m.ar, e: m.en }])));
+    const wFx = JSON.stringify({ AED: 3.6725, SAR: 3.75, QAR: 3.64, OMR: 0.3845, BHD: 0.376, JOD: 0.709, USD: 1, KWD: ctx.fx.KWD || 0.307, EGP: ctx.fx.EGP || 50, INR: ctx.fx.INR || 85, PKR: ctx.fx.PKR || 278, GBP: ctx.fx.GBP || 0.79, EUR: ctx.fx.EUR || 0.92, TRY: ctx.fx.TRY || 35 });
+    const g24Init = ctx.g24 ? ctx.g24.toFixed(4) : '320';
+    out.push({ lang: 'ar', fixed: true, raw: true, slug: 'widget', file: 'widget/index.html', noindex: true, noAds: true,
+      title: 'ويدجت أسعار الذهب — معلوماتي', desc: 'ويدجت مباشر لأسعار الذهب',
+      body: `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>ويدجت أسعار الذهب — معلوماتي</title>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('mael-theme')==='light'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#111319;color:#f3f4f6;padding:10px}
+body.lt{background:#f8fafc;color:#111827}.w{border:1px solid rgba(233,184,0,.35);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03)}body.lt .w{background:#fff}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.9rem;font-weight:800;color:#e9b800}body.lt .hd{color:#b45309}
+.cur{font-size:.75rem;color:#9ca3af;font-weight:600}.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.k{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 4px;text-align:center}body.lt .k{border-color:#e5e7eb}
+.kl{font-size:.72rem;color:#9ca3af}.kv{font-size:.95rem;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+.ft{margin-top:9px;display:flex;justify-content:space-between;font-size:.72rem;color:#9ca3af}.ft a{color:#e9b800;text-decoration:none;font-weight:700}body.lt .ft a{color:#b45309}</style></head><body>
+<div class="w"><div class="hd"><span id="w-ttl">أسعار الذهب اليوم</span><span class="cur" id="w-cur">AED</span></div>
+<div class="gr" id="w-grid"></div>
+<div class="ft"><span id="w-upd">—</span><a id="w-link" href="https://www.maelumatii.com/" target="_blank" rel="noopener">معلوماتي ←</a></div></div>
+<script>(function(){
+var MS=${wMarkets},FX=${wFx},G24=${g24Init},AED=3.6725,TROY=31.1035;
+var q=new URLSearchParams(location.search),ct=MS[q.get('country')]?q.get('country'):'uae',en=q.get('lang')==='en',lt=q.get('theme')==='light';
+if(en){document.documentElement.lang='en';document.documentElement.dir='ltr';}
+if(lt)document.body.classList.add('lt');
+var m=MS[ct],cur=m.c;
+document.getElementById('w-ttl').textContent=(en?'Gold Rate: ':'سعر الذهب: ')+(en?m.e:m.a);
+document.getElementById('w-cur').textContent=cur+(en?' / g':' / غرام');
+var lnk=document.getElementById('w-link');
+lnk.href='https://www.maelumatii.com'+(en?'/en':'')+(ct==='uae'?'/':'/'+ct+'/');
+lnk.textContent=en?'maelumatii.com →':'معلوماتي لأسعار الذهب ←';
+function draw(){
+  var r=FX[cur]||AED,base=G24/AED*r,dec=r<10?3:(r>20?0:2);
+  document.getElementById('w-grid').innerHTML=[24,22,21,18].map(function(k){
+    var v=(base*k/24).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+    return '<div class="k"><div class="kl">'+(en?k+'K':'عيار '+k)+'</div><div class="kv">'+v+'</div></div>';
+  }).join('');
+}
+draw();
+Promise.all([fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;}),
+  fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).catch(function(){return null;})]).then(function(res){
+  if(res[1]&&res[1].rates)Object.assign(FX,res[1].rates);
+  if(res[0]&&res[0].price>500){G24=res[0].price*AED/TROY;document.getElementById('w-upd').textContent=new Date().toLocaleTimeString(en?'en-US':'ar-AE',{hour:'2-digit',minute:'2-digit'});}
+  draw();
+});
+})();</script></body></html>` });
+
+    const arSet = new Set(['saudi','kuwait','qatar','oman','bahrain','egypt','iraq','jordan','morocco','algeria','lebanon','tunisia','libya','yemen']);
+    const arOpts = ctx.markets.filter(m => m.slug === 'uae' || arSet.has(m.slug)).map(m => `<option value="${m.slug}">${m.ar} (${m.currency})</option>`).join('');
+    const enOpts = ctx.markets.map(m => `<option value="${m.slug}">${m.en} (${m.currency})</option>`).join('');
+    out.push({ lang: 'ar', slug: 'embed', alt: true, lastmod: TODAY, noAds: true,
+      title: 'تضمين ويدجت أسعار الذهب اليوم في موقعك | معلوماتي',
+      desc: 'أضف ويدجت أسعار الذهب المباشرة عيار 24 و22 و21 و18 لأي دولة عربية أو عالمية إلى موقعك أو مدونتك بكود iframe مجاني وخفيف.',
+      body: `<div class="hero"><h1>تضمين ويدجت أسعار الذهب في موقعك</h1><p class="hero-sub">احصل على كود مجاني وخفيف يعرض أسعار الذهب المباشرة محدثة تلقائياً في موقعك أو مدونتك</p></div>
+<section class="card-section"><div class="embed-grid">
+<div class="embed-ctl">
+<div><label for="gw-city">الدولة / العملة</label><select id="gw-city">${arOpts}</select></div>
+<div><label for="gw-theme">المظهر</label><select id="gw-theme"><option value="dark">داكن (متناسق مع ألوان الذهب)</option><option value="light">فاتح</option></select></div>
+<div><label for="gw-code">كود التضمين (HTML)</label><textarea id="gw-code" readonly></textarea></div>
+<div><button type="button" class="share-btn card-dl" id="gw-copy">📋 نسخ كود التضمين</button></div>
+</div>
+<div><label style="font-size:.86rem;font-weight:700;color:var(--t2);display:block;margin-bottom:6px">معاينة مباشرة</label><iframe id="gw-prev" class="embed-frame" src="/widget/?country=uae&amp;lang=ar&amp;theme=dark" title="معاينة ويدجت أسعار الذهب" loading="lazy"></iframe></div>
+</div></section>` });
+    out.push({ lang: 'en', slug: 'embed', alt: true, lastmod: TODAY, noAds: true,
+      title: 'Embed Live Gold Price Widget on Your Website | Maelumatii',
+      desc: 'Add a lightweight live 24K, 22K, 21K and 18K gold ticker widget for UAE, Saudi Arabia, Egypt, India, USA and 40+ countries to your website for free.',
+      body: `<div class="hero"><h1>Embed Live Gold Price Widget</h1><p class="hero-sub">Add an automatically updating gold price ticker for 40+ countries to your blog or website in seconds</p></div>
+<section class="card-section"><div class="embed-grid">
+<div class="embed-ctl">
+<div><label for="gw-city">Country / Currency</label><select id="gw-city">${enOpts}</select></div>
+<div><label for="gw-theme">Theme</label><select id="gw-theme"><option value="dark">Dark (gold &amp; charcoal)</option><option value="light">Light</option></select></div>
+<div><label for="gw-code">Embed HTML snippet</label><textarea id="gw-code" readonly></textarea></div>
+<div><button type="button" class="share-btn card-dl" id="gw-copy">📋 Copy embed code</button></div>
+</div>
+<div><label style="font-size:.86rem;font-weight:700;color:var(--t2);display:block;margin-bottom:6px">Live preview</label><iframe id="gw-prev" class="embed-frame" src="/widget/?country=uae&amp;lang=en&amp;theme=dark" title="Live gold widget preview" loading="lazy"></iframe></div>
+</div></section>` });
+  }
 
   for(const p of out){
     if(['tr','hi','ur','id','bn','tl','ms'].includes(p.lang)){
