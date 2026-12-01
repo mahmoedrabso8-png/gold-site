@@ -22,7 +22,8 @@ const T=EN?{
 
 let G={g24:+(window.__G||0)||null,...(window.__QUOTE||{})};
 G.at=epoch(G.sourceAt);G.stale=!priceState(G).usable;
-function statusPrice(){const status=priceState(G);G.stale=!status.usable;document.querySelectorAll('[data-price-state]').forEach(el=>{el.dataset.priceState=status.state;el.textContent=priceLabel(status.state,document.documentElement.lang,status.sourceAt);});document.querySelectorAll('[data-provenance]').forEach(el=>{const t=epoch(G[el.dataset.provenance]);el.textContent=t?new Date(t).toLocaleString(EN?'en-GB':'ar-EG-u-nu-latn',{timeZoneName:'short'}):'—';});document.querySelectorAll('[data-fx-state]').forEach(el=>{const c=el.dataset.fxState,pegged=['AED','USD','SAR','QAR','OMR','BHD','JOD'].includes(c),ok=pegged||G.fxAt&&Date.now()-G.fxAt<=4*86400000&&G.fxAt-Date.now()<=120000&&G.fx?.[c]>0;el.textContent=pegged?(document.documentElement.lang==='ar'?'التحويل بسعر الربط الرسمي':'Pegged reference conversion'):(document.documentElement.lang==='ar'?(ok?'سعر الصرف المؤرخ متاح':'سعر الصرف قديم أو غير متاح، فلا نعتمد التحويل'):(ok?'Dated FX available':'FX stale or unavailable; conversion not usable'));});document.querySelectorAll('[data-asset-state]').forEach(el=>{if(el.dataset.assetState==='silver'){const s=priceState({g24:G.ag,sourceAt:G.agAt});el.textContent=(EN?'Silver: ':'الفضة: ')+priceLabel(s.state,EN?'en':'ar',s.sourceAt);el.dataset.state=s.state;}else{const ok=G.fxAt&&Date.now()-G.fxAt<=4*86400000&&G.fxAt-Date.now()<=120000;el.textContent=(EN?'Daily reference FX, not a bank/cash quote. ':'صرف مرجعي يومي، ليس سعر بنك أو سوق نقدي. ')+(ok?'DELAYED':'STALE');el.dataset.state=ok?'DELAYED':'STALE';}});return status;}
+let initialLoading=document.body?.dataset?.dollar!=='1'&&G.stale;
+function statusPrice(){const status=priceState(G);G.stale=!status.usable;const showLoading=initialLoading&&status.state==='STALE';document.querySelectorAll('[data-price-state]').forEach(el=>{el.dataset.priceState=showLoading?'LOADING':status.state;el.textContent=showLoading?T.load:priceLabel(status.state,document.documentElement.lang,status.sourceAt);});document.querySelectorAll('[data-provenance]').forEach(el=>{const t=epoch(G[el.dataset.provenance]);el.textContent=t?new Date(t).toLocaleString(EN?'en-GB':'ar-EG-u-nu-latn',{timeZoneName:'short'}):'—';});document.querySelectorAll('[data-fx-state]').forEach(el=>{const c=el.dataset.fxState,pegged=['AED','USD','SAR','QAR','OMR','BHD','JOD'].includes(c),ok=pegged||G.fxAt&&Date.now()-G.fxAt<=4*86400000&&G.fxAt-Date.now()<=120000&&G.fx?.[c]>0;el.textContent=pegged?(document.documentElement.lang==='ar'?'التحويل بسعر الربط الرسمي':'Pegged reference conversion'):(document.documentElement.lang==='ar'?(ok?'سعر الصرف المؤرخ متاح':'سعر الصرف قديم أو غير متاح، فلا نعتمد التحويل'):(ok?'Dated FX available':'FX stale or unavailable; conversion not usable'));});document.querySelectorAll('[data-asset-state]').forEach(el=>{if(el.dataset.assetState==='silver'){const s=priceState({g24:G.ag,sourceAt:G.agAt});el.textContent=(EN?'Silver: ':'الفضة: ')+priceLabel(s.state,EN?'en':'ar',s.sourceAt);el.dataset.state=s.state;}else{const ok=G.fxAt&&Date.now()-G.fxAt<=4*86400000&&G.fxAt-Date.now()<=120000;el.textContent=(EN?'Daily reference FX, not a bank/cash quote. ':'صرف مرجعي يومي، ليس سعر بنك أو سوق نقدي. ')+(ok?'DELAYED':'STALE');el.dataset.state=ok?'DELAYED':'STALE';}});return status;}
 statusPrice();G.displayedAt=new Date().toISOString();setInterval(()=>{statusPrice();calc();zakat();if(window.GoldAlerts)window.GoldAlerts.check();},30000);
 
 const $=s=>document.querySelector(s);
@@ -224,17 +225,20 @@ async function load(){
   const err=$('#price-error');
   if(err)err.hidden=true;
   try{
-    if(DPG){await loadFX(true);return;}
+    if(DPG){initialLoading=false;await loadFX(true);return;}
     const p=await getPrice();
+    initialLoading=false;
     render(p);
     const status=priceState(G);
     if(err){err.hidden=status.state==='LIVE'||status.state==='CLOSED';if(!err.hidden)err.textContent=priceLabel(status.state,EN?'en':'ar');}
     try{const bs=$('[data-chg][data-base]');const bv=bs?Number(bs.dataset.base):0;if(bv>0){renderChange((p.g24-bv)/bv*100,0,bs.dataset.baseDay);}else{const old=await rowBefore(24*3600*1000);if(old) renderChange((p.g24-old.price_24k)/old.price_24k*100,old.fetched_at);}}catch(e){}
   }catch(e){
+    initialLoading=false;
     G.stale=!priceState(G).usable;statusPrice();if(window.GoldAlerts)window.GoldAlerts.check();
     if(err){err.hidden=false;err.textContent=EN?'Refresh failed. '+priceLabel(priceState(G).state,'en'):'تعذر التحديث. '+priceLabel(priceState(G).state,'ar');}
     if(G.g24){paint();labels();nisab();calc();zakat();}
   }finally{
+    initialLoading=false;
     if(btn){btn.disabled=false;btn.textContent='↻ '+T.refresh;}
   }
 }
