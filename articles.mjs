@@ -27,7 +27,7 @@ export const ARTICLES = [
 <p>العيار يعبر عن نسبة الذهب الخالص في القطعة، ويُحسب سعره بضرب سعر عيار 24 في نسبة النقاء:</p>
 <ul>
 <li><a href="/gold-24k/"><strong>عيار 24</strong></a> = 99.99% — السعر الكامل</li>
-<li><a href="/gold-22k/"><strong>عيار 22</strong></a> = 91.7% — سعر عيار 24 × 0.917</li>
+<li><a href="/gold-22k/"><strong>عيار 22</strong></a> = 91.7% — سعر عيار 24 × (22 ÷ 24)، والنسبة 91.7% مقرَّبة</li>
 <li><a href="/gold-21k/"><strong>عيار 21</strong></a> = 87.5% — سعر عيار 24 × 0.875</li>
 <li><a href="/gold-18k/"><strong>عيار 18</strong></a> = 75% — سعر عيار 24 × 0.75</li>
 </ul>
