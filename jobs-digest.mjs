@@ -16,6 +16,9 @@ if(process.env.JOBS_DIGEST_FILE)d=JSON.parse(fs.readFileSync(process.env.JOBS_DI
 else{const r=await fetch(URL_+'?t='+Date.now(),{headers:{'cache-control':'no-cache'}});if(!r.ok)throw new Error('digest fetch '+r.status);d=await r.json();}
 const date=String(d.date||'').slice(0,10);
 if(date!==today&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`digest dated ${date||'none'}, today is ${today}: not posting`);process.exit(0);}
+const STATE='data/jobs-digest-state.json';
+let lastDate='';try{lastDate=String(JSON.parse(fs.readFileSync(STATE,'utf8')).date||'');}catch{}
+if(lastDate===today&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`already posted for ${today} per ${STATE}: not posting`);process.exit(0);}
 const SITE=/^https?:\/\//.test(d.site||'')?d.site:'https://gulf-jobs.pages.dev/';
 const raw=d.items||d.jobs||[];
 const items=raw.map(x=>({title:String(x.title||'').replace(/\s+/g,' ').trim(),en:String(x.title_en||'').replace(/\s+/g,' ').trim(),link:x.link||x.url,country:String(x.country||'').toLowerCase()})).filter(x=>x.title&&/^https?:\/\//.test(x.link||''));
@@ -37,3 +40,5 @@ const me=await api('getMe',{});
 const mem=await api('getChatMember',{chat_id:CHAT,user_id:me.result.id});
 if(!['administrator','creator'].includes(mem.result.status))throw new Error('bot is not admin of '+CHAT+' ('+mem.result.status+')');
 for(const text of msgs){const j=await api('sendMessage',{chat_id:CHAT,text,disable_web_page_preview:true});console.log('posted message_id',j.result.message_id);await new Promise(r=>setTimeout(r,1500));}
+fs.writeFileSync(STATE,JSON.stringify({date:today,posted_at:new Date().toISOString(),messages:msgs.length},null,1)+'\n');
+console.log('state saved for',today);
