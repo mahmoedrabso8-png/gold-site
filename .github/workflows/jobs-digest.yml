@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # always read latest state: job start is serialized by the concurrency group, so this is post-slot
       - uses: actions/setup-node@v4
         with:
           node-version: 20
