@@ -556,6 +556,7 @@ const smEntries = sitemap.map(p => {
 }).join('\n');
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${smEntries}\n</urlset>\n`);
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+await write('e4a9f2c8b1d047e6a3c58f12d9e7b401.txt', 'e4a9f2c8b1d047e6a3c58f12d9e7b401\n');
 // llms.txt — ملف تعريفي لبرامج الذكاء الاصطناعي الزاحفة (مثل robots.txt لكن للنماذج)
 const llmsArticles = sitemap.filter(p => p.slug.startsWith('articles/'));
 const llmsCountries = sitemap.filter(p => p.lang === 'en' && Object.prototype.hasOwnProperty.call(CNAMES, p.slug));
