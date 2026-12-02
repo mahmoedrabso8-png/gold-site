@@ -117,14 +117,14 @@ export function pages(ctx) {
       ['gold-price-usd', 'سعر الذهب عالمياً', 'الأونصة بالدولار مباشر'], ['dollar', 'سعر الدولار اليوم', 'مباشر بكل العملات'], ['silver', 'سعر الفضة اليوم', 'الغرام والأونصة والكيلو'],
       ['gcc', 'أسعار الذهب في الخليج', 'مقارنة بين 6 دول'], ['saudi', 'سعر الذهب في السعودية', 'بالريال السعودي'], ['kuwait', 'سعر الذهب في الكويت', 'بالدينار الكويتي'],
       ['qatar', 'سعر الذهب في قطر', 'بالريال القطري'], ['oman', 'سعر الذهب في عُمان', 'بالريال العُماني'], ['bahrain', 'سعر الذهب في البحرين', 'بالدينار البحريني'], ['egypt', 'سعر الذهب في مصر', 'بالجنيه المصري'], ['iraq', 'سعر الذهب في العراق', 'بالدينار العراقي'], ['jordan', 'سعر الذهب في الأردن', 'بالدينار الأردني'], ['morocco', 'سعر الذهب في المغرب', 'بالدرهم المغربي'], ['algeria', 'سعر الذهب في الجزائر', 'بالدينار الجزائري'], ['lebanon', 'سعر الذهب في لبنان', 'بالليرة والدولار'], ['tunisia', 'سعر الذهب في تونس', 'بالدينار التونسي'], ['libya', 'سعر الذهب في ليبيا', 'بالدينار الليبي'], ['yemen', 'سعر الذهب في اليمن', 'بالريال اليمني'],
-      ['gold-bars', 'أسعار السبائك', 'من 1 غرام إلى 1 كيلو'], ['gold-calculator', 'حاسبة الذهب', 'بالمصنعية والضريبة'], ['gold-resale-calculator', 'حاسبة بيع الذهب', 'قارن صافي العروض ونقطة التعادل'], ['gold-weight-converter', 'محول الوزن والنقاء', 'غرام وأونصة وذهب خالص'], ['zakat-calculator', 'حاسبة زكاة الذهب', 'النصاب وقيمة الزكاة'],
-      ['gold-price-yesterday', 'سعر الذهب أمس', 'وآخر 10 أيام'], ['weekly-gold-report', 'التقرير الأسبوعي للذهب', 'أعلى وأدنى سعر وتغير 7 و30 يوماً'], ['gold-forecast', 'توقعات الذهب', 'الاتجاه والعوامل المؤثرة'], ['history', 'أرشيف الأسعار', 'سعر الذهب يوماً بيوم'],
+      ['gold-bars', 'أسعار السبائك', 'من 1 غرام إلى 1 كيلو'], ['gold-calculator', 'حاسبة الذهب', 'بالمصنعية والضريبة'], ['gold-dca-calculator', 'حاسبة الادخار الشهري بالذهب', 'خطة شراء السبائك شهرياً (DCA)'], ['gold-resale-calculator', 'حاسبة بيع الذهب', 'قارن صافي العروض ونقطة التعادل'], ['gold-weight-converter', 'محول الوزن والنقاء', 'غرام وأونصة وذهب خالص'], ['zakat-calculator', 'حاسبة زكاة الذهب', 'النصاب وقيمة الزكاة'],
+      ['gold-price-yesterday', 'سعر الذهب أمس', 'وآخر 10 أيام'], ['weekly-gold-report', 'التقرير الأسبوعي للذهب', 'أعلى وأدنى سعر وتغير 7 و30 يوماً'], ['gold-forecast', 'توقعات الذهب', 'الاتجاه والعوامل المؤثرة'], ['history', 'أرشيف الأسعار', 'سعر الذهب يوماً بيوم'], ['embed', 'تضمين ويدجت الذهب', 'أضف الأسعار الحية لموقعك مجاناً'],
       ['articles', 'مقالات وأدلة الذهب', 'شروحات الشراء والادخار والزكاة']],
     en: [['assistant', 'Gold price assistant', 'Ask any gold or currency question'], ['gold-22k', '22K gold rate', 'Popular for Indian jewellery'], ['gold-24k', '24K gold rate', 'Pure gold & bars'], ['gold-21k', '21K gold rate', 'Gulf jewellery'], ['gold-18k', '18K gold rate', 'Diamond jewellery'],
       ['gold-price-usd', 'Gold price in USD', 'Live ounce XAU/USD'], ['dollar', 'US dollar rate', 'Live vs 40 currencies'], ['silver', 'Silver price', 'Per gram, ounce & kg'],
       ['gcc', 'Gulf gold prices', 'Compare 6 countries'], ['saudi', 'Gold price in Saudi Arabia', 'In SAR'], ['kuwait', 'Gold price in Kuwait', 'In KWD'],
       ['qatar', 'Gold price in Qatar', 'In QAR'], ['oman', 'Gold price in Oman', 'In OMR'], ['bahrain', 'Gold price in Bahrain', 'In BHD'], ['egypt', 'Gold price in Egypt', 'In EGP'], ['india', 'Gold rate in India', 'In INR, 22K & 24K'], ['pakistan', 'Gold rate in Pakistan', 'In PKR, per tola'], ['bangladesh', 'Gold price in Bangladesh', 'In BDT'], ['turkey', 'Gold price in Turkey', 'Gram altın in TRY'], ['usa', 'Gold price in USA', 'In USD'], ['uk', 'Gold price in UK', 'In GBP'], ['canada', 'Gold price in Canada', 'In CAD'], ['australia', 'Gold price in Australia', 'In AUD'], ['philippines', 'Gold price in Philippines', 'In PHP'], ['malaysia', 'Gold price in Malaysia', 'Emas 916 in MYR'], ['nepal', 'Gold price in Nepal', 'In NPR, per tola'], ['southafrica', 'Gold price in South Africa', 'Krugerrand in ZAR'], ['iraq', 'Gold price in Iraq', 'In IQD'], ['jordan', 'Gold price in Jordan', 'In JOD'], ['morocco', 'Gold price in Morocco', 'In MAD'], ['algeria', 'Gold price in Algeria', 'In DZD'], ['indonesia', 'Gold price in Indonesia', 'Antam bars in IDR'], ['thailand', 'Gold price in Thailand', 'Per baht weight, THB'], ['vietnam', 'Gold price in Vietnam', 'SJC bars in VND'], ['singapore', 'Gold price in Singapore', 'GST-free IPM in SGD'], ['srilanka', 'Gold price in Sri Lanka', 'In LKR'], ['germany', 'Gold price in Germany', 'VAT-free bullion, EUR'], ['japan', 'Gold price in Japan', 'In JPY'], ['switzerland', 'Gold price in Switzerland', 'Home of PAMP, CHF'], ['nigeria', 'Gold price in Nigeria', 'In NGN'], ['ghana', 'Gold price in Ghana', 'The Gold Coast, GHS'], ['kenya', 'Gold price in Kenya', 'In KES'], ['mexico', 'Gold price in Mexico', 'Centenario in MXN'], ['brazil', 'Gold price in Brazil', 'Ouro 18K in BRL'], ['china', 'Gold price in China', '999 gold in CNY'], ['france', 'Gold price in France', 'Napoleon coins, EUR'], ['italy', 'Gold price in Italy', '18K standard, EUR'], ['spain', 'Gold price in Spain', 'Oro de ley, EUR'], ['lebanon', 'Gold price in Lebanon', 'In LBP & USD'], ['tunisia', 'Gold price in Tunisia', 'In TND'], ['libya', 'Gold price in Libya', 'In LYD'], ['yemen', 'Gold price in Yemen', 'In YER'], ['gold-rate-inr', 'Gold rate in INR', 'Dubai price in rupees'], ['gold-rate-pkr', 'Gold rate in PKR', 'Per tola in rupees'],
-      ['gold-bars', 'Gold bar prices', '1 g to 1 kg, tola bars'], ['gold-calculator', 'Gold calculator', 'With making charges & VAT'], ['gold-resale-calculator', 'Resale calculator', 'Compare net offers & break-even'], ['gold-weight-converter', 'Weight & purity', 'Grams, troy ounces & fine gold'], ['gold-price-yesterday', 'Last 10 days', 'Yesterday\'s gold rate'], ['weekly-gold-report', 'Weekly gold report', '7-day & 30-day high, low & change'], ['zakat-calculator', 'Zakat calculator', 'Nisab and zakat due'],
+      ['gold-bars', 'Gold bar prices', '1 g to 1 kg, tola bars'], ['gold-calculator', 'Gold calculator', 'With making charges & VAT'], ['gold-dca-calculator', 'Gold monthly savings (DCA)', 'Plan monthly gold bar accumulation'], ['gold-resale-calculator', 'Resale calculator', 'Compare net offers & break-even'], ['gold-weight-converter', 'Weight & purity', 'Grams, troy ounces & fine gold'], ['gold-price-yesterday', 'Last 10 days', 'Yesterday\'s gold rate'], ['weekly-gold-report', 'Weekly gold report', '7-day & 30-day high, low & change'], ['zakat-calculator', 'Zakat calculator', 'Nisab and zakat due'], ['embed', 'Embed gold widget', 'Free live gold ticker for your site'],
       ['articles', 'Gold guides & articles', 'Buying tips, karats and why prices rise']]
   };
   const COUNTRY_SLUGS = ['saudi','kuwait','qatar','oman','bahrain','egypt','iraq','jordan','morocco','algeria','lebanon','tunisia','libya','yemen','india','pakistan','bangladesh','turkey','usa','uk','canada','australia','philippines','malaysia','nepal','southafrica','indonesia','thailand','vietnam','singapore','srilanka','germany','japan','switzerland','nigeria','ghana','kenya','mexico','brazil','china','france','italy','spain'];
@@ -492,6 +492,84 @@ ${list.map(d => { const i = days.indexOf(d); return `<tr><td>${d.n >= 3 ? `<a hr
     schema: [{ '@context': 'https://schema.org', '@type': 'Dataset', name: 'أرشيف أسعار الذهب اليومية في الإمارات (AED)', description: 'سجل يومي تاريخي لأسعار غرام الذهب عيار 24 و22 و21 و18 بالدرهم الإماراتي بتوقيت دبي.', url: ctx.SITE + '/history/', inLanguage: 'ar', isAccessibleForFree: true, creator: { '@type': 'Organization', name: 'Maelumatii', url: ctx.SITE + '/' }, variableMeasured: ['24K Gold (AED/g)', '22K Gold (AED/g)', '21K Gold (AED/g)', '18K Gold (AED/g)'] }],
     body: `${hero('أرشيف أسعار الذهب في الإمارات', 'سعر الإغلاق اليومي لغرام الذهب بالدرهم الإماراتي', 'ar')}
 ${spark('ar')}${histBody}${links('ar', 'history')}` });
+
+  // ── حاسبة الادخار الشهري بالذهب (DCA) ──────────────────
+  {
+    const dcaCurs = [
+      ['AED', 'درهم إماراتي', 'AED (UAE)', 2],
+      ['SAR', 'ريال سعودي', 'SAR (Saudi)', 2],
+      ['KWD', 'دينار كويتي', 'KWD (Kuwait)', 3],
+      ['QAR', 'ريال قطري', 'QAR (Qatar)', 2],
+      ['OMR', 'ريال عُماني', 'OMR (Oman)', 3],
+      ['BHD', 'دينار بحريني', 'BHD (Bahrain)', 3],
+      ['EGP', 'جنيه مصري', 'EGP (Egypt)', 0],
+      ['USD', 'دولار أمريكي', 'USD (Global)', 2],
+    ];
+    const dcaRates = Object.fromEntries(dcaCurs.map(([c, ar, enN, dec]) => {
+      const r = ctx.rateOf(c) || ctx.AED;
+      const g24c = ctx.g24 ? +(ctx.g24 / ctx.AED * r).toFixed(dec) : 0;
+      return [c, { ar, en: enN, dec, g24: g24c }];
+    }));
+    for (const L of ['ar', 'en']) {
+      const en = L === 'en';
+      const curOpts = dcaCurs.map(([c, ar, enN]) => `<option value="${c}">${en ? enN : ar + ' (' + c + ')'}</option>`).join('');
+      const faqDca = en
+        ? [['What is gold dollar-cost averaging (DCA)?', 'Buying a fixed currency amount of gold every month regardless of short-term swings, which smooths out your average cost per gram over time.'], ['Which gold bar size is best for monthly saving?', 'Larger bars (5g, 10g, or 1 troy ounce = 31.1g) usually carry a lower percentage dealer premium than 1g bars; many savers set aside cash for 2–3 months to buy a 5g or 10g 24K bar.']]
+        : [['ما هي خطة الادخار الشهري بالذهب (DCA)؟', 'هي تخصيص مبلغ شهري ثابت لشراء الذهب بانتظام بغض النظر عن التقلبات اليومية، مما يوازن متوسط سعر الشراء على المدى الطويل.'], ['ما أفضل وزن سبيكة للادخار الشهري؟', 'كلما زاد وزن السبيكة (5 غرام أو 10 غرام أو أونصة 31.1 غرام) انخفضت المصنعية النسبية للغرام؛ لذلك يفضّل كثير من المدخرين تجميع مبلغ شهرين أو ثلاثة لشراء سبيكة 5 أو 10 غرام عيار 24.']];
+      out.push({
+        lang: L, fixed: true, alt: true, slug: 'gold-dca-calculator', lastmod: TODAY,
+        crumbs: [[en ? 'Gold DCA savings calculator' : 'حاسبة الادخار الشهري بالذهب', url(L, 'gold-dca-calculator')]],
+        title: en ? 'Gold Monthly Savings (DCA) & Bullion Plan Calculator | Maelumatii' : 'حاسبة الادخار الشهري بالذهب وخطة شراء السبائك (DCA) | معلوماتي',
+        desc: en ? 'Plan your monthly gold savings (DCA): calculate total grams, troy ounces, and matching 24K bullion bars (1g, 5g, 10g, 1oz) based on today’s live gold price.' : 'خطط لادخارك الشهري بالذهب: احسب إجمالي الغرامات والأونصات والسبائك المناسبة لميزانيتك الشهرية (1 غرام، 5 غرام، 10 غرام، أونصة) بناءً على سعر الذهب اليوم.',
+        schema: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: en ? 'Gold Monthly Savings (DCA) Calculator' : 'حاسبة الادخار الشهري بالذهب (DCA)', url: ctx.SITE + url(L, 'gold-dca-calculator'), applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: L }],
+        faq: faqDca,
+        body: `${hero(en ? 'Gold Monthly Savings Calculator (DCA)' : 'حاسبة الادخار الشهري بالذهب (DCA)', en ? 'Estimate how many grams and bullion bars your monthly budget accumulates at today’s raw gold reference' : 'احسب كم غراماً وسبيكة ذهب يمكنك تجميعها بميزانية شهرية منتظمة بناءً على سعر الذهب الخام اليوم', L)}
+<section class="card-section">
+<h2>${en ? 'Configure your monthly plan' : 'أدخل تفاصيل خطة الادخار'}</h2>
+<div class="calc-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+<div><label for="dca-cur">${en ? 'Currency' : 'العملة'}</label><select id="dca-cur" class="ctry" style="width:100%">${curOpts}</select></div>
+<div><label for="dca-k">${en ? 'Karat' : 'العيار'}</label><select id="dca-k" class="ctry" style="width:100%"><option value="24" selected>${en ? '24K (999.9 Bullion)' : 'عيار 24 (سبائك 999.9)'}</option><option value="22">${en ? '22K' : 'عيار 22'}</option><option value="21">${en ? '21K' : 'عيار 21'}</option><option value="18">${en ? '18K' : 'عيار 18'}</option></select></div>
+<div><label for="dca-amt">${en ? 'Monthly budget' : 'المبلغ الشهري للادخار'}</label><input id="dca-amt" type="number" min="1" value="1000" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--t1)"></div>
+<div><label for="dca-mos">${en ? 'Duration (months)' : 'مدة الادخار (بالأشهر)'}</label><input id="dca-mos" type="number" min="1" max="360" value="12" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--t1)"></div>
+<div><label for="dca-prem">${en ? 'Est. dealer premium / making (%)' : 'نسبة المصنعية / الفارق التقريبي (%)'}</label><input id="dca-prem" type="number" min="0" max="30" step="0.5" value="2" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--t1)"></div>
+</div>
+<div class="prices-grid" style="margin-top:16px">
+<div class="price-card"><div class="label">${en ? 'Total gold accumulated' : 'إجمالي الذهب المتوقع'}</div><div class="value" id="dca-grams">—</div><div class="sub" id="dca-oz">—</div></div>
+<div class="price-card"><div class="label">${en ? 'Monthly gold weight' : 'المتوسط الشهري'}</div><div class="value" id="dca-mg">—</div><div class="sub" id="dca-gp">—</div></div>
+<div class="price-card"><div class="label">${en ? 'Total cash invested' : 'إجمالي المبلغ المدخر'}</div><div class="value" id="dca-tot">—</div><div class="sub" id="dca-net">—</div></div>
+</div>
+<div class="prose" style="margin-top:14px"><p id="dca-bars" class="note"></p></div>
+<script>(function(){
+var R=${JSON.stringify(dcaRates)}, EN=${en ? 'true' : 'false'};
+function $(id){return document.getElementById(id);}
+function calc(){
+  var c=$('dca-cur').value, info=R[c]||R.AED, k=parseFloat($('dca-k').value)||24;
+  var amt=Math.max(0,parseFloat($('dca-amt').value)||0), mos=Math.max(1,parseInt($('dca-mos').value,10)||12), prem=Math.max(0,parseFloat($('dca-prem').value)||0);
+  var rawG=info.g24*k/24, effG=rawG*(1+prem/100);
+  var totCash=amt*mos, totG=effG>0?totCash/effG:0, monG=effG>0?amt/effG:0, oz=totG/31.1035;
+  var f0=function(x){return x.toLocaleString('en-US',{maximumFractionDigits:0});};
+  var f2=function(x){return x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});};
+  $('dca-grams').textContent=f2(totG)+(EN?' g':' غرام');
+  $('dca-oz').textContent='≈ '+f2(oz)+(EN?' troy oz':' أونصة');
+  $('dca-mg').textContent=f2(monG)+(EN?' g / mo':' غرام / شهر');
+  $('dca-gp').textContent=(EN?'Eff. price: ':'السعر شامل المصنعية: ')+f2(effG)+' '+c+'/g';
+  $('dca-tot').textContent=f0(totCash)+' '+c;
+  $('dca-net').textContent=(EN?'Over ':'خلال ')+mos+(EN?' months':' شهراً');
+  var b1=Math.floor(totG), b5=Math.floor(totG/5), b10=Math.floor(totG/10), b31=Math.floor(totG/31.1035);
+  var moFor5=monG>0?Math.ceil(5/monG):0, moFor10=monG>0?Math.ceil(10/monG):0;
+  $('dca-bars').textContent=EN
+    ? 'Equivalent bullion bars over '+mos+' months: '+b31+'× 1oz (31.1g) OR '+b10+'× 10g bars OR '+b5+'× 5g bars OR '+b1+'× 1g bars.'+(moFor5>1?' Tip: saving every '+moFor5+' months buys a 5g bar (lower premium than 1g).':'')
+    : 'ما يعادل ذلك من سبائك عيار '+k+' خلال '+mos+' شهراً: '+b31+' سبيكة أونصة (31.1 غ) أو '+b10+' سبيكة 10 غرام أو '+b5+' سبيكة 5 غرام أو '+b1+' سبيكة 1 غرام.'+(moFor5>1?' نصيحة: تجميع المبلغ كل '+moFor5+' أشهر يمكّنك من شراء سبيكة 5 غرام بمصنعية أقل للغرام (أو كل '+moFor10+' أشهر لسبيكة 10 غرام).':'');
+}
+['dca-cur','dca-k','dca-amt','dca-mos','dca-prem'].forEach(function(id){var el=$(id);if(el){el.addEventListener('input',calc);el.addEventListener('change',calc);}});
+calc();
+})();</script>
+</section>
+<section class="card-section"><h2>${en ? 'How to use this plan wisely' : 'كيف تستفيد من خطة الادخار الذهبي؟'}</h2><div class="prose"><p>${en ? 'This estimate holds the gold price constant at today’s raw market reference. In reality, gold prices fluctuate each month — that is why regular monthly buying (DCA) averages out highs and lows without trying to time the market. Compare total costs using our ' : 'تفترض هذه الحاسبة ثبات السعر عند مرجع اليوم لتقريب الوزن المتوقع. عملياً تتغير أسعار الذهب شهرياً، وهنا تكمن قوة الشراء المنتظم في تعديل متوسط التكلفة دون الحاجة لتوقع القاع. يمكنك مقارنة تكلفة السبائك عبر '}<a href="${url(L, 'gold-bars')}">${en ? 'Gold Bar Prices' : 'جدول أسعار السبائك'}</a>${en ? ' and track your holdings in the ' : ' وتتبع مقتنياتك في '}<a href="${url(L, 'gold-portfolio')}">${en ? 'Gold Portfolio' : 'محفظة الذهب'}</a>.</p></div></section>
+${links(L, 'gold-dca-calculator')}`,
+      });
+    }
+  }
 
   // ── التقرير الأسبوعي والشهري التلقائي للذهب ─────────────
   if (days.length >= 7) {

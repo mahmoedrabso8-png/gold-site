@@ -139,8 +139,8 @@ export const url = (lang, slug) => (lang === 'ar' ? '/' : `/${lang}/`) + (slug ?
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const NAV = {
-  ar: [['', 'الرئيسية'], ['gold-21k', 'عيار 21'], ['gold-24k', 'عيار 24'], ['gold-22k', 'عيار 22'], ['gold-18k', 'عيار 18'], ['gcc', 'مقارنة الخليج'], ['gold-price-usd', 'السعر العالمي'], ['tahweel-folous', 'تحويل فلوس لمصر'], ['silver', 'الفضة'], ['silver-egypt','الفضة في مصر'], ['silver-saudi','الفضة في السعودية'], ['egp-exchange-rates','العملات مقابل الجنيه'], ['gold-bars', 'السبائك'], ['gold-calculator', 'حاسبة الذهب'], ['gold-bar-calculator', 'حاسبة السبائك'], ['gold-shop-comparison', 'مقارنة العروض'], ['gold-portfolio', 'محفظة الذهب'], ['gold-resale-calculator', 'بيع الذهب'], ['gold-weight-converter', 'الوزن والنقاء'], ['price-alerts', 'تنبيهات السعر'], ['zakat-calculator', 'زكاة الذهب'], ['gold-price-yesterday', 'سعر أمس'], ['gold-forecast', 'توقعات الذهب'], ['articles', 'مقالات'], ['assistant', 'المساعد'], ['history', 'الأرشيف']],
-  en: [['', 'Home'], ['gold-22k', '22K'], ['gold-24k', '24K'], ['gold-18k', '18K'], ['gold-21k', '21K'], ['gcc', 'Gulf compare'], ['gold-price-usd', 'Gold in USD'], ['silver', 'Silver'], ['silver-egypt','Silver in Egypt'], ['silver-saudi','Silver in Saudi Arabia'], ['egp-exchange-rates','Currencies vs EGP'], ['gold-melt-value-calculator','Melt value'], ['gold-rate-inr', 'In INR'], ['gold-rate-pkr', 'In PKR'], ['gold-bars', 'Gold Bars'], ['gold-calculator', 'Calculator'], ['gold-bar-calculator', 'Bar calculator'], ['gold-shop-comparison', 'Shop quotes'], ['gold-portfolio', 'Portfolio'], ['gold-resale-calculator', 'Resale'], ['gold-weight-converter', 'Weight & purity'], ['price-alerts', 'Price alerts'], ['gold-price-yesterday', 'Last 10 days'], ['zakat-calculator', 'Zakat'], ['articles', 'Articles'], ['assistant', 'Assistant']],
+  ar: [['', 'الرئيسية'], ['gold-21k', 'عيار 21'], ['gold-24k', 'عيار 24'], ['gold-22k', 'عيار 22'], ['gold-18k', 'عيار 18'], ['gcc', 'مقارنة الخليج'], ['gold-price-usd', 'السعر العالمي'], ['tahweel-folous', 'تحويل فلوس لمصر'], ['silver', 'الفضة'], ['silver-egypt','الفضة في مصر'], ['silver-saudi','الفضة في السعودية'], ['egp-exchange-rates','العملات مقابل الجنيه'], ['gold-bars', 'السبائك'], ['gold-calculator', 'حاسبة الذهب'], ['gold-dca-calculator', 'الادخار الشهري'], ['gold-bar-calculator', 'حاسبة السبائك'], ['gold-shop-comparison', 'مقارنة العروض'], ['gold-portfolio', 'محفظة الذهب'], ['gold-resale-calculator', 'بيع الذهب'], ['gold-weight-converter', 'الوزن والنقاء'], ['price-alerts', 'تنبيهات السعر'], ['zakat-calculator', 'زكاة الذهب'], ['gold-price-yesterday', 'سعر أمس'], ['gold-forecast', 'توقعات الذهب'], ['articles', 'مقالات'], ['assistant', 'المساعد'], ['history', 'الأرشيف']],
+  en: [['', 'Home'], ['gold-22k', '22K'], ['gold-24k', '24K'], ['gold-18k', '18K'], ['gold-21k', '21K'], ['gcc', 'Gulf compare'], ['gold-price-usd', 'Gold in USD'], ['silver', 'Silver'], ['silver-egypt','Silver in Egypt'], ['silver-saudi','Silver in Saudi Arabia'], ['egp-exchange-rates','Currencies vs EGP'], ['gold-melt-value-calculator','Melt value'], ['gold-rate-inr', 'In INR'], ['gold-rate-pkr', 'In PKR'], ['gold-bars', 'Gold Bars'], ['gold-calculator', 'Calculator'], ['gold-dca-calculator', 'Monthly DCA'], ['gold-bar-calculator', 'Bar calculator'], ['gold-shop-comparison', 'Shop quotes'], ['gold-portfolio', 'Portfolio'], ['gold-resale-calculator', 'Resale'], ['gold-weight-converter', 'Weight & purity'], ['price-alerts', 'Price alerts'], ['gold-price-yesterday', 'Last 10 days'], ['zakat-calculator', 'Zakat'], ['articles', 'Articles'], ['assistant', 'Assistant']],
   tr: [['turkiye', 'Gram Altın'], ['turkiye/24-ayar-altin', '24 Ayar'], ['turkiye/22-ayar-altin', '22 Ayar'], ['turkiye/21-ayar-altin', '21 Ayar'], ['turkiye/18-ayar-altin', '18 Ayar']],
   hi: [['sone-ka-bhav', 'सोने का भाव'], ['sone-ka-bhav/24-karat', '24 कैरेट'], ['sone-ka-bhav/22-karat', '22 कैरेट'], ['sone-ka-bhav/18-karat', '18 कैरेट'], ['sone-ka-bhav/21-karat', '21 कैरेट']],
   ur: [['sone-ka-rate', 'سونے کا ریٹ'], ['sone-ka-rate/24-karat', '24 کیرٹ'], ['sone-ka-rate/22-karat', '22 کیرٹ'], ['sone-ka-rate/18-karat', '18 کیرٹ'], ['sone-ka-rate/21-karat', '21 کیرٹ']],
@@ -555,11 +555,73 @@ const smEntries = sitemap.map(p => {
   return `  <url>\n    <loc>${SITE + url(p.lang, p.slug)}</loc>\n    <lastmod>${p.lastmod || TODAY}</lastmod>${alts}\n  </url>`;
 }).join('\n');
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${smEntries}\n</urlset>\n`);
+// JSON feed of latest gold & silver reference rates across key markets
+{
+  const feedCurs = ['AED', 'SAR', 'KWD', 'QAR', 'OMR', 'BHD', 'EGP', 'USD', 'INR', 'PKR'];
+  const prices = {};
+  for (const c of feedCurs) {
+    const r = ctx.rateOf(c);
+    if (!r || !ctx.g24) continue;
+    const g24 = ctx.g24 / ctx.AED * r;
+    const dec = r < 10 ? 3 : r > 20 ? 2 : 2;
+    prices[c] = {
+      g24: +g24.toFixed(dec),
+      g22: +(g24 * 22 / 24).toFixed(dec),
+      g21: +(g24 * 21 / 24).toFixed(dec),
+      g18: +(g24 * 18 / 24).toFixed(dec),
+      oz: +(g24 * TROY).toFixed(dec),
+      silver_g: ctx.ag ? +((ctx.ag / ctx.AED) * r).toFixed(dec) : null,
+    };
+  }
+  await write('gold-feed.json', JSON.stringify({
+    source: 'maelumatii.com',
+    updatedAt: ctx.price.sourceAt || new Date().toISOString(),
+    builtAt: new Date().toISOString(),
+    currency_unit: 'per gram (raw spot reference, excl. making & VAT)',
+    prices,
+  }, null, 2) + '\n');
+}
+// RSS 2.0 feed of latest weekly report, daily closes, and recent Arabic articles
+{
+  const xmlEsc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const rssItems = [];
+  if (daily.length >= 7) {
+    const last = daily[daily.length - 1];
+    rssItems.push({
+      title: `التقرير الأسبوعي لأسعار الذهب (${last.day}) — عيار 24 عند ${fmt(last.close)} درهم`,
+      link: `${SITE}/weekly-gold-report/`,
+      desc: `أغلق غرام الذهب عيار 24 في الإمارات عند ${fmt(last.close)} درهم وعيار 21 عند ${fmt(last.close * 21 / 24)} درهم.`,
+      pubDate: new Date(last.day + 'T18:00:00Z').toUTCString(),
+    });
+  }
+  for (const d of daily.filter(x => x.n >= 3).slice(-7).reverse()) {
+    rssItems.push({
+      title: `سعر الذهب يوم ${d.day}: عيار 24 = ${fmt(d.close)} درهم · عيار 21 = ${fmt(d.close * 21 / 24)} درهم`,
+      link: `${SITE}/history/${d.day}/`,
+      desc: `الافتتاح ${fmt(d.open)}، الأعلى ${fmt(d.high)}، الأدنى ${fmt(d.low)}، الإغلاق ${fmt(d.close)} درهم للغرام عيار 24.`,
+      pubDate: new Date(d.day + 'T17:00:00Z').toUTCString(),
+    });
+  }
+  for (const a of ARTICLES.slice().sort((x, y) => (y.datePublished || '').localeCompare(x.datePublished || '')).slice(0, 12)) {
+    const dt = a.dateModified || a.datePublished || TODAY;
+    rssItems.push({
+      title: a.h1 || a.title,
+      link: `${SITE}/articles/${a.slug}/`,
+      desc: a.desc || a.intro || '',
+      pubDate: new Date(dt + 'T12:00:00Z').toUTCString(),
+    });
+  }
+  const rssXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n<title>معلوماتي — أسعار الذهب اليوم في الإمارات والخليج ومصر</title>\n<link>${SITE}/</link>\n<atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>\n<description>متابعة يومية لأسعار الذهب والفضة والسبائك والتقرير الأسبوعي ومقالات الادخار بالذهب.</description>\n<language>ar</language>\n<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n${rssItems.map(it => `<item><title>${xmlEsc(it.title)}</title><link>${it.link}</link><guid isPermaLink="true">${it.link}</guid><pubDate>${it.pubDate}</pubDate><description>${xmlEsc(it.desc)}</description></item>`).join('\n')}\n</channel>\n</rss>\n`;
+  await write('feed.xml', rssXml);
+}
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 await write('e4a9f2c8b1d047e6a3c58f12d9e7b401.txt', 'e4a9f2c8b1d047e6a3c58f12d9e7b401\n');
 // llms.txt — ملف تعريفي لبرامج الذكاء الاصطناعي الزاحفة (مثل robots.txt لكن للنماذج)
 const llmsArticles = sitemap.filter(p => p.slug.startsWith('articles/'));
 const llmsCountries = sitemap.filter(p => p.lang === 'en' && Object.prototype.hasOwnProperty.call(CNAMES, p.slug));
-await write('llms.txt', `# Gold Prices Today (maelumatii.com)\n\n> Live gold prices in 44 countries and 40+ currencies, in 9 languages: per gram, tola, ounce and kilo for karats 24K, 22K, 21K and 18K, with visible source timestamps and freshness status, plus gold and zakat calculators, a free gold/currency search assistant, and localized buying guides. The chat widget retrieves passages from ${ARTICLES.length + ARTICLES_EN.length} articles and FAQs; it is not a general-purpose language model.\n\n## Core tools\n\n- [Gold price in UAE (Arabic)](${SITE}/): الصفحة الرئيسية بالعربية\n- [Gold price in UAE (English)](${SITE}/en/): live 24K/22K/21K/18K gram prices\n- [Gold calculator](${SITE}/en/gold-calculator/): with making charges and VAT\n- [Gold weight converter](${SITE}/en/gold-weight-converter/): metric/troy units and fine gold\n- [Gold resale calculator](${SITE}/en/gold-resale-calculator/): net offers and break-even\n- [Price alerts](${SITE}/en/price-alerts/): device-only targets while the site is open\n- [Zakat calculator](${SITE}/en/zakat-calculator/): nisab and zakat due\n- [Gold bar prices](${SITE}/en/gold-bars/): 1 g to 1 kg\n- [Gold price in USD](${SITE}/en/gold-price-usd/): live XAU/USD ounce\n- [US dollar rate](${SITE}/en/dollar/): USD vs 40 currencies\n- [Silver price](${SITE}/en/silver/)\n- [Gulf comparison](${SITE}/en/gcc/): 6 GCC countries side by side\n- [Gold forecast](${SITE}/en/gold-forecast/): trend and drivers\n- [Price history](${SITE}/history/): daily archive\n- [Embed live gold price widget](${SITE}/en/embed/): free iframe ticker for blogs and websites\n- [Gold assistant](${SITE}/en/assistant/): ask any gold or currency question\n\n## Gold prices by country (English)\n\n${llmsCountries.map(p => `- [${p.title}](${SITE}${url(p.lang, p.slug)})`).join('\n')}\n\n## Guides and articles\n\n${llmsArticles.map(p => `- [${p.title}](${SITE}${url(p.lang, p.slug)})`).join('\n')}\n\n## Data sources\n\nSpot price: Gold-API.com, with source time and freshness status; automatic refresh is not guaranteed. Exchange rates: open.er-api.com. Prices exclude making charges and local taxes; content is informational, not investment advice.\n`);
+await write('llms.txt', `# Gold Prices Today (maelumatii.com)\n\n> Live gold prices in 44 countries and 40+ currencies, in 9 languages: per gram, tola, ounce and kilo for karats 24K, 22K, 21K and 18K, with visible source timestamps and freshness status, plus gold and zakat calculators, a free gold/currency search assistant, and localized buying guides. The chat widget retrieves passages from ${ARTICLES.length + ARTICLES_EN.length} articles and FAQs; it is not a general-purpose language model.\n\n## Core tools\n\n- [Gold price in UAE (Arabic)](${SITE}/): الصفحة الرئيسية بالعربية\n- [Gold price in UAE (English)](${SITE}/en/): live 24K/22K/21K/18K gram prices\n- [Gold calculator](${SITE}/en/gold-calculator/): with making charges and VAT
+- [Gold monthly savings (DCA) calculator](${SITE}/en/gold-dca-calculator/): plan monthly bullion accumulation
+- [Gold price JSON feed](${SITE}/gold-feed.json): latest 24K/22K/21K/18K spot references across 10 currencies
+- [Gold RSS feed](${SITE}/feed.xml): daily archive, weekly report, and Arabic gold guides\n- [Gold weight converter](${SITE}/en/gold-weight-converter/): metric/troy units and fine gold\n- [Gold resale calculator](${SITE}/en/gold-resale-calculator/): net offers and break-even\n- [Price alerts](${SITE}/en/price-alerts/): device-only targets while the site is open\n- [Zakat calculator](${SITE}/en/zakat-calculator/): nisab and zakat due\n- [Gold bar prices](${SITE}/en/gold-bars/): 1 g to 1 kg\n- [Gold price in USD](${SITE}/en/gold-price-usd/): live XAU/USD ounce\n- [US dollar rate](${SITE}/en/dollar/): USD vs 40 currencies\n- [Silver price](${SITE}/en/silver/)\n- [Gulf comparison](${SITE}/en/gcc/): 6 GCC countries side by side\n- [Gold forecast](${SITE}/en/gold-forecast/): trend and drivers\n- [Price history](${SITE}/history/): daily archive\n- [Embed live gold price widget](${SITE}/en/embed/): free iframe ticker for blogs and websites\n- [Gold assistant](${SITE}/en/assistant/): ask any gold or currency question\n\n## Gold prices by country (English)\n\n${llmsCountries.map(p => `- [${p.title}](${SITE}${url(p.lang, p.slug)})`).join('\n')}\n\n## Guides and articles\n\n${llmsArticles.map(p => `- [${p.title}](${SITE}${url(p.lang, p.slug)})`).join('\n')}\n\n## Data sources\n\nSpot price: Gold-API.com, with source time and freshness status; automatic refresh is not guaranteed. Exchange rates: open.er-api.com. Prices exclude making charges and local taxes; content is informational, not investment advice.\n`);
 console.log(`built ${list.length} pages, ${sitemap.length} in sitemap → ${OUT}/`);
 {const vm=await import('node:vm');for(const f of (await fs.readdir(path.join(OUT,'assets'))).filter(x=>x.endsWith('.js'))){try{new vm.Script(await fs.readFile(path.join(OUT,'assets',f),'utf8'),{filename:f});}catch(e){console.error('JS syntax error in assets/'+f+': '+e.message);process.exit(1);}}}
