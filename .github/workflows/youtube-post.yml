@@ -1,0 +1,36 @@
+name: YouTube videos post
+on:
+  workflow_dispatch:
+    inputs:
+      lines:
+        description: 'One per line: Label: https://youtube.com/...'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: youtube-post
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main  # latest state: job start is serialized by the concurrency group
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Post video links to @emaratijob
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          YT_LINES: ${{ github.event.inputs.lines }}
+        run: node scripts/youtube-post.mjs
+      - name: Commit post state
+        run: |
+          git config user.name "gold-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/youtube-post-state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: youtube post state [skip ci]"
+          for i in 1 2 3; do git pull --rebase --autostash origin main && git push && exit 0; sleep 5; done
+          exit 1
