@@ -1600,6 +1600,10 @@ ${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(k, w, opt())}</td>${c
           : `<strong>عيار 24</strong> هو الذهب الخالص بنسبة <strong>99.99%</strong> ويُختم برقم <strong>999.9</strong>. يُستخدم أساساً في السبائك والعملات الذهبية للادخار والاستثمار، لأنه طري لا يناسب المجوهرات اليومية.`}</p>
 <p>المعادلة: سعر غرام عيار ${k} = (سعر الأونصة بالدولار × سعر صرف الدولار بال${x.cur} ÷ 31.1035) × ${(k / 24).toFixed(3)}.</p>
 <p>${c.noteAr}</p></div></section>
+<section class="card-section"><h2>لماذا يختلف سعر المحل عن السعر هنا؟</h2><div class="prose">
+<p>السعر أعلاه سعر الذهب الخام محسوباً من السعر العالمي ومحوّلاً إلى ${x.cur}، وليس عرض محل. الفاتورة في المحل تضيف عادةً ما يلي:</p>
+<ul><li><strong>المصنعية</strong>: أجرة صياغة لكل غرام أو لكل قطعة، وتختلف بحسب التصميم والمحل. لا نضع لها رقماً هنا لأنها ليست سعراً منشوراً، واسأل محلك عن مصنعيته.</li><li><strong>الضريبة</strong>: ${c.vat ? `تضاف ضريبة القيمة المضافة ${c.vat}% على المشغولات الذهبية حيث تُطبَّق، وقد يُعامل الذهب الاستثماري معاملة مختلفة.` : 'لا نضيف ضريبة قيمة مضافة إلى السعر أعلاه، والفاتورة هي المرجع فيما يخص الضريبة.'} لا نستنتج الضريبة من العيار وحده.</li><li><strong>هامش المحل</strong> وفرق سعر البيع والشراء.</li></ul>
+<p>استخدم <a href="${url('ar', 'gold-calculator')}">حاسبة الذهب</a> وأدخل المصنعية والضريبة كما هي في فاتورتك لترى الإجمالي. وللمقارنة بين الأسواق افتح <a href="${url('ar', 'countries')}">سعر الذهب حسب الدولة</a>.</p></div></section>
 ${share('ar', `${slug}/gold-${k}k`, `سعر الذهب عيار ${k} اليوم ${x.in}`)}
 <section class="card-section"><h2>روابط مفيدة</h2><div class="links-grid">
 <a class="link-card" href="${url('ar', slug)}">كل العيارات ${x.in}<span>24 و22 و21 و18</span></a>
@@ -1607,10 +1611,13 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('ar', `${sl
 <a class="link-card" href="/gold-calculator/">حاسبة الذهب<span>اختر ${x.cur}</span></a>
 <a class="link-card" href="/zakat-calculator/">حاسبة زكاة الذهب</a>
 <a class="link-card" href="/gcc/">مقارنة أسعار الخليج</a>
-<a class="link-card" href="/gold-${k}k/">سعر عيار ${k} في الإمارات</a></div></section>`,
+<a class="link-card" href="/gold-${k}k/">سعر عيار ${k} في الإمارات</a>
+<a class="link-card" href="${url('ar', 'countries')}">كل الدول<span>سعر الذهب حسب الدولة</span></a></div></section>`,
         faq: [
           [`كم سعر غرام الذهب عيار ${k} ${x.in} اليوم؟`, `يظهر سعر غرام عيار ${k} بال${x.cur} محدَّثاً في أعلى الصفحة وتظهر حالة حداثته ووقت مصدره، وهو سعر الذهب الخام بدون مصنعية${c.vat ? ' أو ضريبة' : ''}.`],
-          [`كم نسبة الذهب في عيار ${k}؟`, `يحتوي عيار ${k} على ${K[k].purity} ذهب خالص ويحمل ختم ${K[k].mark}.`]
+          [`كم نسبة الذهب في عيار ${k}؟`, `يحتوي عيار ${k} على ${K[k].purity} ذهب خالص ويحمل ختم ${K[k].mark}.`],
+          [`هل السعر أعلاه شامل المصنعية والضريبة؟`, `لا. السعر أعلاه ذهب خام بلا مصنعية${c.vat ? ` وبلا ضريبة القيمة المضافة ${c.vat}%` : ''}. المصنعية تختلف بحسب التصميم والمحل، والفاتورة هي المرجع في الضريبة.`],
+          [`كيف أحسب قيمة قطعة عندي من عيار ${k}؟`, `اقسم العيار على 24 لتحصل على نسبة الذهب الخالص: ${k} ÷ 24 = ${(k / 24).toFixed(3)}. اضرب النسبة في وزن المعدن بالغرام، ثم في سعر غرام عيار 24 من هذه الصفحة. استبعد وزن الأحجار والأجزاء غير الذهبية.`]
         ] });
     }
     // صفحات العيارات لكل دولة (إنجليزي)
@@ -1634,6 +1641,10 @@ ${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(k, w, opt())}</td>${c
 <p><strong>${k} karat gold</strong> contains <strong>${K[k].purity}</strong> pure gold and is hallmarked <strong>${K[k].mark}</strong>. It is commonly used for ${ko.use}.</p>
 <p>Formula: ${k}K price per gram = (ounce price in USD × USD/${c.code} rate ÷ 31.1035) × ${(k / 24).toFixed(3)}. The ${x.cur} is ${c.pegEn}.</p>
 <p>${c.noteEn}</p></div></section>
+<section class="card-section"><h2>Why is the shop price different from this page?</h2><div class="prose">
+<p>The price above is the raw gold price calculated from the global spot price and converted into ${x.cur}. It is not a shop quote. A shop invoice usually adds:</p>
+<ul><li><strong>Making charges</strong>, per gram or per piece, which vary by design and by shop. We put no figure here because they are not a published price; ask your shop for its own.</li><li><strong>Tax</strong>: ${c.vat ? `${c.vat}% VAT applies to gold jewellery where it is due, and investment gold is usually treated differently.` : 'No VAT is added to the price above; your invoice is the reference for tax.'} We do not infer tax from the karat alone.</li><li><strong>The shop's margin</strong> and its buy/sell spread.</li></ul>
+<p>Use the <a href="${url('en', 'gold-calculator')}">gold calculator</a> and enter the making charge and tax exactly as they appear on your invoice. To compare markets, open <a href="${url('en', 'countries')}">gold price by country</a>.</p></div></section>
 ${share('en', `${slug}/gold-${k}k`, `${k}K gold rate in ${x.n} today`)}
 <section class="card-section"><h2>Related pages</h2><div class="links-grid">
 <a class="link-card" href="${url('en', slug)}">All karats in ${x.n}<span>24K, 22K, 21K, 18K</span></a>
@@ -1644,7 +1655,9 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('en', `${sl
 <a class="link-card" href="/en/gold-${k}k/">${k}K gold rate in the UAE</a></div></section>`,
         faq: [
           [`What is the ${k}K gold rate in ${x.n} today?`, `The live ${k}K price per gram in ${x.cur} is shown at the top of this page and shows its source time and freshness status. It is the raw gold price without making charges${c.vat ? ` or ${c.vat}% ${TN}` : ''}.`],
-          [`What is ${k}K gold?`, `${k}K gold contains ${K[k].purity} pure gold and carries the hallmark ${K[k].mark}.`]
+          [`What is ${k}K gold?`, `${k}K gold contains ${K[k].purity} pure gold and carries the hallmark ${K[k].mark}.`],
+          [`Does the price above include making charges and tax?`, `No. It is raw gold without making charges${c.vat ? ` and without ${c.vat}% VAT` : ''}. Making charges vary by design and shop, and your invoice is the reference for tax.`],
+          [`How do I value a piece of ${k}K jewellery I already own?`, `Divide the karat by 24 to get the fine-gold share: ${k} ÷ 24 = ${(k / 24).toFixed(3)}. Multiply that by the metal weight in grams, then by the 24K gram price on this page. Leave stones and non-gold parts out of the weight.`]
         ] });
     }
   }
