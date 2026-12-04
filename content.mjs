@@ -1640,6 +1640,7 @@ ${share('en', `${slug}/gold-${k}k`, `${k}K gold rate in ${x.n} today`)}
 ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('en', `${slug}/gold-${o}k`)}">${o}K gold rate in ${x.n}</a>`).join('')}
 <a class="link-card" href="/en/gold-calculator/">Gold calculator<span>${c.code}</span></a>
 <a class="link-card" href="/en/gcc/">Compare Gulf gold prices</a>
+<a class="link-card" href="/en/countries/">All countries<span>Gold price by market</span></a>
 <a class="link-card" href="/en/gold-${k}k/">${k}K gold rate in the UAE</a></div></section>`,
         faq: [
           [`What is the ${k}K gold rate in ${x.n} today?`, `The live ${k}K price per gram in ${x.cur} is shown at the top of this page and shows its source time and freshness status. It is the raw gold price without making charges${c.vat ? ` or ${c.vat}% ${TN}` : ''}.`],
@@ -1649,6 +1650,7 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('en', `${sl
   }
 
   // ── Countries index (one hub instead of 40+ links on every page) ──
+  const HUB_GCC = [['', 'aed', 2, 'الإمارات', 'UAE', 'درهم', 5], ...Object.entries(GCC).map(([s, c]) => [s, c.code.toLowerCase(), c.d, c.ar.n, c.en.n, c.ar.curS, c.vat])];
   for (const L of ['ar', 'en']) {
     const en = L === 'en';
     const items = [['', en ? 'UAE' : 'الإمارات'], ...Object.entries(COUNTRY_PAGES).filter(([s, o]) => en || !o.enOnly).map(([s, o]) => [s, o[L].n])];
@@ -1657,7 +1659,25 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('en', `${sl
       title: en ? 'Gold Price by Country: All Markets We Cover' : 'سعر الذهب حسب الدولة: كل الأسواق التي نغطيها',
       desc: en ? 'Index of the country pages: gold price per gram by karat in each local currency, with source time and price status.' : 'فهرس صفحات الدول: سعر غرام الذهب حسب العيار بالعملة المحلية، مع وقت المصدر وحالة السعر.',
       body: `<div class="hero"><h1>${en ? 'Gold price by country' : 'سعر الذهب حسب الدولة'}</h1><p class="hero-sub">${en ? 'Pick a market to see its price in the local currency' : 'اختر الدولة لترى السعر بعملتها المحلية'}</p></div>
-<section class="card-section"><div class="links-grid">${items.map(([s, n]) => `<a class="link-card" href="${url(L, s)}">${en ? `Gold price in ${n}` : `سعر الذهب في ${n}`}</a>`).join('')}</div></section>`, faq: [] });
+${errBox}
+<section class="card-section"><h2>${en ? 'Gold price per gram in the Gulf today' : 'سعر غرام الذهب في الخليج اليوم'}</h2><div class="table-wrap"><table class="data-table">
+<thead><tr><th>${en ? 'Country' : 'الدولة'}</th><th>${en ? '24K' : 'عيار 24'}</th><th>${en ? '21K' : 'عيار 21'}</th><th>${en ? 'VAT' : 'الضريبة'}</th></tr></thead><tbody>
+${HUB_GCC.map(([s, cur, d, an, enn, curS, vat]) => `<tr><td><a href="${url(L, s)}"><strong>${en ? enn : an}</strong></a> <span class="sub">${cur.toUpperCase()}</span></td><td class="n">${P(24, 1, { cur, d })}</td><td class="n">${P(21, 1, { cur, d })}</td><td>${vat ? vat + '%' : (en ? 'None' : 'لا توجد')}</td></tr>`).join('')}
+</tbody></table></div><p class="note">${en ? 'Raw gold price per gram in each local currency, before making charges. VAT is shown where the country applies it; the country page says what it covers.' : 'سعر غرام الذهب الخام بالعملة المحلية قبل المصنعية. الضريبة معروضة حيث تُطبَّق، وصفحة الدولة توضح ما تشمله.'}</p></section>
+${AD}
+<section class="card-section"><h2>${en ? 'All markets we cover' : 'كل الأسواق التي نغطيها'}</h2><div class="links-grid">${items.map(([s, n]) => `<a class="link-card" href="${url(L, s)}">${en ? `Gold price in ${n}` : `سعر الذهب في ${n}`}</a>`).join('')}</div></section>
+<section class="card-section"><h2>${en ? 'How to read these prices' : 'كيف تقرأ هذه الأسعار'}</h2><div class="prose">
+<p>${en ? 'Every country page shows the same global gold price converted into that country\'s currency, with the source time and a freshness status. What changes between markets is the currency, the tax treatment and the making charge a shop adds.' : 'كل صفحة دولة تعرض سعر الذهب العالمي نفسه محوَّلاً إلى عملة تلك الدولة، مع وقت المصدر وحالة الحداثة. الذي يختلف بين الأسواق هو العملة والمعاملة الضريبية والمصنعية التي يضيفها المتجر.'}</p>
+<p>${en ? 'Prices here are the raw metal reference, not a shop quote, and no tax is inferred from the karat alone.' : 'الأسعار هنا مرجع للذهب الخام وليست عرض متجر، ولا نستنتج الضريبة من العيار وحده.'}</p></div></section>`,
+      faq: en ? [
+        ['Do these pages show shop prices?', 'No. Each page shows the raw gold price per gram converted into the local currency, before making charges and before any local tax. Shops add making charges and, where applicable, tax.'],
+        ['Why does the same gold price differ between countries?', 'Only the currency changes. The underlying price is the same global gold price; each page converts it at that country\'s exchange rate and shows the source time.'],
+        ['Which country page should I open?', 'Open the country you buy or sell in. The karat pages inside it give the per-gram price for 24K, 22K, 21K and 18K in that currency.']
+      ] : [
+        ['هل تعرض هذه الصفحات أسعار المحلات؟', 'لا. كل صفحة تعرض سعر غرام الذهب الخام محوَّلاً إلى العملة المحلية، قبل المصنعية وقبل أي ضريبة محلية. والمتجر يضيف المصنعية والضريبة حيث تُطبق.'],
+        ['لماذا يختلف السعر نفسه بين الدول؟', 'الذي يختلف هو العملة فقط. فالسعر الأساسي واحد وهو السعر العالمي، وكل صفحة تحوّله بسعر صرف الدولة وتعرض وقت المصدر.'],
+        ['أي صفحة دولة أفتح؟', 'افتح صفحة الدولة التي تشتري أو تبيع فيها. وصفحات العيارات داخلها تعطي سعر الغرام لعيار 24 و22 و21 و18 بعملتها.']
+      ] });
   }
 
   // ── صفحة مقارنة أسعار الخليج ──────────────────────────
