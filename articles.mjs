@@ -3,6 +3,7 @@ import { WEIGHT_ARTICLE_AR, WEIGHT_ARTICLE_EN } from './weight-articles.mjs';
 import { RESALE_AR, RESALE_EN } from './resale-articles.mjs';
 import { ARTICLES_AR2 } from './articles-ar2.mjs';
 import { ARTICLES_AR3 } from './articles-ar3.mjs';
+import { ARTICLES_DEC_AR, ARTICLES_DEC_EN } from './articles-dec2026.mjs';
 // مقالات الموقع التعليمية (عربي) — محتوى دائم بدون أسعار مباشرة
 // كل مقال: slug, title (عنوان SEO), h1, desc, teaser, intro, body (HTML جوه .prose), faq
 export const ARTICLES = [
@@ -822,8 +823,10 @@ export const ARTICLES = [
 // English country articles — one localized SEO guide per major market
 ARTICLES.push(...ARTICLES_AR2);
 ARTICLES.push(...ARTICLES_AR3);
+ARTICLES.push(...ARTICLES_DEC_AR);
 
 export const ARTICLES_EN = [
+  ...ARTICLES_DEC_EN,
   ...RESALE_EN, WEIGHT_ARTICLE_EN,
   {
     slug: 'why-gold-rises-india',
