@@ -8,6 +8,9 @@ on:
       force:
         description: 'Set to 1 to repost even if already posted today (corrections only)'
         required: false
+      title:
+        description: 'Optional: replace the default lead line'
+        required: false
 permissions:
   contents: write
 concurrency:
@@ -28,6 +31,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           YT_LINES: ${{ github.event.inputs.lines }}
           YT_FORCE: ${{ github.event.inputs.force }}
+          YT_TITLE: ${{ github.event.inputs.title }}
         run: node scripts/youtube-post.mjs
       - name: Commit post state
         run: |

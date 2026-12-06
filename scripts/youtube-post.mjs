@@ -23,7 +23,8 @@ const items=lines.map(s=>{
   return {label,url};
 }).filter(Boolean);
 if(!items.length){console.log('no valid YouTube links: not posting');process.exit(0);}
-const text=`🎬 فيديوهات اليوم · ${today}\n\n`+items.map(i=>`▫️ ${i.label}\n${i.url}`).join('\n\n');
+const head=(process.env.YT_TITLE||'').trim()||`🎬 فيديوهات اليوم · ${today}`;
+const text=`${head}\n\n`+items.map(i=>`▫️ ${i.label}\n${i.url}`).join('\n\n');
 if(DRY){console.log('DRY RUN — would post:\n'+text);process.exit(0);}
 const j=await api('sendMessage',{chat_id:CHAT,text,disable_web_page_preview:false});
 console.log('posted message_id',j.result.message_id);
