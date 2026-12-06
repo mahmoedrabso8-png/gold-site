@@ -47,7 +47,7 @@ const dubaiTime=d=>new Date(d).toLocaleString(EN?'en-AE':'ar-AE-u-nu-latn',{hour
 
 /* ── Clock ── */
 const clock=$('#live-time');
-if(clock){const t=()=>clock.textContent=new Date().toLocaleTimeString(EN?'en-AE':'ar-AE-u-nu-latn',{hour:'2-digit',minute:'2-digit',timeZone:document.body.dataset.marketZone||'Asia/Dubai'})+' '+(document.body.dataset.marketZone||'Asia/Dubai');t();setInterval(t,30000);}
+if(clock){const t=()=>clock.textContent=new Date().toLocaleTimeString(EN?'en-GB':'ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});t();setInterval(t,30000);}
 
 /* ── Theme toggle ── */
 const hdrMore=$('#hdr-more');if(hdrMore)hdrMore.addEventListener('click',()=>{const h=hdrMore.closest('.site-header'),o=h.classList.toggle('hdr-open');hdrMore.setAttribute('aria-expanded',o?'true':'false');});
