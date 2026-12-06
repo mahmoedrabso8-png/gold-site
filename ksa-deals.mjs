@@ -23,14 +23,19 @@ const CARD_START='2026-12-07'; // first day the card goes out; reviewed before i
 const cardDay=riyadhDay(), cardId='price-'+cardDay;
 const cardAlready=(q)=>q.some(x=>x.id===cardId);
 if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)){
-  const {buildCard}=await import('./ksa-price-card.mjs');
-  const card=await buildCard();
-  const j=await api('sendMessage',{chat_id:CHAT,text:card.text,disable_web_page_preview:true});
-  if(!j.ok)throw new Error('Telegram error: '+j.description);
-  q.push({id:cardId,store:'price',template:'T5',status:'sent',sent_at:new Date().toISOString(),message_id:j.result.message_id,source_at:card.sourceAt,prices:card.prices});
-  fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
-  console.log('Posted price card',j.result.message_id);
-  process.exit(0);
+  // Never post a card with a missing number or source time: buildCard throws instead.
+  // A failed build is logged and the run falls through to the queue, so tips still go out and
+  // the next hourly run retries the card.
+  try{
+    const {buildCard}=await import('./ksa-price-card.mjs');
+    const card=await buildCard();
+    const j=await api('sendMessage',{chat_id:CHAT,text:card.text,disable_web_page_preview:true});
+    if(!j.ok)throw new Error('Telegram error: '+j.description);
+    q.push({id:cardId,store:'price',template:'T5',status:'sent',sent_at:new Date().toISOString(),message_id:j.result.message_id,source_at:card.sourceAt,prices:card.prices});
+    fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
+    console.log('Posted price card',j.result.message_id);
+    process.exit(0);
+  }catch(e){console.log('Price card not posted:',e.message);}
 }
 let changed=false;
 for(const p of q){
