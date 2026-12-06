@@ -43,11 +43,11 @@ if(library){
 }
 const fmt=(v,d=2)=>new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const num=id=>{const el=document.getElementById(id);if(!el)return 0;const v=parseFloat(String(el.value).replace(',','.'));return isFinite(v)&&v>0?v:0;};
-const dubaiTime=d=>new Date(d).toLocaleString(EN?'en-AE':'ar-AE-u-nu-latn',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short',timeZone:document.body.dataset.marketZone||'Asia/Dubai'});
+const dubaiTime=d=>new Date(d).toLocaleString(EN?'en-GB':'ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short',timeZone:document.body.dataset.displayZone||document.body.dataset.marketZone||'Africa/Cairo'});
 
 /* ── Clock ── */
 const clock=$('#live-time');
-if(clock){const t=()=>clock.textContent=new Date().toLocaleTimeString(EN?'en-GB':'ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});t();setInterval(t,30000);}
+if(clock){const t=()=>clock.textContent=new Date().toLocaleTimeString(EN?'en-GB':'ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',timeZone:document.body.dataset.displayZone||document.body.dataset.marketZone||'Africa/Cairo'});t();setInterval(t,30000);}
 
 /* ── Theme toggle ── */
 const hdrMore=$('#hdr-more');if(hdrMore)hdrMore.addEventListener('click',()=>{const h=hdrMore.closest('.site-header'),o=h.classList.toggle('hdr-open');hdrMore.setAttribute('aria-expanded',o?'true':'false');});
