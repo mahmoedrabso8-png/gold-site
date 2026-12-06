@@ -14,6 +14,24 @@ const q=JSON.parse(fs.readFileSync(FILE,'utf8'));
 const now=Date.now();
 const last=Math.max(0,...q.filter(p=>p.sent_at).map(p=>Date.parse(p.sent_at)));
 if(last&&(now-last)/60000<MIN_GAP_MIN){console.log('Posted less than '+MIN_GAP_MIN+' minutes ago, skipping.');process.exit(0);}
+// Daily Saudi price card at the 13:00 Riyadh slot. It replaces the tip that used to sit there.
+// The card is recorded in the same queue file so the workflow's existing commit step persists it,
+// and it is skipped if a number or the source time is missing rather than posting a wrong price.
+const riyadhDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
+const riyadhHour=()=>Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',hour12:false}).format(new Date()));
+const CARD_START='2026-12-07'; // first day the card goes out; reviewed before it starts
+const cardDay=riyadhDay(), cardId='price-'+cardDay;
+const cardAlready=(q)=>q.some(x=>x.id===cardId);
+if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)){
+  const {buildCard}=await import('./ksa-price-card.mjs');
+  const card=await buildCard();
+  const j=await api('sendMessage',{chat_id:CHAT,text:card.text,disable_web_page_preview:true});
+  if(!j.ok)throw new Error('Telegram error: '+j.description);
+  q.push({id:cardId,store:'price',template:'T5',status:'sent',sent_at:new Date().toISOString(),message_id:j.result.message_id,source_at:card.sourceAt,prices:card.prices});
+  fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
+  console.log('Posted price card',j.result.message_id);
+  process.exit(0);
+}
 let changed=false;
 for(const p of q){
   if(p.status!=='queued')continue;
