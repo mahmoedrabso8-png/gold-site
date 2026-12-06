@@ -19,7 +19,7 @@ if(last&&(now-last)/60000<MIN_GAP_MIN){console.log('Posted less than '+MIN_GAP_M
 // and it is skipped if a number or the source time is missing rather than posting a wrong price.
 const riyadhDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
 const riyadhHour=()=>Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',hour12:false}).format(new Date()));
-const CARD_START='2099-01-01'; // STOPPED 2026-12-06: site karat prices not reconciling; re-enable only after the fix
+const CARD_START='2026-12-07'; // ON from 2026-12-07: ladder + XAU guard in ksa-price-card.mjs and tests/reconcile.mjs
 const cardDay=riyadhDay(), cardId='price-'+cardDay;
 const cardAlready=(q)=>q.some(x=>x.id===cardId);
 if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)){

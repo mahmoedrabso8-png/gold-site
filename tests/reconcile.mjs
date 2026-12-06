@@ -50,6 +50,17 @@ export function check({ dist = process.env.DIST_DIR || 'dist', quiet = false } =
   const problems = [];
   const add = (rule, msg) => problems.push(`${rule}: ${msg}`);
 
+  // ── 0: the price itself must be current, not a saved quote from weeks ago
+  const builtMs = Date.parse(facts.builtAt);
+  const srcMs = Date.parse(facts.sourceAt);
+  if (!Number.isFinite(srcMs)) add('freshness', 'no source time recorded for the price these pages were built from');
+  else {
+    const ageH = (builtMs - srcMs) / 3600000;
+    if (ageH > 72) add('freshness', `the price is ${ageH.toFixed(1)}h older than the build (source ${facts.sourceAt}); a stale quote must not be published as today's price`);
+    if (ageH < -0.5) add('freshness', `the price source time ${facts.sourceAt} is in the future relative to the build`);
+  }
+  if (facts.priceIsStored) add('freshness', 'this build published a saved quote from the database, not a live price');
+
   // Expected 24K per currency, from the spot price and the rate the build used.
   const expected24 = {};
   for (const [cur, rate] of Object.entries(rates)) {

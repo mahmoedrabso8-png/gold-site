@@ -54,7 +54,13 @@ async function loadPrice() {
     console.warn('live price failed:', e.message);
     try {
       const [row] = await getJSON(SB_URL + '/rest/v1/gold_prices?order=fetched_at.desc&limit=1&select=fetched_at,price_24k,raw_json', { headers: sbHeaders });
-      if (row) return { g24: +row.price_24k, usd: row.raw_json?.priceUSD ?? null, at: row.raw_json?.sourceAt || row.fetched_at, sourceAt: row.raw_json?.sourceAt || null, storedAt: row.fetched_at, fetchedAt: new Date().toISOString() };
+      if (row) {
+        // A saved quote is a fallback, never today's price: refuse one that is older than a long market closure.
+        const at = row.raw_json?.sourceAt || row.fetched_at;
+        const age = Date.now() - Date.parse(at);
+        if (!Number.isFinite(age) || age > 72 * 3600000) { console.warn('stored price too old to publish:', at); return { g24: null, usd: null, at: null }; }
+        return { g24: +row.price_24k, usd: row.raw_json?.priceUSD ?? null, at, sourceAt: row.raw_json?.sourceAt || null, storedAt: row.fetched_at, fetchedAt: new Date().toISOString() };
+      }
     } catch (e2) { console.warn('db fallback failed:', e2.message); }
     return { g24: null, at: null };
   }
@@ -592,6 +598,7 @@ await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
     sourceAt: ctx.price.sourceAt || null,
     fetchedAt: ctx.price.fetchedAt || null,
     xauUsd: ctx.price.usd ?? null,
+    priceIsStored: !!ctx.price.storedAt,
     troy: TROY,
     aedPeg: AED,
     g24Aed: ctx.g24,
