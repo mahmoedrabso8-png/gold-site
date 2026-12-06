@@ -247,4 +247,44 @@ export const ARTICLES_DEC_EN = [
       ['Why is the tola used in the Gulf and India?', 'Because it is the traditional trading unit for wholesale gold and bars in those markets, and shops still quote it alongside grams.']
     ]
   }
+,{
+    slug: 'gold-holdings',
+    title: 'Gold Holdings: Who Owns the World’s Gold, and How Much',
+    h1: 'Gold holdings: who owns the world’s gold',
+    desc: 'How much gold exists above ground, how it splits between central banks, jewellery, bars and ETFs, and why official holdings are reported at book values far below the market price.',
+    teaser: 'Central banks, jewellery, ETFs and bars — the split, from World Gold Council data',
+    intro: 'Where the world’s gold actually sits, in tonnes, with the reporting date',
+    datePublished: '2026-12-06', dateModified: '2026-12-06',
+    body: `
+<p>“Gold holdings” means different things depending on who is asking: a central bank’s reserves, the metal inside an exchange-traded fund, or the bars in private hands. This page sets out the split using the World Gold Council’s above-ground stock data, updated 3 November 2026 and measured at the end of the third quarter of 2026. Those figures are the Council’s, not ours, and they carry that date.</p>
+<h3>How much gold exists above ground</h3>
+<p>The Council estimates that around <strong>222,600 tonnes</strong> of gold have been mined throughout history, about two-thirds of it since 1950, and that almost all of it still exists in some form. Its estimate of total above-ground stock at end-Q3 2026 is <strong>224,200 tonnes</strong>, valued at about <strong>US$30.0 trillion</strong> at the time of publication.</p>
+<h3>Where it sits</h3>
+<ul>
+<li><strong>Jewellery:</strong> about <bdi>98,700</bdi> tonnes, 44% of the total, roughly US$13.5tn.</li>
+<li><strong>Central banks:</strong> about <bdi>39,300</bdi> tonnes, 18%, roughly US$5.5tn.</li>
+<li><strong>Bars and coins:</strong> about <bdi>48,100</bdi> tonnes, 21%, roughly US$6.5tn.</li>
+<li><strong>Gold ETFs:</strong> about <bdi>4,300</bdi> tonnes, 2%, roughly US$0.5tn.</li>
+<li><strong>Over the counter and other forms:</strong> about <bdi>10,000</bdi> tonnes and <bdi>23,800</bdi> tonnes respectively, 4% and 11%.</li>
+</ul>
+<p>Two things follow from that table. Jewellery is the largest single destination for gold ever mined, so scrap supply from jewellery matters to the market. And official sector holdings, while only about a fifth of the stock, are large enough that a change in central bank buying or selling moves the market.</p>
+<h3>Why central bank figures need a date</h3>
+<p>The Council compiles reserve data from IMF International Financial Statistics, which reports what central banks and other official institutions declare. Reporting lags and revisions are normal, which is why any serious figure for official holdings comes with a reference date. If you see a number without one, treat it as unverified.</p>
+<h3>Book value is not market value</h3>
+<p>Official holdings are often carried at historic prices. The US Bureau of the Fiscal Service states that the book value of US government gold is <strong>US$42.2222 per troy ounce</strong>, a figure fixed decades ago, while the metal itself trades in the thousands of dollars an ounce. A country’s “gold reserves” in its accounts can therefore look far smaller than the metal is worth. This is an accounting convention, not a statement about the market.</p>
+<h3>What this page does not do</h3>
+<p>It does not rank countries by holdings, because the ranking changes with reporting dates and because some large holders do not publish monthly. It does not forecast central bank behaviour. And it does not use estimated or modelled figures: every number above is the Council’s published figure at the date shown. For the US reserve specifically, see our page on <a href="/en/us-gold-reserves-fort-knox/">the US gold reserves and Fort Knox</a>. For the retail side, see <a href="/en/gold-bars/">gold bar prices</a> and the <a href="/en/gold-calculator/">gold calculator</a>.</p>
+<h3>Sources</h3>
+<ul>
+<li><a href="https://www.gold.org/goldhub/data/how-much-gold" rel="noopener" target="_blank">World Gold Council: above-ground stock, updated 3 November 2026</a>, for the total, the split and the mined total.</li>
+<li><a href="https://www.gold.org/goldhub/data/gold-reserves-by-country" rel="noopener" target="_blank">World Gold Council: gold reserves by country</a>, for the method and the IMF IFS source of official holdings.</li>
+<li><a href="https://fiscal.treasury.gov/resources/gold-report" rel="noopener" target="_blank">US Bureau of the Fiscal Service: Status Report of U.S. Government Gold Reserve</a>, for the book value per troy ounce.</li>
+</ul>
+<p>Reviewed 6 December 2026. Figures are the sources’ own, at the dates shown, and are not live prices.</p>`,
+    faq: [
+      ['How much gold is there above ground?', 'The World Gold Council estimates about 224,200 tonnes at end-Q3 2026, worth roughly US$30 trillion at the time of publication, from about 222,600 tonnes mined through history.'],
+      ['Who holds the most gold?', 'As a group, jewellery accounts for about 44% of all gold ever mined and central banks about 18%. Country rankings shift with reporting dates, so this page does not rank them.'],
+      ['Why is official gold valued so low?', 'Many official holdings are carried at historic book values. The US government’s gold is booked at US$42.2222 per troy ounce, a figure fixed decades ago, while the metal trades far higher.']
+    ]
+  }
 ];
