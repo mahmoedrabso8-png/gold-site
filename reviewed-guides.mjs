@@ -139,7 +139,7 @@ export const AUSTRALIA_GUIDE = {
   desc:'Convert a US-dollar gold price into Australian dollars correctly, see how a stronger or weaker AUD changes the result, and compare dealer bid and ask prices.',
   teaser:'The right exchange-rate direction, with worked examples',
   intro:'Divide by USD per AUD, or multiply by AUD per USD. The quote direction matters.',
-  datePublished:'2026-11-22',dateModified:'2026-11-23',
+  datePublished:'2026-11-22',dateModified:'2026-12-06',
   body:`
 <p>The <a href="/en/australia/">reference gold price in Australia</a> reflects both the global gold market and the Australian dollar. Those two inputs can move in opposite directions. A rise in the Australian-dollar price does not necessarily mean gold rose by the same percentage in US dollars, and neither currency's price is guaranteed to keep rising.</p>
 <h3>The correct AUD/USD conversion</h3>
@@ -159,7 +159,7 @@ export const AUSTRALIA_GUIDE = {
 <p>Ask for an actual net buyback quote, including any assessment or other stated deduction. The <a href="/en/gold-resale-calculator/">resale calculator</a> compares those proceeds with your original total cost. A rising metal chart does not automatically cover the spread, delivery, storage or other costs.</p>
 <h3>Sources and review</h3>
 <ul><li><a href="https://www.rba.gov.au/statistics/frequency/exchange-rates.html">Reserve Bank of Australia: exchange rates</a>, quote convention and reference-rate limitations.</li><li><a href="https://www.perthmint.com/invest/information-for-investors/metal-prices/">The Perth Mint: metal prices</a>, indicative-price and transaction-price cautions.</li><li><a href="https://www.gold.org/goldhub/tools/gold-return-attribution-model">World Gold Council: gold return drivers</a>.</li><li><a href="https://www.nist.gov/system/files/documents/2017/05/09/Precious-Metals-Conversion-Information-march2015.pdf">NIST: precious-metals conversions</a>.</li></ul>
-<p>Reviewed 23 November 2026. Educational information, not investment advice.</p>`,
+<p>Reviewed 6 December 2026. Educational information, not investment advice.</p>`,
   faq:[
     ['Do I multiply gold by AUD/USD?','If AUD/USD means US dollars per Australian dollar, divide the USD gold price by that rate. Multiply only when your exchange rate is quoted as Australian dollars per US dollar.'],
     ['Can Australian gold rise while US-dollar gold is unchanged?','Yes. A weaker Australian dollar raises the converted AUD metal price when the USD price is unchanged. A stronger AUD has the opposite effect.'],
