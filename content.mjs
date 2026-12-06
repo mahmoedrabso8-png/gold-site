@@ -1522,6 +1522,28 @@ ${links('ar', '')}`,
   const AR_CTRY_ART = { egypt: 'gold-guide-egypt', saudi: 'gold-guide-saudi', kuwait: 'gold-guide-kuwait', qatar: 'gold-guide-qatar', oman: 'gold-guide-oman', bahrain: 'gold-guide-bahrain', iraq: 'gold-guide-iraq', jordan: 'gold-guide-jordan', lebanon: 'gold-guide-lebanon', morocco: 'gold-guide-morocco', algeria: 'gold-guide-algeria', tunisia: 'gold-guide-tunisia', libya: 'gold-guide-libya', yemen: 'gold-guide-yemen' };
   const ART_BY_SLUG_AR = Object.fromEntries(ARTICLES.map(a => [a.slug, a]));
   const GW = [1, 5, 10, 20, 50, 100];
+  // Per-market title/description overrides (Dec 6 2026): tuned to the wording Search Console
+  // shows for these markets, scoped to Bahrain and Qatar only so other markets keep their tags.
+  const COUNTRY_OVR = {
+    qatar: { ar: {
+      title: 'أسعار الذهب في قطر اليوم بالريال القطري | عيار 24 و22 و21 و18',
+      desc: 'أسعار الذهب في قطر اليوم بالريال القطري والدولار: سعر غرام عيار 24 و22 و21 و18، والأونصة والتولة، مع وقت المصدر وحالة حداثة السعر.' } }
+  };
+  const KARAT_OVR = {
+    en: {
+      bahrain: k => ({
+        title: `${k}K Gold Price in Bahrain Today (BHD) — per Gram`,
+        desc: `${k}K gold price in Bahrain today, per gram in BHD and US dollars: 10 grams, tola and ounce, source time, and a 10% VAT illustration.` }),
+      qatar: k => ({
+        title: `${k}K Gold Price in Qatar Today (QAR) — per Gram`,
+        desc: `Today's ${k}K gold price in Qatar, per gram in Qatari riyal (QAR) and US dollars, with the price for 10 grams, tola and ounce and the source time.` })
+    },
+    ar: {
+      qatar: k => ({
+        title: `سعر الذهب اليوم في قطر عيار ${k} بالريال القطري`,
+        desc: `سعر غرام الذهب عيار ${k} اليوم في قطر بالريال القطري والدولار، مع وقت المصدر، وجدول الأسعار من 1 إلى 100 غرام والتولة والأونصة.` })
+    }
+  };
   for (const [slug, c] of Object.entries(COUNTRY_PAGES)) {
     const cur = c.code.toLowerCase(), d = c.d;
     const TN = c.taxName || 'VAT';
@@ -1538,9 +1560,9 @@ ${c.code !== 'USD' ? `<a class="link-card" href="${url(L, 'dollar-' + slug)}">${
       const vatCol = c.vat ? `<th>${en ? `Illustration +${c.vat}% ${TN}` : `مثال إضافة ضريبة ${c.vat}%`}</th>` : '';
       out.push({ lang: L, slug, alt: !c.enOnly, usesFx: !!c.fx,
         crumbs: [[en ? `Gold price in ${x.n}` : `سعر الذهب ${x.in}`, url(L, slug)]],
-        title: en ? (c.tEn || `Gold Price in ${x.n} Today (${c.code}) — 24K, 22K, 21K, 18K`) : `سعر الذهب اليوم ${x.in} ب${curDef} | عيار 24 و22 و21 و18`,
+        title: en ? (c.tEn || `Gold Price in ${x.n} Today (${c.code}) — 24K, 22K, 21K, 18K`) : (COUNTRY_OVR[slug]?.ar?.title || `سعر الذهب اليوم ${x.in} ب${curDef} | عيار 24 و22 و21 و18`),
         desc: en ? (c.dEn || `Live gold price in ${x.n} today in ${x.cur} (${c.code}) and US dollars: 24K, 22K, 21K and 18K per gram, tola and ounce, with source time${c.vat ? `, incl. ${c.vat}% ${TN}` : ''}.`)
-          : `سعر الذهب اليوم ${x.in} ب${curDef} والدولار، مع وقت المصدر وحالة حداثة السعر: سعر غرام عيار 24 و22 و21 و18، وسعر الأونصة والتولة${c.vat ? `، والسعر شامل ضريبة ${c.vat}%` : ''}.`,
+          : (COUNTRY_OVR[slug]?.ar?.desc || `سعر الذهب اليوم ${x.in} ب${curDef} والدولار، مع وقت المصدر وحالة حداثة السعر: سعر غرام عيار 24 و22 و21 و18، وسعر الأونصة والتولة${c.vat ? `، والسعر شامل ضريبة ${c.vat}%` : ''}.`),
         body: `${hero(en ? `Gold Price in ${x.n} Today` : `سعر الذهب اليوم ${x.in}`, en ? `Raw gold price per gram in ${x.cur} (${c.code}) and US dollars` : `سعر غرام الذهب الخام ب${curDef} (${c.code}) والدولار`, L)}
 ${errBox}
 <div class="karat-grid">${KS.map(k => { const link = true; const tag = `a class="karat-card" href="${url(L, `${slug}/gold-${k}k`)}"`;
@@ -1595,8 +1617,8 @@ ${other(L)}`,
       const rows = [...[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => [`${w} غرام`, w]), ['تولة (11.66 غ)', TOLA], ['أونصة (31.1 غ)', ctx.TROY]];
       out.push({ lang: 'ar', slug: `${slug}/gold-${k}k`, alt: true, usesFx: !!c.fx,
         crumbs: [[`سعر الذهب ${x.in}`, url('ar', slug)], [`عيار ${k}`, url('ar', `${slug}/gold-${k}k`)]],
-        title: `سعر الذهب عيار ${k} اليوم ${x.in} بال${x.cur}`,
-        desc: `سعر غرام الذهب عيار ${k} اليوم ${x.in} بال${x.cur} والدولار، ووقت المصدر، مع جدول الأسعار من 1 إلى 100 غرام والتولة والأونصة${c.vat ? ` والسعر شامل ضريبة ${c.vat}%` : ''}.`,
+        title: (KARAT_OVR.ar[slug] ? KARAT_OVR.ar[slug](k).title : `سعر الذهب عيار ${k} اليوم ${x.in} بال${x.cur}`),
+        desc: (KARAT_OVR.ar[slug] ? KARAT_OVR.ar[slug](k).desc : `سعر غرام الذهب عيار ${k} اليوم ${x.in} بال${x.cur} والدولار، ووقت المصدر، مع جدول الأسعار من 1 إلى 100 غرام والتولة والأونصة${c.vat ? ` والسعر شامل ضريبة ${c.vat}%` : ''}.`),
         body: `${hero(`سعر الذهب عيار ${k} اليوم ${x.in}`, `${K[k].ar.label} · نقاء <bdi>${K[k].purity}</bdi> · ختم ${K[k].mark}`, 'ar')}
 ${errBox}
 <div class="big-price"><div class="u">سعر غرام عيار ${k} بال${x.cur}</div><div class="v">${P(k, 1, opt())} <span style="font-size:.45em">${c.code}</span></div><div class="s">سعر الذهب العالمي محوّلًا لل${x.cur}، وليس سعر المحل</div><div class="s"><bdi>≈ $${P(k, 1, { cur: 'usd' })}</bdi>${c.vat ? ` · شامل الضريبة ${c.vat}%: <bdi>${P(k, 1 + c.vat / 100, opt())} ${c.code}</bdi>` : ''}</div>${chg}
@@ -1639,8 +1661,8 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('ar', `${sl
       const rows = [...[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => [`${w} g`, w]), [c.un ? c.un[0] : '1 tola (11.66 g)', c.un ? c.un[1] : TOLA], ['1 ounce (31.1 g)', ctx.TROY]];
       out.push({ lang: 'en', slug: `${slug}/gold-${k}k`, alt: !c.enOnly, usesFx: !!c.fx, noindex: !!c.enOnly && !['indonesia','india','pakistan','uk','usa','canada','australia','malaysia','philippines','bangladesh','nigeria','turkey'].includes(slug),
         crumbs: [[`Gold price in ${x.n}`, url('en', slug)], [`${k}K`, url('en', `${slug}/gold-${k}k`)]],
-        title: `${k}K Gold Rate in ${x.n} Today (${c.code}) — Price per Gram`,
-        desc: `Live ${k}K gold rate in ${x.n} today in ${x.cur} (${c.code}) and US dollars: price per gram, 10 grams, tola and ounce, with source time${c.vat ? `, including ${c.vat}% ${TN}` : ''}.`,
+        title: (KARAT_OVR.en[slug] ? KARAT_OVR.en[slug](k).title : `${k}K Gold Rate in ${x.n} Today (${c.code}) — Price per Gram`),
+        desc: (KARAT_OVR.en[slug] ? KARAT_OVR.en[slug](k).desc : `Live ${k}K gold rate in ${x.n} today in ${x.cur} (${c.code}) and US dollars: price per gram, 10 grams, tola and ounce, with source time${c.vat ? `, including ${c.vat}% ${TN}` : ''}.`),
         body: `${hero(`${k}K Gold Rate in ${x.n} Today`, `${ko.label} · ${K[k].purity} purity · hallmark ${K[k].mark}`, 'en')}
 ${errBox}
 <div class="big-price"><div class="u">${k}K — price per gram in ${x.cur}</div><div class="v">${P(k, 1, opt())} <span style="font-size:.45em">${c.code}</span></div><div class="s">Global gold price converted to ${c.code}, not a shop price</div>${c.code === 'USD' ? '' : `<div class="s"><bdi>≈ $${P(k, 1, { cur: 'usd' })} USD</bdi></div>`}
