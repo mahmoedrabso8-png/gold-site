@@ -511,7 +511,7 @@ await fs.writeFile(path.join(OUT,'assets','app.js'),'(function(){'+priceStateJs+
   const kbJs = 'window.__KB_AR=' + JSON.stringify(kbFrom(ARTICLES, 'ar')) + ';window.__KB_EN=' + JSON.stringify(kbFrom(ARTICLES_EN, 'en').concat(guideKb('en'))) + ';';
   await fs.writeFile(path.join(OUT, 'assets', 'assistant-kb.js'), kbJs);
 }
-for (const f of ['sw.js', 'manifest.json', 'ads.txt', '_headers']) await place(f, ['static', '.'], path.join(OUT, f));
+for (const f of ['sw.js', 'manifest.json', 'ads.txt', '_headers', '_redirects']) await place(f, ['static', '.'], path.join(OUT, f));
 for (const s of [72, 96, 128, 144, 152, 192, 384, 512]) {
   const f = `icon-${s}x${s}.png`;
   await place(f, ['static/icons', 'icons', '.'], path.join(OUT, 'icons', f));

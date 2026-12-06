@@ -24,6 +24,7 @@ export function pages(ctx) {
   const { P, FXD, updated, chg, daily, fmt, url, AD, TODAY } = ctx;
   const out = [...egpPages(ctx), ...fxPairPages(ctx), ...transferPages(ctx), ...usPages(ctx), ...premiumPages(ctx), ...ukPages(ctx), ...dePages(ctx), ...historyPages(ctx), ...travelPages(ctx), ...seoPages(ctx), ...silverCountryPages(ctx), ...quoteToolPages(ctx), ...portfolioPages(ctx), ...priceAlertPages(ctx), ...resalePages(ctx), ...weightPages()];
   const px = k => ctx.g24 ? fmt(ctx.g24 * k / 24) : null;   // سعر الغرام لإدراجه في العناوين
+  const pTxt = (k, o = {}) => { const s = P(k, 1, o).replace(/<[^>]+>/g, '').trim(); return s && s !== '—' ? s : null; };
 
   // ── معلومات العيارات ─────────────────────────────────────
   const K = {
@@ -169,8 +170,8 @@ export function pages(ctx) {
 
   // ── الصفحة الرئيسية ────────────────────────────────────
   out.push({ lang: 'ar', slug: '', alt: true,
-    title: 'سعر الذهب اليوم في الإمارات بالدرهم | عيار 24 و22 و21 و18',
-    desc: 'سعر الذهب اليوم في الإمارات ودبي بالدرهم لعيار 24 و22 و21 و18 للغرام. ' + 'وقت المصدر وحالة السعر، مع الأونصة والسبائك والحاسبة.',
+    title: px(21) && px(24) ? `سعر الذهب اليوم في الإمارات: عيار 21 (${px(21)} د.إ) وعيار 24 (${px(24)} د.إ)` : 'سعر الذهب اليوم في الإمارات بالدرهم | عيار 24 و22 و21 و18',
+    desc: px(21) && px(24) ? `سعر الذهب اليوم في الإمارات ودبي: عيار 21 بـ ${px(21)} درهم، عيار 24 بـ ${px(24)} درهم، عيار 22 بـ ${px(22)} درهم، عيار 18 بـ ${px(18)} درهم للغرام. تحديث مباشر مع الأونصة والسبائك والحاسبة.` : 'سعر الذهب اليوم في الإمارات ودبي بالدرهم لعيار 24 و22 و21 و18 للغرام. وقت المصدر وحالة السعر، مع الأونصة والسبائك والحاسبة.',
     body: `${hero('سعر الذهب اليوم في الإمارات بالدرهم', 'سعر غرام الذهب الخام لعيار 24 و22 و21 و18 بالدرهم الإماراتي والدولار', 'ar')}
 ${errBox}${karatCards('ar')}${metaRow('ar')}
 ${bullionStrip('ar',ctx)}
@@ -209,8 +210,8 @@ ${sources('ar')}`,
     ] });
 
   out.push({ lang: 'en', slug: '', alt: true,
-    title: 'Gold Rate in UAE Today (AED): 24K, 22K, 21K, 18K per Gram',
-    desc: 'Today\'s gold rate in the UAE and Dubai in AED, with source time: 24K, 22K, 21K and 18K per gram, tola and ounce, plus gold bar prices and a gold calculator.',
+    title: px(24) && px(22) ? `UAE Gold Rate Today: 24K (${px(24)} AED) · 22K (${px(22)} AED) · 21K & 18K` : 'Gold Rate in UAE Today (AED): 24K, 22K, 21K, 18K per Gram',
+    desc: px(24) && px(22) ? `Live UAE & Dubai gold rate today: 24K is ${px(24)} AED, 22K is ${px(22)} AED, 21K is ${px(21)} AED, and 18K is ${px(18)} AED per gram, plus tola, ounce, bars and making-charge calculator.` : 'Today\'s gold rate in the UAE and Dubai in AED, with source time: 24K, 22K, 21K and 18K per gram, tola and ounce, plus gold bar prices and a gold calculator.',
     body: `${hero('Gold Rate in UAE Today', '24K, 22K, 21K and 18K gold price per gram in UAE dirhams (AED) and US dollars', 'en')}
 ${errBox}${karatCards('en')}${metaRow('en')}
 ${bullionStrip('en',ctx)}
@@ -251,7 +252,7 @@ ${sources('en')}`,
     const table = k === 24
       ? `<thead><tr><th>${en ? 'Weight' : 'الوزن'}</th><th>${en ? 'Price (AED)' : 'السعر (درهم)'}</th><th>${en ? 'Price (USD)' : 'السعر (دولار)'}</th></tr></thead><tbody>${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(k, w)}</td><td class="n">$${P(k, w, { cur: 'usd' })}</td></tr>`).join('')}</tbody>`
       : `<thead><tr><th>${en ? 'Weight' : 'الوزن'}</th><th>${en ? 'Gold price (AED)' : 'سعر الذهب (درهم)'}</th><th>${en ? '+ making 3 AED/g' : '+ مصنعية 3 د/غ'}</th><th>${en ? '+ making 15 AED/g' : '+ مصنعية 15 د/غ'}</th></tr></thead><tbody>${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(k, w)}</td><td class="n">${P(k, w, { mc: 3 })}</td><td class="n">${P(k, w, { mc: 15 })}</td></tr>`).join('')}</tbody>`;
-    const title = (en ? `${k}K Gold Rate in UAE Today — Price per Gram in AED` : `سعر الذهب عيار ${k} اليوم في الإمارات بالدرهم`);
+    const title = en ? (px(k) ? `${k}K Gold Rate in UAE Today: ${px(k)} AED/g` : `${k}K Gold Rate in UAE Today — Price per Gram in AED`) : (px(k) ? `سعر الذهب عيار ${k} اليوم في الإمارات: ${px(k)} درهم/غرام` : `سعر الذهب عيار ${k} اليوم في الإمارات بالدرهم`);
     out.push({ lang: L, slug: `gold-${k}k`, alt: true,
       crumbs: [[en ? `${k}K gold rate` : `سعر عيار ${k}`, url(L, `gold-${k}k`)]],
       title,
@@ -1628,11 +1629,12 @@ ${other(L)}`,
     // صفحات العيارات لكل دولة (عربي)
     if (!c.enOnly) for (const k of [24, 22, 21, 18]) {
       const x = c.ar;
+      const pv = pTxt(k, opt());
       const rows = [...[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => [`${w} غرام`, w]), ['تولة (11.66 غ)', TOLA], ['أونصة (31.1 غ)', ctx.TROY]];
       out.push({ lang: 'ar', slug: `${slug}/gold-${k}k`, alt: true, usesFx: !!c.fx,
         crumbs: [[`سعر الذهب ${x.in}`, url('ar', slug)], [`عيار ${k}`, url('ar', `${slug}/gold-${k}k`)]],
-        title: (KARAT_OVR.ar[slug] ? KARAT_OVR.ar[slug](k).title : `سعر الذهب عيار ${k} اليوم ${x.in} بال${x.cur}`),
-        desc: (KARAT_OVR.ar[slug] ? KARAT_OVR.ar[slug](k).desc : `سعر غرام الذهب عيار ${k} اليوم ${x.in} بال${x.cur} والدولار، ووقت المصدر، مع جدول الأسعار من 1 إلى 100 غرام والتولة والأونصة${c.vat ? ` والسعر شامل ضريبة ${c.vat}%` : ''}.`),
+        title: pv ? `سعر الذهب عيار ${k} اليوم ${x.in}: ${pv} ${x.curS}/غرام` : `سعر الذهب عيار ${k} اليوم ${x.in} بال${x.cur}`,
+        desc: `سعر غرام الذهب عيار ${k} اليوم ${x.in} بال${x.cur} والدولار، ووقت المصدر، مع جدول الأسعار من 1 إلى 100 غرام والتولة والأونصة${c.vat ? ` والسعر شامل ضريبة ${c.vat}%` : ''}.`,
         body: `${hero(`سعر الذهب عيار ${k} اليوم ${x.in}`, `${K[k].ar.label} · نقاء <bdi>${K[k].purity}</bdi> · ختم ${K[k].mark}`, 'ar')}
 ${errBox}
 <div class="big-price"><div class="u">سعر غرام عيار ${k} بال${x.cur}</div><div class="v">${P(k, 1, opt())} <span style="font-size:.45em">${c.code}</span></div><div class="s">سعر الذهب العالمي محوّلًا لل${x.cur}، وليس سعر المحل</div><div class="s"><bdi>≈ $${P(k, 1, { cur: 'usd' })}</bdi>${c.vat ? ` · شامل الضريبة ${c.vat}%: <bdi>${P(k, 1 + c.vat / 100, opt())} ${c.code}</bdi>` : ''}</div>${chg}
@@ -1672,11 +1674,12 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('ar', `${sl
     // صفحات العيارات لكل دولة (إنجليزي)
     for (const k of [24, 22, 21, 18]) {
       const x = c.en, ko = K[k].en;
+      const pv = pTxt(k, opt());
       const rows = [...[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => [`${w} g`, w]), [c.un ? c.un[0] : '1 tola (11.66 g)', c.un ? c.un[1] : TOLA], ['1 ounce (31.1 g)', ctx.TROY]];
       out.push({ lang: 'en', slug: `${slug}/gold-${k}k`, alt: !c.enOnly, usesFx: !!c.fx, noindex: !!c.enOnly && !['indonesia','india','pakistan','uk','usa','canada','australia','malaysia','philippines','bangladesh','nigeria','turkey','singapore','kenya','nepal'].includes(slug),
         crumbs: [[`Gold price in ${x.n}`, url('en', slug)], [`${k}K`, url('en', `${slug}/gold-${k}k`)]],
-        title: (KARAT_OVR.en[slug] ? KARAT_OVR.en[slug](k).title : `${k}K Gold Rate in ${x.n} Today (${c.code}) — Price per Gram`),
-        desc: (KARAT_OVR.en[slug] ? KARAT_OVR.en[slug](k).desc : `Live ${k}K gold rate in ${x.n} today in ${x.cur} (${c.code}) and US dollars: price per gram, 10 grams, tola and ounce, with source time${c.vat ? `, including ${c.vat}% ${TN}` : ''}.`),
+        title: pv ? `${k}K Gold Rate in ${x.n} Today: ${pv} ${c.code}/g` : `${k}K Gold Rate in ${x.n} Today (${c.code}) — Price per Gram`,
+        desc: `Live ${k}K gold rate in ${x.n} today in ${x.cur} (${c.code}) and US dollars: price per gram, 10 grams, tola and ounce, with source time${c.vat ? `, including ${c.vat}% ${TN}` : ''}.`,
         body: `${hero(`${k}K Gold Rate in ${x.n} Today`, `${ko.label} · ${K[k].purity} purity · hallmark ${K[k].mark}`, 'en')}
 ${errBox}
 <div class="big-price"><div class="u">${k}K — price per gram in ${x.cur}</div><div class="v">${P(k, 1, opt())} <span style="font-size:.45em">${c.code}</span></div><div class="s">Global gold price converted to ${c.code}, not a shop price</div>${c.code === 'USD' ? '' : `<div class="s"><bdi>≈ $${P(k, 1, { cur: 'usd' })} USD</bdi></div>`}
