@@ -5,6 +5,9 @@ on:
       lines:
         description: 'One per line: Label: https://youtube.com/...'
         required: true
+      force:
+        description: 'Set to 1 to repost even if already posted today (corrections only)'
+        required: false
 permissions:
   contents: write
 concurrency:
@@ -24,6 +27,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           YT_LINES: ${{ github.event.inputs.lines }}
+          YT_FORCE: ${{ github.event.inputs.force }}
         run: node scripts/youtube-post.mjs
       - name: Commit post state
         run: |

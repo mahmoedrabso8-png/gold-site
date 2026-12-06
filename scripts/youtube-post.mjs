@@ -10,7 +10,7 @@ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
 const STATE='data/youtube-post-state.json';
 let lastDate='';try{lastDate=String(JSON.parse(fs.readFileSync(STATE,'utf8')).date||'');}catch{}
 if(lastDate===today&&process.env.YT_FORCE!=='1'){console.log(`already posted for ${today} per ${STATE}: not posting`);process.exit(0);}
-const AR={'jobs1':'وظائف','jobs':'وظائف','gold egypt':'الذهب في مصر','gold':'الذهب','explainer':'شرح مبسط','currency':'العملات'};
+const AR={'jobs1':'وظائف','jobs':'وظائف','jobs2':'وظائف','jobs3':'وظائف','jobs4':'وظائف','jobs5':'وظائف','jobs6':'وظائف','gold egypt':'الذهب في مصر','gold':'الذهب','explainer':'شرح مبسط','currency':'العملات'};
 const lines=(process.env.YT_LINES||'').split('\n').map(s=>s.trim()).filter(s=>/https?:\/\//.test(s));
 if(!lines.length){console.log('no video links in input: not posting');process.exit(0);}
 const items=lines.map(s=>{
@@ -18,7 +18,8 @@ const items=lines.map(s=>{
   if(!m)return null;
   const url=m[2]||m[1];
   if(!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(url))return null;
-  const label=m[2]?(AR[m[1].trim().toLowerCase()]||m[1].trim()):'فيديو';
+  const raw=m[2]?m[1].trim().toLowerCase():'';
+  const label=m[2]?(AR[raw]||(/^jobs\d*$/.test(raw)?'وظائف':m[1].trim())):'فيديو';
   return {label,url};
 }).filter(Boolean);
 if(!items.length){console.log('no valid YouTube links: not posting');process.exit(0);}
