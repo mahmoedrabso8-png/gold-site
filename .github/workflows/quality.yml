@@ -19,6 +19,8 @@ jobs:
           for file in *.mjs *.js tests/*.mjs; do node --check "$file"; done
       - name: Build without database writes
         run: node build.mjs
+      - name: Reconcile every karat page with its 24K value and with XAU
+        run: node tests/reconcile.mjs
       - name: Validate pages and discovery
         run: node tests/site-quality.mjs
       - name: Test quality checker failure detection

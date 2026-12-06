@@ -49,12 +49,12 @@ async function loadPrice() {
       }).catch(e=>{console.warn('Price history write failed:',e.message);return null;});
       if(saved&&!saved.ok)console.warn('Price history write returned HTTP',saved.status);
     }
-    return { g24, at: d.updatedAt || null, sourceAt: d.updatedAt || null, fetchedAt: new Date().toISOString(), storedAt: null };
+    return { g24, usd: d.price, at: d.updatedAt || null, sourceAt: d.updatedAt || null, fetchedAt: new Date().toISOString(), storedAt: null };
   } catch (e) {
     console.warn('live price failed:', e.message);
     try {
       const [row] = await getJSON(SB_URL + '/rest/v1/gold_prices?order=fetched_at.desc&limit=1&select=fetched_at,price_24k,raw_json', { headers: sbHeaders });
-      if (row) return { g24: +row.price_24k, at: row.raw_json?.sourceAt || row.fetched_at, sourceAt: row.raw_json?.sourceAt || null, storedAt: row.fetched_at, fetchedAt: new Date().toISOString() };
+      if (row) return { g24: +row.price_24k, usd: row.raw_json?.priceUSD ?? null, at: row.raw_json?.sourceAt || row.fetched_at, sourceAt: row.raw_json?.sourceAt || null, storedAt: row.fetched_at, fetchedAt: new Date().toISOString() };
     } catch (e2) { console.warn('db fallback failed:', e2.message); }
     return { g24: null, at: null };
   }
@@ -581,6 +581,23 @@ await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
     prices,
   }, null, 2) + '\n');
 }
+// Price facts for the reconciliation guard (tests/reconcile.mjs): the exact spot price, troy constant and
+// currency rates this build converted with. Written to dist so the check can verify the pages independently.
+{
+  const rates = {};
+  for (const [c, r] of Object.entries(ctx.PEG || {})) if (r > 0) rates[c] = r;
+  for (const [c, r] of Object.entries(fx || {})) if (r > 0) rates[c] = r;
+  await write('assets/price-facts.json', JSON.stringify({
+    builtAt: new Date().toISOString(),
+    sourceAt: ctx.price.sourceAt || null,
+    fetchedAt: ctx.price.fetchedAt || null,
+    xauUsd: ctx.price.usd ?? null,
+    troy: TROY,
+    aedPeg: AED,
+    g24Aed: ctx.g24,
+    rates,
+  }, null, 2) + '\n');
+}
 // RSS 2.0 feed of latest weekly report, daily closes, and recent Arabic articles
 {
   const xmlEsc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -624,4 +641,15 @@ await write('llms.txt', `# Gold Prices Today (maelumatii.com)\n\n> Live gold pri
 - [Gold price JSON feed](${SITE}/gold-feed.json): latest 24K/22K/21K/18K spot references across 10 currencies
 - [Gold RSS feed](${SITE}/feed.xml): daily archive, weekly report, and Arabic gold guides\n- [Gold weight converter](${SITE}/en/gold-weight-converter/): metric/troy units and fine gold\n- [Gold resale calculator](${SITE}/en/gold-resale-calculator/): net offers and break-even\n- [Price alerts](${SITE}/en/price-alerts/): device-only targets while the site is open\n- [Zakat calculator](${SITE}/en/zakat-calculator/): nisab and zakat due\n- [Gold bar prices](${SITE}/en/gold-bars/): 1 g to 1 kg\n- [Gold price in USD](${SITE}/en/gold-price-usd/): live XAU/USD ounce\n- [US dollar rate](${SITE}/en/dollar/): USD vs 40 currencies\n- [Silver price](${SITE}/en/silver/)\n- [Gulf comparison](${SITE}/en/gcc/): 6 GCC countries side by side\n- [Gold forecast](${SITE}/en/gold-forecast/): trend and drivers\n- [Price history](${SITE}/history/): daily archive\n- [Embed live gold price widget](${SITE}/en/embed/): free iframe ticker for blogs and websites\n- [Gold assistant](${SITE}/en/assistant/): ask any gold or currency question\n\n## Gold prices by country (English)\n\n${llmsCountries.map(p => `- [${p.title}](${SITE}${url(p.lang, p.slug)})`).join('\n')}\n\n## Guides and articles\n\n${llmsArticles.map(p => `- [${p.title}](${SITE}${url(p.lang, p.slug)})`).join('\n')}\n\n## Data sources\n\nSpot price: Gold-API.com, with source time and freshness status; automatic refresh is not guaranteed. Exchange rates: open.er-api.com. Prices exclude making charges and local taxes; content is informational, not investment advice.\n`);
 console.log(`built ${list.length} pages, ${sitemap.length} in sitemap → ${OUT}/`);
+// Reconciliation guard: fails the build when a country's karat ladder does not reconcile to its own 24K
+// value, or when 24K does not reconcile to spot gold (XAU) within tolerance. Also runs standalone as tests/reconcile.mjs.
+try {
+  const { check } = await import('./tests/reconcile.mjs');
+  const r = check({ dist: OUT, quiet: true });
+  console.log(`reconcile ok: ${r.pages} pages, ${r.spans} price cells, ${r.currencies} currencies, XAU $${r.xauUsd ?? 'n/a'}/oz`);
+} catch (e) {
+  console.error('RECONCILIATION FAILED — not deploying this build:');
+  console.error(e.message);
+  process.exit(1);
+}
 {const vm=await import('node:vm');for(const f of (await fs.readdir(path.join(OUT,'assets'))).filter(x=>x.endsWith('.js'))){try{new vm.Script(await fs.readFile(path.join(OUT,'assets',f),'utf8'),{filename:f});}catch(e){console.error('JS syntax error in assets/'+f+': '+e.message);process.exit(1);}}}
