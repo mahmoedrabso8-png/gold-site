@@ -10,13 +10,36 @@ const arNum = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximum
 
 function firstPerKarat(html) {
   const out = {};
-  const re = /data-p data-k="(\d+)"[^>]*>([\d,.]+)</g;
+  // Plain per-gram cells only: a weighted cell (data-w) or one with a making charge (data-mc) is not the gram price.
+  const re = /data-p data-k="(\d+)"([^>]*)>([\d,.]+)</g;
   let m;
   while ((m = re.exec(html))) {
-    const k = Number(m[1]);
-    if (out[k] === undefined && KARATS.includes(k)) out[k] = Number(m[2].replace(/,/g, ''));
+    const k = Number(m[1]), attrs = m[2] || '';
+    if (/data-w=|data-mc=/.test(attrs)) continue;
+    if (out[k] === undefined && KARATS.includes(k)) out[k] = Number(m[3].replace(/,/g, ''));
   }
   return out;
+}
+
+// Spot gold, to prove the page's 24K still tracks XAU before anything reaches the channel.
+async function spotUSD() {
+  const res = await fetch('https://api.gold-api.com/price/XAU', { signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error('XAU fetch -> ' + res.status);
+  const d = await res.json();
+  if (!(d.price > 500)) throw new Error('XAU price looks wrong: ' + d.price);
+  return d.price;
+}
+
+// A country's karat ladder must be 24K x k/24, and 24K must track XAU x 3.75 / 31.1035.
+function reconcile(p, xau) {
+  const bad = [];
+  for (const k of [22, 21, 18]) {
+    const exp = p[24] * k / 24;
+    if (Math.abs(p[k] - exp) / exp > 0.005) bad.push(k + 'K ' + p[k] + ' vs 24K x ' + k + '/24 = ' + exp.toFixed(2));
+  }
+  const exp24 = xau * 3.75 / 31.1035;
+  if (Math.abs(p[24] - exp24) / exp24 > 0.02) bad.push('24K ' + p[24] + ' vs XAU $' + xau + '/oz = ' + exp24.toFixed(2) + ' SAR/g');
+  return bad;
 }
 
 function sourceTime(html) {
@@ -44,6 +67,8 @@ export async function buildCard() {
   const at = sourceTime(html);
   for (const k of KARATS) if (!Number.isFinite(p[k])) throw new Error(`missing ${k}K price on the Saudi page`);
   if (!at) throw new Error('missing source time on the Saudi page');
+  const bad = reconcile(p, await spotUSD());
+  if (bad.length) throw new Error('Saudi page does not reconcile, refusing to build a card: ' + bad.join('; '));
 
   const lines = [
     '🥇 أسعار الذهب في السعودية اليوم',
