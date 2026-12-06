@@ -1525,12 +1525,26 @@ ${links('ar', '')}`,
   // Per-market title/description overrides (Dec 6 2026): tuned to the wording Search Console
   // shows for these markets, scoped to Bahrain and Qatar only so other markets keep their tags.
   const COUNTRY_OVR = {
+    singapore: { en: {
+      title: 'Gold Price in Singapore Today (SGD) — 24K, 22K, 21K, 18K per Gram',
+      desc: 'Gold price in Singapore today per gram in Singapore dollars (SGD) and US dollars: 24K, 22K (916), 21K and 18K, tola and ounce, with the source time.' } },
     qatar: { ar: {
       title: 'أسعار الذهب في قطر اليوم بالريال القطري | عيار 24 و22 و21 و18',
       desc: 'أسعار الذهب في قطر اليوم بالريال القطري والدولار: سعر غرام عيار 24 و22 و21 و18، والأونصة والتولة، مع وقت المصدر وحالة حداثة السعر.' } }
   };
   const KARAT_OVR = {
     en: {
+      singapore: k => ({
+        title: k === 22 ? '22K (916) Gold Price in Singapore Today (SGD) — per Gram' : `${k}K Gold Price in Singapore Today (SGD) — per Gram`,
+        desc: k === 22
+          ? '22K gold price in Singapore today, the 916 standard, per gram in SGD and US dollars, with 10 grams, tola and ounce and the source time.'
+          : `${k}K gold price in Singapore today, per gram in SGD and US dollars: 10 grams, tola and ounce, with the source time.` }),
+      kenya: k => ({
+        title: `${k}K Gold Price in Kenya Today (KES) — per Gram`,
+        desc: `${k}K gold price in Kenya today, per gram in Kenyan shillings (KES) and US dollars, with 10 grams, tola and ounce and the source time.` }),
+      nepal: k => ({
+        title: `${k}K Gold Price in Nepal Today (NPR) — per Gram`,
+        desc: `${k}K gold price in Nepal today, per gram in Nepalese rupees (NPR) and US dollars, with 10 grams, tola and ounce and the source time.` }),
       bahrain: k => ({
         title: `${k}K Gold Price in Bahrain Today (BHD) — per Gram`,
         desc: `${k}K gold price in Bahrain today, per gram in BHD and US dollars: 10 grams, tola and ounce, source time, and a 10% VAT illustration.` }),
@@ -1560,8 +1574,8 @@ ${c.code !== 'USD' ? `<a class="link-card" href="${url(L, 'dollar-' + slug)}">${
       const vatCol = c.vat ? `<th>${en ? `Illustration +${c.vat}% ${TN}` : `مثال إضافة ضريبة ${c.vat}%`}</th>` : '';
       out.push({ lang: L, slug, alt: !c.enOnly, usesFx: !!c.fx,
         crumbs: [[en ? `Gold price in ${x.n}` : `سعر الذهب ${x.in}`, url(L, slug)]],
-        title: en ? (c.tEn || `Gold Price in ${x.n} Today (${c.code}) — 24K, 22K, 21K, 18K`) : (COUNTRY_OVR[slug]?.ar?.title || `سعر الذهب اليوم ${x.in} ب${curDef} | عيار 24 و22 و21 و18`),
-        desc: en ? (c.dEn || `Live gold price in ${x.n} today in ${x.cur} (${c.code}) and US dollars: 24K, 22K, 21K and 18K per gram, tola and ounce, with source time${c.vat ? `, incl. ${c.vat}% ${TN}` : ''}.`)
+        title: en ? (COUNTRY_OVR[slug]?.en?.title || c.tEn || `Gold Price in ${x.n} Today (${c.code}) — 24K, 22K, 21K, 18K`) : (COUNTRY_OVR[slug]?.ar?.title || `سعر الذهب اليوم ${x.in} ب${curDef} | عيار 24 و22 و21 و18`),
+        desc: en ? (COUNTRY_OVR[slug]?.en?.desc || c.dEn || `Live gold price in ${x.n} today in ${x.cur} (${c.code}) and US dollars: 24K, 22K, 21K and 18K per gram, tola and ounce, with source time${c.vat ? `, incl. ${c.vat}% ${TN}` : ''}.`)
           : (COUNTRY_OVR[slug]?.ar?.desc || `سعر الذهب اليوم ${x.in} ب${curDef} والدولار، مع وقت المصدر وحالة حداثة السعر: سعر غرام عيار 24 و22 و21 و18، وسعر الأونصة والتولة${c.vat ? `، والسعر شامل ضريبة ${c.vat}%` : ''}.`),
         body: `${hero(en ? `Gold Price in ${x.n} Today` : `سعر الذهب اليوم ${x.in}`, en ? `Raw gold price per gram in ${x.cur} (${c.code}) and US dollars` : `سعر غرام الذهب الخام ب${curDef} (${c.code}) والدولار`, L)}
 ${errBox}
@@ -1659,7 +1673,7 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('ar', `${sl
     for (const k of [24, 22, 21, 18]) {
       const x = c.en, ko = K[k].en;
       const rows = [...[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => [`${w} g`, w]), [c.un ? c.un[0] : '1 tola (11.66 g)', c.un ? c.un[1] : TOLA], ['1 ounce (31.1 g)', ctx.TROY]];
-      out.push({ lang: 'en', slug: `${slug}/gold-${k}k`, alt: !c.enOnly, usesFx: !!c.fx, noindex: !!c.enOnly && !['indonesia','india','pakistan','uk','usa','canada','australia','malaysia','philippines','bangladesh','nigeria','turkey'].includes(slug),
+      out.push({ lang: 'en', slug: `${slug}/gold-${k}k`, alt: !c.enOnly, usesFx: !!c.fx, noindex: !!c.enOnly && !['indonesia','india','pakistan','uk','usa','canada','australia','malaysia','philippines','bangladesh','nigeria','turkey','singapore','kenya','nepal'].includes(slug),
         crumbs: [[`Gold price in ${x.n}`, url('en', slug)], [`${k}K`, url('en', `${slug}/gold-${k}k`)]],
         title: (KARAT_OVR.en[slug] ? KARAT_OVR.en[slug](k).title : `${k}K Gold Rate in ${x.n} Today (${c.code}) — Price per Gram`),
         desc: (KARAT_OVR.en[slug] ? KARAT_OVR.en[slug](k).desc : `Live ${k}K gold rate in ${x.n} today in ${x.cur} (${c.code}) and US dollars: price per gram, 10 grams, tola and ounce, with source time${c.vat ? `, including ${c.vat}% ${TN}` : ''}.`),
