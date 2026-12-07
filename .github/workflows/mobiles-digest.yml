@@ -1,7 +1,13 @@
 name: Mobiles & Tools daily digest
 on:
   schedule:
-    - cron: '0 13 * * *'
+    # Same treatment as the jobs digest: GitHub's scheduler on this repo drops or delays runs
+    # by hours, so a single 13:00Z slot is not dependable (7 Dec: the 13:00Z run never posted
+    # and the digest went out from a manual dispatch at 15:21 Cairo). Repeat the slot every 30
+    # minutes across the window instead; mobiles-digest.mjs is idempotent and exits when
+    # data/mobiles-digest-state.json already holds today's Cairo date, so only the first run
+    # that actually lands posts. 12:00-14:30Z = 14:00-16:30 Cairo, target 15:00 Cairo.
+    - cron: '0,30 12-14 * * *'
   workflow_dispatch:
 permissions:
   contents: write
