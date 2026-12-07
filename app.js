@@ -144,9 +144,14 @@ const csel=$('#country');
 const EURP={france:['فرنسا','France'],italy:['إيطاليا','Italy'],spain:['إسبانيا','Spain']};
 if(csel){
   csel.value=SEL;
+  // القائمة المختصرة فيها مصر والخليج بس؛ لو العملة المحفوظة للزائر مش فيها، نضيفها قبل «كل الدول»
+  // بدل ما يبان اختيار غلط في القائمة.
+  if(csel.value!==SEL){const o=document.createElement('option');o.value=SEL;o.textContent=NAME[SEL]||SEL;csel.insertBefore(o,csel.lastElementChild);csel.value=SEL;}
   if(EXTRA_SLUGS[BD.ctry]&&EURP[BD.ctry]){const o=[...csel.options].find(op=>op.value===EXTRA_SLUGS[BD.ctry]);if(o)o.textContent=EN?EURP[BD.ctry][1]:EURP[BD.ctry][0];}
   csel.addEventListener('change',()=>{
-    const c=csel.value;try{localStorage.setItem('cur',c);}catch(e){}
+    const c=csel.value;
+    if(c==='__all'){location.href=csel.dataset.all||'/countries/';return;}
+    try{localStorage.setItem('cur',c);}catch(e){}
     if(PAGE_CUR||DPG){location.href=pageFor(c);return;}
     SEL=c;
     if(!G.fx[c]&&!{AED:1,USD:1,SAR:1,QAR:1,OMR:1,BHD:1,JOD:1}[c]) loadFX(true);
