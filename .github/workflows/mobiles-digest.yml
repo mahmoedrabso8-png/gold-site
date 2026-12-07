@@ -9,6 +9,13 @@ on:
     # that actually lands posts. 12:00-14:30Z = 14:00-16:30 Cairo, target 15:00 Cairo.
     - cron: '0,30 12-14 * * *'
   workflow_dispatch:
+    inputs:
+      edit_message_id:
+        description: 'Optional: edit this message id in place instead of posting'
+        required: false
+      edit_text_file:
+        description: 'Optional: repo path of the replacement text (used with edit_message_id)'
+        required: false
 permissions:
   contents: write
 concurrency:
@@ -28,6 +35,8 @@ jobs:
         run: node mobiles-digest.mjs
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          EDIT_MESSAGE_ID: ${{ inputs.edit_message_id }}
+          EDIT_TEXT_FILE: ${{ inputs.edit_text_file }}
       - name: Commit digest state
         run: |
           git config user.name "gold-site-bot"

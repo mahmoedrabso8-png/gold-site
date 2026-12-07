@@ -9,6 +9,24 @@ const DRY = process.env.DRY_RUN === '1';
 const STATE = 'data/mobiles-digest-state.json';
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
 
+// Correction path: EDIT_MESSAGE_ID=<id> EDIT_TEXT_FILE=<repo path> edits an already posted
+// message in place instead of posting a new one (7 Dec 2026, the day the drop percentages
+// turned out to be built on a wrong Amazon read). Same bot token, no new post.
+if (process.env.EDIT_MESSAGE_ID) {
+  const file = process.env.EDIT_TEXT_FILE;
+  if (!file) throw new Error('EDIT_TEXT_FILE missing');
+  const text = fs.readFileSync(file, 'utf8').trim();
+  const res = await fetch(`https://api.telegram.org/bot${TOKEN}/editMessageText`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chat_id: CHAT, message_id: +process.env.EDIT_MESSAGE_ID, text, disable_web_page_preview: true }),
+  });
+  const j = await res.json();
+  if (!j.ok) throw new Error('editMessageText: ' + JSON.stringify(j));
+  console.log('edited message_id', process.env.EDIT_MESSAGE_ID, '->', j.result.message_id);
+  process.exit(0);
+}
+
 if (!TOKEN && !DRY) throw new Error('TELEGRAM_BOT_TOKEN missing');
 
 let lastDate = '';
