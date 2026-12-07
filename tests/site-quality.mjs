@@ -34,7 +34,16 @@ for(const[u,s]of pages){
  const schemas=[...s.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([^]*?)<\/script>/gi)];let faq=0;
  for(const sc of schemas){let objs;try{const v=JSON.parse(sc[1]);objs=Array.isArray(v)?v:[v];}catch{fail(u,'invalid JSON-LD');continue;}for(const o of objs){if(o['@type']==='FAQPage')faq++;if(o['@type']==='Article'){for(const k of ['headline','author','datePublished','dateModified'])if(!o[k])fail(u,`Article missing ${k}`);for(const k of ['datePublished','dateModified'])if(!s.includes(`datetime="${o[k]}"`))fail(u,`visible date does not match ${k}`);}}}if(faq>1)fail(u,'multiple FAQPage schemas');
 }
-const sm=await fs.readFile(path.join(root,'sitemap.xml'),'utf8');const urls=[...sm.matchAll(/<loc>([^<]*)<\/loc>/g)].map(x=>new URL(x[1]));const sitemap=new Set(urls.map(x=>x.pathname));
+const smIdx=await fs.readFile(path.join(root,'sitemap.xml'),'utf8');
+if(!/<sitemapindex/.test(smIdx))fail('sitemap.xml','sitemap.xml is not a sitemap index');
+const smKids=[...smIdx.matchAll(/<loc>([^<]*)<\/loc>/g)].map(x=>new URL(x[1]).pathname);
+if(!smKids.length)fail('sitemap.xml','sitemap index lists no children');
+const smBodies=new Map();
+for(const k of smKids){try{smBodies.set(k,await fs.readFile(path.join(root,k.replace(/^\//,'')),'utf8'));}catch{fail('sitemap.xml',`missing sitemap child ${k}`);}}
+if(new Set(smBodies.values()).size!==smBodies.size)fail('sitemap.xml','two sitemap children have identical bodies');
+const smLocs=[...smBodies.values()].flatMap(b=>[...b.matchAll(/<loc>([^<]*)<\/loc>/g)].map(x=>new URL(x[1])));
+const sitemap=new Set(smLocs.map(x=>x.pathname));
+if(smLocs.length!==sitemap.size)fail('sitemap.xml','duplicate URL across sitemap children');
 for(const u of sitemap)if(!pages.has(u))fail(u,'sitemap target missing');
 for(const[u,s]of pages)if(!/name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(s)){if(!sitemap.has(u))fail(u,'indexable page missing from sitemap');if(u!=='/'&&!incoming.get(u))fail(u,'no incoming links');}
 // Discovery helpers remain deterministic, crawlable and bounded.

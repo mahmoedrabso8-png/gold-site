@@ -562,15 +562,27 @@ for (const p of list) {
   if (!p.noindex && !p.file) sitemap.push(p);
 }
 
-const smEntries = sitemap.map(p => {
+const smUrlEntry = p => {
   const alts = p.alts
     ? p.alts.map(([h, u]) => `\n    <xhtml:link rel="alternate" hreflang="${h}" href="${SITE + u}"/>`).join('')
     : p.alt ? ['ar', 'en'].map(l => `\n    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE + url(l, p.slug)}"/>`).join('') +
     `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE + url('ar', p.slug)}"/>`
     : `\n    <xhtml:link rel="alternate" hreflang="${p.lang}" href="${SITE + url(p.lang, p.slug)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE + url(p.lang, p.slug)}"/>`;
   return `  <url>\n    <loc>${SITE + url(p.lang, p.slug)}</loc>\n    <lastmod>${p.lastmod || TODAY}</lastmod>${alts}\n  </url>`;
-}).join('\n');
-await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${smEntries}\n</urlset>\n`);
+};
+// Sitemap index: sitemap.xml lists child files sitemap-1.xml, sitemap-2.xml, ...
+// Children are real, distinct files, so a child number that does not exist is a 404 instead of
+// a duplicate of the whole list (the defect the old sitemap.xml?page=N submissions hit).
+for (const f of await fs.readdir(OUT)) if (/^sitemap(-\d+)?\.xml$/.test(f)) await fs.unlink(path.join(OUT, f));
+const SM_CHUNK = 500;
+const smChildren = [];
+for (let i = 0; i < sitemap.length; i += SM_CHUNK) {
+  const part = sitemap.slice(i, i + SM_CHUNK);
+  const name = `sitemap-${smChildren.length + 1}.xml`;
+  await write(name, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${part.map(smUrlEntry).join('\n')}\n</urlset>\n`);
+  smChildren.push(name);
+}
+await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${smChildren.map(n => `  <sitemap>\n    <loc>${SITE}/${n}</loc>\n    <lastmod>${TODAY}</lastmod>\n  </sitemap>`).join('\n')}\n</sitemapindex>\n`);
 // JSON feed of latest gold & silver reference rates across key markets
 {
   const feedCurs = ['AED', 'SAR', 'KWD', 'QAR', 'OMR', 'BHD', 'EGP', 'USD', 'INR', 'PKR'];
