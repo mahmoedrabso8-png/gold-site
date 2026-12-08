@@ -27,15 +27,21 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          set -euo pipefail
-          LIST=$(npx --yes wrangler@3.114.0 kv:namespace list 2>/dev/null || echo '[]')
-          ID=$(printf '%s' "$LIST" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const a=JSON.parse(s);const m=a.find(x=>x.title==='digest-poster-DIGEST_KV');process.stdout.write(m?m.id:'')}catch{process.stdout.write('')}})")
+          set -uo pipefail
+          echo "--- existing namespaces:"
+          npx --yes wrangler@3.114.0 kv:namespace list > /tmp/kv.json 2>/tmp/kv.err || true
+          cat /tmp/kv.err || true
+          head -c 2000 /tmp/kv.json || true
+          echo
+          ID=$(node -e "const fs=require('fs');try{const a=JSON.parse(fs.readFileSync('/tmp/kv.json','utf8'));const m=a.find(x=>x.title==='digest-poster-DIGEST_KV');process.stdout.write(m?m.id:'')}catch(e){process.stdout.write('')}")
           if [ -z "$ID" ]; then
-            echo "creating namespace digest-poster-DIGEST_KV"
-            ID=$(npx --yes wrangler@3.114.0 kv:namespace create DIGEST_KV 2>&1 | grep -oE '[a-f0-9]{32}' | head -1)
+            echo "--- creating namespace digest-poster-DIGEST_KV"
+            npx --yes wrangler@3.114.0 kv:namespace create DIGEST_KV > /tmp/kv-create.log 2>&1 || true
+            cat /tmp/kv-create.log
+            ID=$(grep -oE '[a-f0-9]{32}' /tmp/kv-create.log | head -1)
           fi
-          echo "kv namespace id: $ID"
-          test -n "$ID"
+          echo "kv namespace id: [$ID]"
+          if [ -z "$ID" ]; then echo "::error::could not resolve or create the KV namespace - see the output above"; exit 1; fi
           sed -i "s/PLACEHOLDER_KV_ID/$ID/" wrangler.toml
           grep -n "id = " wrangler.toml
 
