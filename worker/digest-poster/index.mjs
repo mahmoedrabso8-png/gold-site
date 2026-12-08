@@ -73,13 +73,27 @@ export function buildMessages(d) {
   if (items.length > MAXITEMS) blocks.push(`+${items.length - MAXITEMS} وظيفة أخرى على الموقع:\n${site}`);
   else blocks.push(`كل الوظائف على الموقع:\n${site}`);
 
+  // One country block can exceed the chunk on a busy day (40 items is about 4,400 characters and
+  // Telegram rejects anything over 4,096), so split an oversized block by item first.
+  const pieces = [];
+  for (const b of blocks) {
+    if (b.length <= CHUNK) { pieces.push(b); continue; }
+    let part = '';
+    for (const line of b.split('\n\n')) {
+      if (part && (part + '\n\n' + line).length > CHUNK) { pieces.push(part); part = line; }
+      else part = part ? part + '\n\n' + line : line;
+    }
+    if (part) pieces.push(part);
+  }
   const messages = [];
   let cur = '';
-  for (const b of blocks) {
+  for (const b of pieces) {
     if (cur && (cur + '\n\n' + b).length > CHUNK) { messages.push(cur); cur = b; }
     else cur = cur ? cur + '\n\n' + b : b;
   }
   if (cur) messages.push(cur);
+  const tooLong = messages.find((m) => m.length > 4096);
+  if (tooLong) return { date, messages: [], reason: `chunk too long: ${tooLong.length}` };
   return { date, messages, reason: null };
 }
 

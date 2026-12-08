@@ -35,9 +35,23 @@ const blocks=[`📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>i
 for(const k of keys){const g=groups.get(k);blocks.push(`${k} (${g.length})\n`+g.map(x=>`▫️ ${x.title}${x.en&&x.en!==x.title?` (${x.en})`:''}\n${x.link}`).join('\n\n'));}
 if(items.length>MAXITEMS)blocks.push(`+${items.length-MAXITEMS} وظيفة أخرى على الموقع:\n${SITE}`);
 else blocks.push(`كل الوظائف على الموقع:\n${SITE}`);
+// A single country block can exceed the message limit on a busy day (40 items is about 4,400
+// characters and Telegram rejects anything over 4,096), so split an oversized block by item before
+// packing. Without this the post fails on exactly the days with the most jobs.
+const LIMIT=3800;
+const pieces=[];
+for(const b of blocks){
+  if(b.length<=LIMIT){pieces.push(b);continue;}
+  let part='';
+  for(const line of b.split('\n\n')){
+    if(part&&(part+'\n\n'+line).length>LIMIT){pieces.push(part);part=line;}else part=part?part+'\n\n'+line:line;
+  }
+  if(part)pieces.push(part);
+}
 const msgs=[];let cur='';
-for(const b of blocks){if(cur&&(cur+'\n\n'+b).length>3800){msgs.push(cur);cur=b;}else cur=cur?cur+'\n\n'+b:b;}
+for(const b of pieces){if(cur&&(cur+'\n\n'+b).length>LIMIT){msgs.push(cur);cur=b;}else cur=cur?cur+'\n\n'+b:b;}
 if(cur)msgs.push(cur);
+if(msgs.some((m)=>m.length>4096))throw new Error('a message chunk exceeds 4096 characters: '+msgs.map((m)=>m.length).join(','));
 // A state file written before this change has no parts_sent; treat it as fully posted, never as zero,
 // or the first run after the change would repost a digest that already went out.
 let sent=0;try{const st=JSON.parse(fs.readFileSync(STATE,'utf8'))||{};if(String(st.date||'')===today)sent=st.parts_sent===undefined?Infinity:(+st.parts_sent||0);}catch{}
