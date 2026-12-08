@@ -2,6 +2,11 @@ name: KSA deals channel post
 on:
   schedule:
     - cron: '7 7-20 * * *'
+    # The daily gold card owns 13:00 Riyadh = 10:00Z. GitHub's scheduler on this repo drops or delays
+    # runs (the digests carry the same note), so add a retry slot inside the same Riyadh hour: a missed
+    # 10:07Z run still posts the card at 10:37Z. ksa-deals.mjs is idempotent through the queue, so the
+    # extra slots can never post the card twice.
+    - cron: '37 10-11 * * *'
   workflow_dispatch:
 permissions:
   contents: write

@@ -12,8 +12,6 @@ const mem=await api('getChatMember',{chat_id:CHAT,user_id:me.result.id});
 if(!mem.ok||mem.result.status!=='administrator'||mem.result.can_post_messages===false){console.log('Bot is not a channel admin with post rights yet, nothing sent.',mem.description||'');process.exit(0);}
 const q=JSON.parse(fs.readFileSync(FILE,'utf8'));
 const now=Date.now();
-const last=Math.max(0,...q.filter(p=>p.sent_at).map(p=>Date.parse(p.sent_at)));
-if(last&&(now-last)/60000<MIN_GAP_MIN){console.log('Posted less than '+MIN_GAP_MIN+' minutes ago, skipping.');process.exit(0);}
 // Daily Saudi price card at the 13:00 Riyadh slot. It replaces the tip that used to sit there.
 // The card is recorded in the same queue file so the workflow's existing commit step persists it,
 // and it is skipped if a number or the source time is missing rather than posting a wrong price.
@@ -37,6 +35,13 @@ if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)){
     process.exit(0);
   }catch(e){console.log('Price card not posted:',e.message);}
 }
+// Anti-flood gap for store posts and tips. It runs AFTER the gold card block on purpose: the daily
+// card owns 13:00 Riyadh, so a post in the 50 minutes before it must never stop the card going out
+// (8 Dec: a 12:25 store post blocked the 13:07 run and the card needed a hand dispatch). The gap
+// still holds for everything else, and because the card is the newest send once it posts, it now
+// also buys the card 50 minutes of clear air after itself.
+const last=Math.max(0,...q.filter(p=>p.sent_at).map(p=>Date.parse(p.sent_at)));
+if(last&&(now-last)/60000<MIN_GAP_MIN){console.log('Posted less than '+MIN_GAP_MIN+' minutes ago, skipping.');process.exit(0);}
 let changed=false;
 for(const p of q){
   if(p.status!=='queued')continue;
