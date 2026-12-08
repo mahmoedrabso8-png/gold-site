@@ -22,8 +22,6 @@ if(date!==today&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`digest dated 
 const cairoHour=+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',hour12:false}).format(new Date());
 if((cairoHour<6||cairoHour>=12)&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`Cairo hour ${cairoHour}: outside the 06:00-12:00 posting window, not posting`);process.exit(0);}
 const STATE='data/jobs-digest-state.json';
-let lastDate='';try{lastDate=String(JSON.parse(fs.readFileSync(STATE,'utf8')).date||'');}catch{}
-if(lastDate===today&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`already posted for ${today} per ${STATE}: not posting`);process.exit(0);}
 const SITE=/^https?:\/\//.test(d.site||'')?d.site:'https://gulf-jobs.pages.dev/';
 const raw=d.items||d.jobs||[];
 const items=raw.map(x=>({title:String(x.title||'').replace(/\s+/g,' ').trim(),en:String(x.title_en||'').replace(/\s+/g,' ').trim(),link:x.link||x.url,country:String(x.country||'').toLowerCase()})).filter(x=>x.title&&/^https?:\/\//.test(x.link||''));
@@ -40,10 +38,18 @@ else blocks.push(`كل الوظائف على الموقع:\n${SITE}`);
 const msgs=[];let cur='';
 for(const b of blocks){if(cur&&(cur+'\n\n'+b).length>3800){msgs.push(cur);cur=b;}else cur=cur?cur+'\n\n'+b:b;}
 if(cur)msgs.push(cur);
+// A state file written before this change has no parts_sent; treat it as fully posted, never as zero,
+// or the first run after the change would repost a digest that already went out.
+let sent=0;try{const st=JSON.parse(fs.readFileSync(STATE,'utf8'))||{};if(String(st.date||'')===today)sent=st.parts_sent===undefined?Infinity:(+st.parts_sent||0);}catch{}
+if(sent>=msgs.length&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`already posted for ${today} (${sent===Infinity?'all':sent}/${msgs.length} parts) per ${STATE}: not posting`);process.exit(0);}
+if(sent>0)console.log(`resuming ${today} at part ${sent+1} of ${msgs.length}`);
 if(DRY){console.log(msgs.join('\n-----\n'));process.exit(0);}
 const me=await api('getMe',{});
 const mem=await api('getChatMember',{chat_id:CHAT,user_id:me.result.id});
 if(!['administrator','creator'].includes(mem.result.status))throw new Error('bot is not admin of '+CHAT+' ('+mem.result.status+')');
-for(const text of msgs){const j=await api('sendMessage',{chat_id:CHAT,text,disable_web_page_preview:true});console.log('posted message_id',j.result.message_id);await new Promise(r=>setTimeout(r,1500));}
-fs.writeFileSync(STATE,JSON.stringify({date:today,posted_at:new Date().toISOString(),messages:msgs.length},null,1)+'\n');
-console.log('state saved for',today);
+// Resume, don't repeat. A digest can be more than one message (12-01 posted two), and the state
+// file used to be written only after the last one, so a failure mid-loop left a message in the
+// channel with stale state and the next run posted it again. The state now records how many parts
+// went out, is rewritten after each send, and the commit step runs even when the post fails.
+for(let i=sent;i<msgs.length;i++){const j=await api('sendMessage',{chat_id:CHAT,text:msgs[i],disable_web_page_preview:true});console.log('posted message_id',j.result.message_id,'part',i+1,'of',msgs.length);fs.writeFileSync(STATE,JSON.stringify({date:today,posted_at:new Date().toISOString(),messages:msgs.length,parts_sent:i+1},null,1)+'\n');await new Promise(r=>setTimeout(r,1500));}
+console.log('state saved for',today,msgs.length,'part(s)');

@@ -37,6 +37,9 @@ jobs:
           DELETE_MESSAGE_ID: ${{ github.event.inputs.delete_message_id }}
 
       - name: Commit digest state
+        # always(): a post that failed half way must still commit the parts it sent, or the next run
+        # repeats them.
+        if: always()
         run: |
           git config user.name "gold-site-bot"
           git config user.email "actions@users.noreply.github.com"
