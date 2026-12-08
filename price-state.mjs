@@ -13,9 +13,9 @@ export function priceState(quote,now=Date.now()){
  const state=age<=PRICE_WINDOWS.liveMs?'LIVE':age<=PRICE_WINDOWS.delayedMs?'DELAYED':'STALE';
  return {state,sourceAt:at,ageMs:Math.max(0,age),usable:state==='LIVE'||state==='DELAYED'};
 }
-export function priceLabel(state,lang='en',sourceAt){
+export function priceLabel(state,lang='en',sourceAt,zone){
  const labels=lang==='ar'?{LIVE:'LIVE · سعر مرجعي حديث',DELAYED:'DELAYED · سعر مرجعي متأخر',STALE:'STALE · آخر سعر محفوظ، ليس مباشراً',UNAVAILABLE:'UNAVAILABLE · السعر غير متاح',CLOSED:'آخر إغلاق · السوق العالمي مغلق في عطلة الأسبوع، وهذا آخر سعر مرجعي'}:{LIVE:'LIVE · recent reference quote',DELAYED:'DELAYED · delayed reference quote',STALE:'STALE · saved quote, not live',UNAVAILABLE:'UNAVAILABLE · no quote available',CLOSED:'LAST CLOSE · global gold market closed for the weekend, last reference quote'};
  let out=labels[state]||labels.UNAVAILABLE;
- if(state==='CLOSED'){const t=epoch(sourceAt);if(t){try{out+=' · '+new Intl.DateTimeFormat(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'}).format(new Date(t));}catch(e){}}}
+ if(state==='CLOSED'){const t=epoch(sourceAt);if(t){try{out+=' · '+new Intl.DateTimeFormat(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{timeZone:zone||'Africa/Cairo',dateStyle:'medium',timeStyle:'short'}).format(new Date(t));}catch(e){}}}
  return out;
 }
