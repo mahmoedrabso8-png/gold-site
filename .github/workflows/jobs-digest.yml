@@ -1,9 +1,11 @@
 name: Jobs digest post
 on:
-  # Posting moved to the Cloudflare Worker worker/digest-poster on 8 Dec 2026: its cron does not
-  # share GitHub's scheduler or its runner queue. GitHub's hourly refresh dropped six consecutive
-  # slots overnight on 7-8 Dec, and a dispatch that same night sat queued for 58 minutes. The data
-  # refresh stays on GitHub; this post path is manual only from here.
+  schedule:
+    # Re-enabled 8 Dec 2026: the Cloudflare Worker that was to take this over could not be deployed
+    # (the repo's CLOUDFLARE_API_TOKEN has no Workers or KV permission), and the post path must not
+    # be switched off while the replacement is not live. Switch back to worker/digest-poster once a
+    # token with Workers Scripts:Edit and Workers KV Storage:Edit exists.
+    - cron: '0,30 5-7 * * *'
   workflow_dispatch:
     inputs:
       delete_message_id:
