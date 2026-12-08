@@ -12,6 +12,9 @@
 // in data/jobs-digest-state.json now lives in KV, keyed by Cairo date, so a second fire in the
 // same window is a no-op.
 //
+// State lives in a Durable Object (DigestState), not a KV namespace: one object, one key, and it
+// keeps the Cloudflare token ask to Workers Scripts:Edit alone instead of Scripts:Edit plus KV.
+//
 // Read-only status: GET /status returns the last fire, the digest date it saw and the Cairo date
 // it last posted. There is no endpoint that triggers a post and no alert path: the token has one
 // use, posting to the channel.
@@ -22,6 +25,9 @@ const MAXITEMS = 40;
 const CHUNK = 3800;
 
 const cairoDate = (d = new Date()) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+const cairoHour = (d = new Date()) => +new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hour12: false }).format(new Date(d));
+// Never post outside the morning: a cron that fires late must not put yesterday's news in the channel at night.
+const POST_FROM_HOUR = 6, POST_TO_HOUR = 12;
 
 const CN = {
   uae: '🇦🇪 الإمارات', ae: '🇦🇪 الإمارات',
@@ -102,6 +108,13 @@ export async function runOnce({ kv, token, dryRun, now = new Date(), send, fetch
     await save();
     return st;
   }
+  const h = cairoHour(now);
+  if ((h < POST_FROM_HOUR || h >= POST_TO_HOUR) && !dryRun) {
+    st.lastOutcome = 'outside-window';
+    st.lastError = `Cairo hour ${h}: outside the ${POST_FROM_HOUR}:00-${POST_TO_HOUR}:00 posting window`;
+    await save();
+    return st;
+  }
   if (prev.postedFor === today) {
     st.lastOutcome = 'already-posted';
     st.lastError = null;
@@ -125,9 +138,14 @@ export async function runOnce({ kv, token, dryRun, now = new Date(), send, fetch
     await save();
     return st;
   }
+  // Resume, don't repeat: a digest can be several messages, and a failure mid-loop used to leave the
+  // earlier parts in the channel with no record, so the next fire posted them again.
+  const resumeAt = prev.todayCairo === today && +prev.partsSent > 0 ? Math.min(+prev.partsSent, messages.length) : 0;
   try {
-    for (const text of messages) {
-      await send(text);
+    for (let i = resumeAt; i < messages.length; i++) {
+      await send(messages[i]);
+      st.partsSent = i + 1;
+      await save();
       await new Promise(r => setTimeout(r, 1500));
     }
   } catch (e) {
@@ -137,6 +155,7 @@ export async function runOnce({ kv, token, dryRun, now = new Date(), send, fetch
     return st;
   }
   st.postedFor = today;
+  st.partsSent = messages.length;
   st.lastPostedCairoDate = today;
   st.lastPostedAt = new Date().toISOString();
   st.lastPostedMessages = messages.length;
@@ -151,6 +170,23 @@ async function defaultFetchDigest() {
   if (!r.ok) throw new Error('digest fetch ' + r.status);
   return r.json();
 }
+
+// Durable Object state store. Same shape as the KV binding it replaces: get(key,'json') returns the
+// parsed object, put(key, string) stores it. Deploying this needs Workers Scripts:Edit only, with no
+// KV namespace and no KV scope.
+export class DigestState {
+  constructor(state) { this.state = state; }
+  async get(key, type) {
+    const v = (await this.state.storage.get(key)) ?? null;
+    if (v === null) return null;
+    return type === 'json' ? v : JSON.stringify(v);
+  }
+  async put(key, value) {
+    await this.state.storage.put(key, typeof value === 'string' ? JSON.parse(value) : value);
+  }
+}
+
+const stateStub = (env) => env.DIGEST_STATE.get(env.DIGEST_STATE.idFromName('jobs-digest'));
 
 function telegramSender(token) {
   return async (text) => {
@@ -171,7 +207,7 @@ export default {
     const testDigestDate = env.TEST_DIGEST_DATE || null;
     ctx.waitUntil(
       runOnce({
-        kv: env.DIGEST_KV,
+        kv: stateStub(env),
         token: env.TELEGRAM_BOT_TOKEN,
         dryRun,
         send: telegramSender(env.TELEGRAM_BOT_TOKEN),
@@ -182,12 +218,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname !== '/status') return new Response('not found', { status: 404 });
-    const st = (await env.DIGEST_KV.get('state', 'json')) || {};
+    const st = (await stateStub(env).get('state', 'json')) || {};
     return new Response(
       JSON.stringify(
         {
           worker: 'digest-poster',
-          cron: '0,30 5-7 * * * (UTC)',
+          cron: '52 5, 7 6, 22 6 (UTC) = 07:52, 08:07, 08:22 Cairo',
+          state: 'Durable Object DigestState',
           dryRun: env.DRY_RUN === '1',
           testDigestDate: env.TEST_DIGEST_DATE || null,
           lastFireAt: st.lastFireAt || null,

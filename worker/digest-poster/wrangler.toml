@@ -7,9 +7,15 @@ compatibility_date = "2026-12-01"
 DRY_RUN = "1"
 
 [triggers]
-# 05:00-07:30 UTC every 30 minutes = 07:00-09:30 Cairo, the same window the GitHub job used.
-crons = ["0,30 5-7 * * *"]
+# 07:52, 08:07 and 08:22 Cairo. The 07:52 fire is the one expected to post; the later two are retries
+# and are no-ops once the state object records the Cairo date as posted.
+crons = ["52 5 * * *", "7 6 * * *", "22 6 * * *"]
 
-[[kv_namespaces]]
-binding = "DIGEST_KV"
-id = "PLACEHOLDER_KV_ID"
+# State in a Durable Object, so the deploy needs Workers Scripts:Edit only: no KV namespace, no KV scope.
+[[durable_objects.bindings]]
+name = "DIGEST_STATE"
+class_name = "DigestState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DigestState"]
