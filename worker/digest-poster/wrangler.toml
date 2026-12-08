@@ -1,0 +1,15 @@
+name = "digest-poster"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+
+# DRY_RUN=1 records what it would post and sends nothing. Flip to "0" to post for real.
+[vars]
+DRY_RUN = "1"
+
+[triggers]
+# 05:00-07:30 UTC every 30 minutes = 07:00-09:30 Cairo, the same window the GitHub job used.
+crons = ["0,30 5-7 * * *"]
+
+[[kv_namespaces]]
+binding = "DIGEST_KV"
+id = "PLACEHOLDER_KV_ID"

@@ -1,12 +1,9 @@
 name: Jobs digest post
 on:
-  schedule:
-    # GitHub's scheduler on this repo drops or delays runs by hours (measured: the single
-    # 05:00Z slot fired late on 1, 4, 5 and 6 Dec and not at all on 7 Dec). Repeat the slot
-    # every 30 minutes through the morning instead; jobs-digest.mjs is idempotent and exits
-    # when data/jobs-digest-state.json already holds today's Cairo date, so only the first
-    # run that actually lands posts. 05:00-07:30Z = 07:00-09:30 Cairo.
-    - cron: '0,30 5-7 * * *'
+  # Posting moved to the Cloudflare Worker worker/digest-poster on 8 Dec 2026: its cron does not
+  # share GitHub's scheduler or its runner queue. GitHub's hourly refresh dropped six consecutive
+  # slots overnight on 7-8 Dec, and a dispatch that same night sat queued for 58 minutes. The data
+  # refresh stays on GitHub; this post path is manual only from here.
   workflow_dispatch:
     inputs:
       delete_message_id:

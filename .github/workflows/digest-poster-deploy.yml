@@ -1,0 +1,58 @@
+name: Digest poster Worker deploy
+
+# One-off and repeatable deploy for worker/digest-poster. Manual only: the Worker's own cron
+# (Cloudflare) does the posting, so nothing here is on a schedule.
+#
+# The Telegram bot token is passed straight from the repo secret into `wrangler secret put` on
+# stdin. It is never written into the repo, wrangler.toml, a commit or a log line.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Resolve or create the KV namespace
+        working-directory: worker/digest-poster
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          LIST=$(npx --yes wrangler@3.114.0 kv:namespace list 2>/dev/null || echo '[]')
+          ID=$(printf '%s' "$LIST" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const a=JSON.parse(s);const m=a.find(x=>x.title==='digest-poster-DIGEST_KV');process.stdout.write(m?m.id:'')}catch{process.stdout.write('')}})")
+          if [ -z "$ID" ]; then
+            echo "creating namespace digest-poster-DIGEST_KV"
+            ID=$(npx --yes wrangler@3.114.0 kv:namespace create DIGEST_KV 2>&1 | grep -oE '[a-f0-9]{32}' | head -1)
+          fi
+          echo "kv namespace id: $ID"
+          test -n "$ID"
+          sed -i "s/PLACEHOLDER_KV_ID/$ID/" wrangler.toml
+          grep -n "id = " wrangler.toml
+
+      - name: Put the bot token in as a Worker secret
+        working-directory: worker/digest-poster
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$TELEGRAM_BOT_TOKEN"
+          printf '%s' "$TELEGRAM_BOT_TOKEN" | npx --yes wrangler@3.114.0 secret put TELEGRAM_BOT_TOKEN
+
+      - name: Deploy
+        working-directory: worker/digest-poster
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3.114.0 deploy
