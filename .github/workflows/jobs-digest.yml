@@ -5,7 +5,11 @@ on:
     # (the repo's CLOUDFLARE_API_TOKEN has no Workers or KV permission), and the post path must not
     # be switched off while the replacement is not live. Switch back to worker/digest-poster once a
     # token with Workers Scripts:Edit and Workers KV Storage:Edit exists.
-    - cron: '0,30 5-7 * * *'
+    # Minutes 7/22/37/52, never 0 or 30: GitHub's scheduler is most congested at the top of the
+    # hour, and that is where runs get delayed by hours or dropped. The post must land at 08:00
+    # Cairo (06:00 UTC); the 05:52Z slot is the one expected to post, and the rest are retries.
+    # The poster is idempotent through data/jobs-digest-state.json, so extra fires do nothing.
+    - cron: '7,22,37,52 5-7 * * *'
   workflow_dispatch:
     inputs:
       delete_message_id:

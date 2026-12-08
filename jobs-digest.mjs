@@ -16,6 +16,11 @@ if(process.env.JOBS_DIGEST_FILE)d=JSON.parse(fs.readFileSync(process.env.JOBS_DI
 else{const r=await fetch(URL_+'?t='+Date.now(),{headers:{'cache-control':'no-cache'}});if(!r.ok)throw new Error('digest fetch '+r.status);d=await r.json();}
 const date=String(d.date||'').slice(0,10);
 if(date!==today&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`digest dated ${date||'none'}, today is ${today}: not posting`);process.exit(0);}
+// Only post in the morning. GitHub has fired this workflow as late as 20:55Z, which is 22:55 in
+// Cairo: a jobs digest at that hour is worse than none, because it reads as today's news tomorrow.
+// A run outside the window exits here and the next morning's run posts instead.
+const cairoHour=+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',hour12:false}).format(new Date());
+if((cairoHour<6||cairoHour>=12)&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`Cairo hour ${cairoHour}: outside the 06:00-12:00 posting window, not posting`);process.exit(0);}
 const STATE='data/jobs-digest-state.json';
 let lastDate='';try{lastDate=String(JSON.parse(fs.readFileSync(STATE,'utf8')).date||'');}catch{}
 if(lastDate===today&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`already posted for ${today} per ${STATE}: not posting`);process.exit(0);}
