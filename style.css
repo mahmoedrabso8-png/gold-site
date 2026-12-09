@@ -42,7 +42,6 @@ main,.card-section,.home-market-grid>*{min-width:0;max-width:100%}
 .update-dot{width:6px;height:6px;background:#4ade80;border-radius:50%;animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-.ad-slot{margin:14px 0;min-height:90px}
 
 /* Karat cards */
 .karat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}

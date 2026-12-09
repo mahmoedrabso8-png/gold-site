@@ -21,7 +21,7 @@ import { pilotGuide } from './local-guides.mjs';
 import { ARTICLES, ARTICLES_EN } from './articles.mjs';
 
 export function pages(ctx) {
-  const { P, FXD, updated, chg, daily, fmt, url, AD, TODAY } = ctx;
+  const { P, FXD, updated, chg, daily, fmt, url, TODAY } = ctx;
   const out = [...egpPages(ctx), ...fxPairPages(ctx), ...transferPages(ctx), ...usPages(ctx), ...premiumPages(ctx), ...ukPages(ctx), ...dePages(ctx), ...historyPages(ctx), ...travelPages(ctx), ...seoPages(ctx), ...silverCountryPages(ctx), ...quoteToolPages(ctx), ...portfolioPages(ctx), ...priceAlertPages(ctx), ...resalePages(ctx), ...weightPages()];
   const px = k => ctx.g24 ? fmt(ctx.g24 * k / 24) : null;   // سعر الغرام لإدراجه في العناوين
   const pTxt = (k, o = {}) => { const s = P(k, 1, o).replace(/<[^>]+>/g, '').trim(); return s && s !== '—' ? s : null; };
@@ -187,10 +187,10 @@ ${KS.map(k => `<tr><td><a href="${url('ar', 'gold-' + k + 'k')}"><strong>عيا�
 <p><strong>سعر غرام الذهب عيار 18</strong> اليوم في الإمارات نحو <bdi>${P(18)} درهم</bdi>، وعيار 22 نحو <bdi>${P(22)} درهم</bdi>، وعيار 24 نحو <bdi>${P(24)} درهم</bdi>، وعيار 21 نحو <bdi>${P(21)} درهم</bdi>. هذه أسعار الذهب الخام قبل المصنعية وضريبة 5%.</p>
 <p>تفاصيل كل عيار: <a href="/gold-18k/">سعر الذهب عيار 18</a> · <a href="/gold-21k/">عيار 21</a> · <a href="/gold-22k/">عيار 22</a> · <a href="/gold-24k/">عيار 24</a>.</p></div></section>
 ${homeMarkets('ar',ctx)}
-${AD}
+
 ${spark('ar')}${why('ar')}${links('ar', '')}
 <section class="card-section"><h2>مقالات وأدلة عن الذهب</h2><div class="links-grid">${ARTICLES.slice().sort((a,b)=>(b.datePublished||'').localeCompare(a.datePublished||'')).slice(0,6).map(a => `<a class="link-card" href="/articles/${a.slug}/">${a.h1}<span>${a.teaser}</span></a>`).join('')}</div></section>
-${AD}
+
 <section class="card-section"><h2>دليل سعر الذهب في الإمارات</h2><div class="prose">
 <p>تُعدّ <strong>الإمارات</strong> من أكبر مراكز تجارة الذهب في العالم، ويشتهر <strong>سوق الذهب في ديرة بدبي</strong> وسوق الذهب في الشارقة بتنوع المحلات وتنافس الأسعار. تتحدد <strong>أسعار الذهب في الإمارات</strong> على أساس السعر العالمي للأونصة بالدولار، ولأن الدرهم مربوط بالدولار عند 3.6725 فإن حركة السعر المحلي تتبع السوق العالمية مباشرة.</p>
 <p>يُتداول الذهب بعدة عيارات: <a href="/gold-24k/">عيار 24</a> للسبائك والادخار، و<a href="/gold-22k/">عيار 22</a> المنتشر في المجوهرات الهندية، و<a href="/gold-21k/">عيار 21</a> الأكثر طلباً في المجوهرات الخليجية، و<a href="/gold-18k/">عيار 18</a> لمجوهرات الألماس.</p>
@@ -224,11 +224,11 @@ ${KS.map(k => `<tr><td><a href="${url('en', 'gold-' + k + 'k')}"><strong>${k}K</
 <p>The gold price for today in the UAE is about <bdi>${P(24)} AED</bdi> per gram for 24K, <bdi>${P(22)} AED</bdi> for 22K, <bdi>${P(21)} AED</bdi> for 21K and <bdi>${P(18)} AED</bdi> for 18K. These are raw gold rates before making charges and 5% VAT. The shop rate you are quoted can differ slightly.</p>
 <p>Open the page for your karat: <a href="/en/gold-24k/">24K gold rate</a> · <a href="/en/gold-22k/">22K gold rate</a> · <a href="/en/gold-21k/">21K gold rate</a> · <a href="/en/gold-18k/">18K gold rate</a>. Use the <a href="/en/gold-calculator/">gold calculator</a> to add making charges.</p></div></section>
 ${homeMarkets('en',ctx)}
-${AD}
+
 ${spark('en')}${why('en')}
 <section class="card-section"><h2>Gold guides & articles</h2><div class="links-grid">${ARTICLES_EN.slice().sort((a,b)=>(b.datePublished||'').localeCompare(a.datePublished||'')).slice(0,6).map(a => `<a class="link-card" href="/en/articles/${a.slug}/">${a.h1}<span>${a.teaser}</span></a>`).join('')}</div></section>
 ${links('en', '')}
-${AD}
+
 <section class="card-section"><h2>Buying gold in the UAE</h2><div class="prose">
 <p>The <strong>UAE</strong> is one of the world's biggest gold trading hubs, and the <strong>Deira Gold Souk in Dubai</strong> and the Sharjah gold souk are known for competitive prices. Because the dirham is pegged to the US dollar at 3.6725, the <strong>gold rate in Dubai</strong> moves directly with the global ounce price.</p>
 <p>Gold is sold in several karats: <a href="/en/gold-24k/">24K</a> for bars and savings, <a href="/en/gold-22k/">22K</a> — the most popular choice for Indian jewellery — <a href="/en/gold-21k/">21K</a> for Gulf-style jewellery and <a href="/en/gold-18k/">18K</a> for diamond pieces.</p>
@@ -262,7 +262,7 @@ ${sources('en')}`,
 ${errBox}
 <div class="big-price"><div class="u">${en ? `${k}K — price per gram` : `سعر غرام عيار ${k}`}</div><div class="v">${P(k)} <span style="font-size:.45em">AED</span></div><div class="s">≈ $${P(k, 1, { cur: 'usd' })} USD</div><div class="s">${en ? 'Global gold price converted to AED, not a shop price' : 'سعر الذهب العالمي محوّلًا للدرهم، وليس سعر المحل'}</div>${chg}
 <div class="note">${en ? 'Updated' : 'آخر تحديث'}: ${updated(L)} · <button class="btn-sm" id="refresh" type="button">↻ ${en ? 'Refresh' : 'تحديث'}</button></div></div>
-${AD}
+
 <section class="card-section"><h2>${en ? `${k}K gold price by weight` : `سعر الذهب عيار ${k} حسب الوزن`}</h2><div class="table-wrap"><table class="data-table">${table}</table></div>
 <p class="note">${en ? 'Making-charge columns are estimates; actual charges depend on the shop and design. VAT (5% on jewellery) not included.' : 'أعمدة المصنعية تقديرية، والمصنعية الفعلية تختلف حسب المحل والتصميم. لا تشمل ضريبة القيمة المضافة (5% على المشغولات).'}</p></section>
 <section class="card-section"><h2>${en ? `About ${k}K gold` : `عن الذهب عيار ${k}`}</h2><div class="prose">${d.about}
@@ -308,7 +308,7 @@ ${links(L, `gold-${k}k`)}`,
 <div class="result" aria-live="polite">
 ${[['c-pg',en?'Price per gram':'سعر الغرام'],['c-gold',en?'Gold value':'قيمة الذهب'],['c-make',en?'Making charges':'المصنعية'],['c-tax',en?'Tax':'الضريبة'],['c-discount-total',en?'After-tax discount':'الخصم بعد الضريبة'],['c-total',en?'Estimated total':'الإجمالي التقديري'],['c-final-gram',en?'Final cost per gram':'التكلفة النهائية للغرام']].map(([id,label])=>`<div class="result-row${id==='c-total'?' total':''}"><span>${label}</span><strong><span id="${id}">—</span> <span class="c-curl">AED</span></strong></div>`).join('')}
 <div class="result-row"><span>${en?'Estimated total in USD':'الإجمالي التقديري بالدولار'}</span><strong>$<span id="c-usd">—</span></strong></div></div>
-<p class="note" id="c-rate-source"></p></section>${AD}
+<p class="note" id="c-rate-source"></p></section>
 <section class="card-section"><h2>${en?'How the estimate works':'كيف تُحسب التكلفة'}</h2><div class="prose"><p>${en?'Gold value = gold weight × gram price for the selected karat. Making charges can be per gram, a fixed amount for the piece, or a percentage of the gold value. Tax is calculated on the base you choose. Total = gold + making + tax − after-tax discount. Final gram cost = total ÷ gold weight.':'قيمة الذهب = وزن الذهب × سعر غرام العيار المختار. يمكن أن تكون المصنعية لكل غرام أو مبلغاً ثابتاً للقطعة أو نسبة من قيمة الذهب. تُحسب الضريبة على الأساس الذي تختاره. الإجمالي = الذهب + المصنعية + الضريبة − الخصم بعد الضريبة. تكلفة الغرام النهائية = الإجمالي ÷ وزن الذهب.'}</p><p>${en?'The automatic rate is international raw gold converted at the current exchange rate. It is not a guaranteed local retail quote. Enter the shop gram price to match an actual offer. Stones, delivery, other fees and buyback deductions are not included.':'السعر التلقائي هو الذهب الخام العالمي محوّلاً بسعر الصرف الحالي، وليس عرضاً مضموناً من محلات بلدك. أدخل سعر غرام المحل لمقارنة عرض فعلي. لا يشمل الحساب الأحجار أو التوصيل أو الرسوم الأخرى أو خصم إعادة الشراء.'}</p></div></section><section class="card-section"><h2>${en?'How to calculate making charges on gold':'كيف تحسب مصنعية الذهب'}</h2><div class="prose"><p>${en?'Making charge per gram = the shop\'s charge for each gram. Making total = making per gram × weight. If the shop quotes a percentage, making total = gold value × that percentage. Add tax on the base your invoice states.':'المصنعية الإجمالية = مصنعية الغرام × الوزن. وإذا كان المحل يحسبها كنسبة فهي قيمة الذهب × النسبة. ثم أضف الضريبة على الأساس المكتوب في الفاتورة.'}</p><p>${en?'@@CALCEX@@':'@@CALCEX@@'}</p></div></section>${links(L,'gold-calculator')}`,
       faq:en?[
         ['How do I calculate making charges on gold?','Making total = making per gram × weight, or gold value × the percentage if the shop quotes a percent. Then add tax on the base your invoice states. The worked example on this page shows the steps with real data from this site; the making charge and tax rate in it are assumptions.'],
@@ -400,7 +400,7 @@ ${errBox}
 <div class="result-row"><span>${en ? 'Value of your gold' : 'قيمة ذهبك'}</span><strong><span id="z-val">0.00</span> AED</strong></div>
 <div class="result-row total"><span>${en ? 'Zakat due (2.5%)' : 'الزكاة الواجبة (2.5%)'}</span><strong><span id="z-amt">0.00</span> AED</strong></div></div>
 <p class="note">${en ? 'Zakat is due when your gold reaches the nisab and one lunar year (hawl) has passed. Scholars differ on jewellery worn for personal use — ask a trusted scholar or the official fatwa authority.' : 'تجب الزكاة إذا بلغ الذهب النصاب ومرّ عليه حول قمري كامل. ويختلف العلماء في زكاة الحُلي المعدّ للبس، فيُستحسن سؤال عالم موثوق أو جهة الإفتاء الرسمية في الدولة.'}</p></section>
-${AD}
+
 <section class="card-section"><h2>${en ? 'How zakat on gold is calculated' : 'كيف تُحسب زكاة الذهب؟'}</h2><div class="prose">
 ${en ? `<p>1. Convert each karat to pure gold: 22K × 0.917, 21K × 0.875, 18K × 0.75.<br>2. If the total pure gold is <strong>85 grams or more</strong>, you have reached the nisab.<br>3. Zakat = total value × <strong>2.5%</strong>.</p><p>Some scholars use a nisab of about 87.48 g (20 mithqal); the difference is small. The calculator uses 85 g, the figure most commonly used today.</p><p>Need cash + silver zakat too? See <a href="https://tools.maelumatii.com/calc/zakat/">Tijah Zakat Calculator</a> and <a href="https://www.mawaqitak.tech/tools/zakat/">Mawaqitak Zakat Tool</a>.</p>`
         : `<p>1. حوّل كل عيار إلى ما يعادله من الذهب الخالص: عيار 22 × 0.917، عيار 21 × 0.875، عيار 18 × 0.75.<br>2. إذا بلغ المجموع <strong>85 غراماً أو أكثر</strong> فقد بلغت النصاب.<br>3. الزكاة = إجمالي القيمة × <strong>2.5%</strong>.</p><p>يقدّر بعض العلماء النصاب بنحو 87.48 غرام (20 مثقالاً)، والفرق بسيط. تعتمد الحاسبة 85 غراماً وهو التقدير الأكثر استخداماً اليوم.</p><p>لحساب زكاة المال المختلط والفضة أو نصاب النقود اليوم راجع <a href="https://tools.maelumatii.com/calc/zakat-gold/">حاسبة زكاة الذهب التفصيلية</a> و<a href="https://tools.maelumatii.com/calc/nisab/">حاسبة نصاب الزكاة</a> و<a href="https://www.mawaqitak.tech/tools/zakat/">أداة الزكاة على مواقيتك</a>.</p>`}</div></section>
@@ -431,7 +431,7 @@ ${errBox}
 <thead><tr><th>${en ? 'Bar' : 'السبيكة'}</th><th>${en ? 'Price (AED)' : 'السعر (درهم)'}</th><th>${en ? 'Price (USD)' : 'السعر (دولار)'}</th></tr></thead><tbody>
 ${BARS.map(([w, e, a]) => `<tr><td>${en ? e : a}</td><td class="n">${P(24, w)}</td><td class="n">$${P(24, w, { cur: 'usd' })}</td></tr>`).join('')}
 </tbody></table></div><p class="note">${en ? 'Updated' : 'آخر تحديث'}: ${updated(L)} · ${en ? 'Raw gold value; dealers add a premium, higher for small bars.' : 'قيمة الذهب الخام، ويضيف التاجر علاوة تكون أعلى في السبائك الصغيرة.'}</p></section>
-${AD}
+
 <section class="card-section"><h2>${en ? 'Buying gold bars in the UAE' : 'شراء سبائك الذهب في الإمارات'}</h2><div class="prose">
 ${en ? `<p>Gold bars are the simplest way to invest in physical gold: you pay close to the raw gold value with little or no making charge. In the UAE they are sold by jewellers, bullion dealers and some banks, in sizes from 1 gram to 1 kilogram. The <strong>10 tola bar</strong> (116.64 g) is a local favourite.</p>
 <ul><li><strong>Premium:</strong> every bar is priced a little above the spot value. The premium per gram is highest on 1–5 g bars and lowest on 100 g and 1 kg bars.</li><li><strong>VAT:</strong> investment gold is zero-rated in the UAE only when it is at least 99% pure and in a form tradeable in global bullion markets — check your invoice.</li><li><strong>Authenticity:</strong> buy sealed bars from recognised refiners with a serial number and assay certificate.</li><li><strong>Resale:</strong> sealed, undamaged bars sell back more easily and closer to the spot price.</li></ul>`
@@ -855,7 +855,7 @@ ${links('ar', '')}` });
 <div class="big-price"><div class="u">${en ? 'Fine silver (999) — per gram' : 'غرام الفضة الخالصة (999)'}</div><div class="v">${S(1)} <span style="font-size:.45em">AED</span></div>
 <div class="s">${en ? 'Ounce' : 'الأونصة'}: <bdi>$${S(1, ctx.TROY, { cur: 'usd' })}</bdi> · <bdi>${S(1, ctx.TROY)} AED</bdi></div>
 <div class="note">${en ? 'Updated' : 'آخر تحديث'}: <span data-upd-ag>${en ? 'live' : 'مباشر'}</span> · ${en ? 'Gold/silver ratio' : 'نسبة الذهب إلى الفضة'}: <strong>${ratio}</strong></div></div>
-${AD}
+
 <section class="card-section"><h2>${en ? 'Silver price per gram by purity' : 'سعر غرام الفضة حسب العيار'}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>${en ? 'Purity' : 'العيار'}</th><th>${en ? '1 gram (AED)' : 'الغرام (درهم)'}</th><th>${en ? '1 gram (USD)' : 'الغرام (دولار)'}</th><th>${en ? '100 g (AED)' : '100 غرام (درهم)'}</th></tr></thead><tbody>
 ${AGP.map(([f, m, a, e]) => `<tr><td><strong>${m}</strong> <span class="sub">${en ? e : a}</span></td><td class="n">${S(f, 1, { d: 2 })}</td><td class="n">$${S(f, 1, { cur: 'usd', d: 3 })}</td><td class="n">${S(f, 100)}</td></tr>`).join('')}
@@ -912,7 +912,7 @@ ${last10.map(d => `<tr><td>${en ? enDate(d.day) : arDate(d.day)}</td>${[d.close,
 ${errBox}
 <div class="big-price"><div class="u">${en ? 'Gold ounce (XAU/USD)' : 'أونصة الذهب (XAU/USD)'}</div><div class="v">$${P(24, ctx.TROY, { cur: 'usd' })}</div><div class="s">= ${P(24, ctx.TROY)} AED</div>${chg}
 <div class="note">${en ? 'Updated' : 'آخر تحديث'}: ${updated(L)} · <button class="btn-sm" id="refresh" type="button">↻ ${en ? 'Refresh' : 'تحديث'}</button></div></div>
-${AD}
+
 <section class="card-section"><div class="chart-header"><h2 style="border:0;margin:0;padding:0">${en ? 'Gold ounce in USD — last 48 hours' : 'أونصة الذهب بالدولار — آخر 48 ساعة'}</h2></div><canvas id="spark" data-mode="usd" aria-label="chart"></canvas></section>
 <section class="card-section"><h2>${en ? 'Gold price in US dollars' : 'أسعار الذهب بالدولار'}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>${en ? 'Unit' : 'الوحدة'}</th><th>${en ? 'Price (USD)' : 'السعر (دولار)'}</th><th>${en ? 'Price (AED)' : 'السعر (درهم)'}</th></tr></thead><tbody>
@@ -961,7 +961,7 @@ ${links(L, 'gold-price-usd')}`,
       body: `${hero(`UAE Gold Rate in ${r.name}`, `Live Dubai gold price converted to ${r.code} — 1 AED = ${FX(r.code)} ${r.code}`, 'en')}
 ${errBox}
 <div class="karat-grid">${r.ks.map(k => `<a class="karat-card" href="/en/gold-${k}k/"><span class="karat-badge">${k}K</span><div class="karat-label">${slug === 'pkr' ? 'per tola' : 'per 10 g'}</div><div class="k-price">${r.short} ${P(k, slug === 'pkr' ? TOLA : 10, { cur: c, d: 0 })}</div><div class="k-unit">${P(k, slug === 'pkr' ? TOLA : 10)} AED</div></a>`).join('')}</div>
-${AD}
+
 <section class="card-section"><h2>Dubai gold rate in ${r.code}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>Karat</th><th>1 gram (${r.code})</th><th>10 grams (${r.code})</th><th>1 tola (${r.code})</th><th>1 gram (AED)</th></tr></thead><tbody>
 ${r.ks.map(k => `<tr><td><a href="/en/gold-${k}k/"><strong>${k}K</strong></a></td><td class="n">${P(k, 1, { cur: c, d: 0 })}</td><td class="n">${P(k, 10, { cur: c, d: 0 })}</td><td class="n">${P(k, TOLA, { cur: c, d: 0 })}</td><td class="n">${P(k)}</td></tr>`).join('')}
@@ -994,7 +994,7 @@ ${yday ? `<section class="card-section"><h2>${en ? `Yesterday (${dd(yday.day)}) 
 <thead><tr><th>${en ? 'Karat' : 'العيار'}</th><th>${en ? 'Yesterday close' : 'إغلاق أمس'}</th><th>${en ? 'Today (reference)' : 'اليوم (مرجعي)'}</th></tr></thead><tbody>
 ${KS.map(k => `<tr><td><a href="${url(L, 'gold-' + k + 'k')}"><strong>${en ? k + 'K' : 'عيار ' + k}</strong></a></td><td class="n">${fmt(yday.close * k / 24)}</td><td class="n">${P(k)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">${en ? 'AED per gram. Yesterday vs the day before' : 'بالدرهم للغرام. تغيّر أمس عن اليوم السابق'}: ${chgTxt(pc)}</p></section>
-${AD}
+
 <section class="card-section"><h2>${en ? 'Gold rate — last 10 days' : 'سعر الذهب في آخر 10 أيام'}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>${en ? 'Date' : 'التاريخ'}</th>${KS.map(k => `<th>${en ? k + 'K' : 'عيار ' + k}</th>`).join('')}<th>${en ? 'Change' : 'التغير'}</th></tr></thead><tbody>
 ${last10p.map(d => { const i = days.indexOf(d); const link = !en && d.n >= 3 ? `<a href="/history/${d.day}/">${dd(d.day)}</a>` : dd(d.day); return `<tr><td>${link}</td>${KS.map(k => `<td class="n">${fmt(d.close * k / 24)}</td>`).join('')}<td>${chgTxt(i > 0 ? pct(d.close, days[i - 1].close) : null)}</td></tr>`; }).join('')}
@@ -1017,7 +1017,7 @@ ${links(L, 'gold-price-yesterday')}` });
 <p>سعر غرام عيار 21 الآن: <strong>${P(21)} درهم</strong> · عيار 24: <strong>${P(24)} درهم</strong> (آخر تحديث ${updated('ar')}).</p>
 ${w7 != null || w30 != null ? `<ul>${trendLine(w7, 'آخر 7 أيام')}${trendLine(w30, 'آخر 30 يوماً')}${hiLo30.length >= 5 ? `<li>تراوح سعر غرام عيار 24 في آخر ${hiLo30.length} يوماً بين <strong>${fmt(Math.min(...hiLo30.map(d => d.low)))}</strong> و<strong>${fmt(Math.max(...hiLo30.map(d => d.high)))}</strong> درهم.</li>` : ''}</ul>` : '<p>سيظهر هنا ملخص اتجاه السعر لآخر 7 و30 يوماً تلقائياً بعد تجمّع بيانات كافية في الأرشيف.</p>'}
 <p class="note">هذه أرقام فعلية لما حدث، وليست توقعاً لما سيحدث.</p></div></section>
-${AD}
+
 <section class="card-section"><h2>العوامل التي تحدد اتجاه الذهب</h2><div class="prose"><ul>
 <li><strong>قرارات الفيدرالي الأمريكي:</strong> توقعات خفض الفائدة تدعم الذهب، ورفعها يضغط عليه.</li>
 <li><strong>قوة الدولار:</strong> الذهب مُسعَّر بالدولار، وضعف الدولار يرفع سعره عادةً. والدرهم مربوط بالدولار فالأثر ينتقل مباشرة إلى الإمارات.</li>
@@ -1586,7 +1586,7 @@ ${errBox}
 <span>${en ? 'Updated' : 'آخر تحديث'}: <strong>${updated(L)}</strong></span>
 <span>${en ? 'Ounce' : 'الأونصة'}: <strong>${P(24, ctx.TROY, opt())} ${c.code}</strong>${c.code === 'USD' ? '' : ` · <strong>$${P(24, ctx.TROY, { cur: 'usd' })}</strong>`}</span>
 ${chg}<button class="btn-sm" id="refresh" type="button">↻ ${en ? 'Refresh' : 'تحديث'}</button></div>
-${AD}
+
 <section class="card-section"><h2>${en ? `Gold price table in ${x.n} today` : `أسعار الذهب اليوم ${x.in}: جدول سعر الجرام لكل عيار`}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>${en ? 'Karat' : 'العيار'}</th><th>${en ? `1 gram (${c.code})` : `الغرام (${x.curS})`}</th>${vatCol}<th>${en ? `10 grams (${c.code})` : `10 غرام (${x.curS})`}</th><th>${c.un ? `${c.un[0]} (${c.code})` : en ? `1 tola (${c.code})` : `التولة (${x.curS})`}</th><th>${en ? `1 ounce (${c.code})` : `الأونصة (${x.curS})`}</th></tr></thead><tbody>
 ${KS.map(k => `<tr><td><strong>${en ? k + 'K' : 'عيار ' + k}</strong> <span class="sub"><bdi>${K[k].purity}</bdi></span></td><td class="n">${P(k, 1, opt())}</td>${c.vat ? `<td class="n">${P(k, 1 + c.vat / 100, opt())}</td>` : ''}<td class="n">${P(k, 10, opt())}</td><td class="n">${P(k, c.un ? c.un[1] : TOLA, opt())}</td><td class="n">${P(k, ctx.TROY, opt())}</td></tr>`).join('')}
@@ -1639,7 +1639,7 @@ ${other(L)}`,
 ${errBox}
 <div class="big-price"><div class="u">سعر غرام عيار ${k} بال${x.cur}</div><div class="v">${P(k, 1, opt())} <span style="font-size:.45em">${c.code}</span></div><div class="s">سعر الذهب العالمي محوّلًا لل${x.cur}، وليس سعر المحل</div><div class="s"><bdi>≈ $${P(k, 1, { cur: 'usd' })}</bdi>${c.vat ? ` · شامل الضريبة ${c.vat}%: <bdi>${P(k, 1 + c.vat / 100, opt())} ${c.code}</bdi>` : ''}</div>${chg}
 <div class="note">آخر تحديث: ${updated('ar')} · <button class="btn-sm" id="refresh" type="button">↻ تحديث</button></div></div>
-${AD}
+
 <section class="card-section"><h2>سعر الذهب عيار ${k} حسب الوزن ${x.in}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>الوزن</th><th>السعر (${x.curS})</th>${c.vat ? `<th>شامل الضريبة ${c.vat}%</th>` : ''}<th>السعر (دولار)</th></tr></thead><tbody>
 ${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(k, w, opt())}</td>${c.vat ? `<td class="n">${P(k, w * (1 + c.vat / 100), opt())}</td>` : ''}<td class="n">$${P(k, w, { cur: 'usd' })}</td></tr>`).join('')}
@@ -1684,7 +1684,7 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('ar', `${sl
 ${errBox}
 <div class="big-price"><div class="u">${k}K — price per gram in ${x.cur}</div><div class="v">${P(k, 1, opt())} <span style="font-size:.45em">${c.code}</span></div><div class="s">Global gold price converted to ${c.code}, not a shop price</div>${c.code === 'USD' ? '' : `<div class="s"><bdi>≈ $${P(k, 1, { cur: 'usd' })} USD</bdi></div>`}
 <div class="note">Updated: ${updated('en')} · <button class="btn-sm" id="refresh" type="button">↻ Refresh</button></div></div>
-${AD}
+
 <section class="card-section"><h2>${k}K gold price by weight in ${x.n}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>Weight</th><th>Price (${c.code})</th>${c.vat ? `<th>+ ${c.vat}% ${TN}</th>` : ''}${c.code === 'USD' ? '' : '<th>Price (USD)</th>'}</tr></thead><tbody>
 ${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(k, w, opt())}</td>${c.vat ? `<td class="n">${P(k, w * (1 + c.vat / 100), opt())}</td>` : ''}${c.code === 'USD' ? '' : `<td class="n">$${P(k, w, { cur: 'usd' })}</td>`}</tr>`).join('')}
@@ -1729,7 +1729,7 @@ ${errBox}
 <thead><tr><th>${en ? 'Country' : 'الدولة'}</th><th>${en ? '24K' : 'عيار 24'}</th><th>${en ? '21K' : 'عيار 21'}</th><th>${en ? 'VAT' : 'الضريبة'}</th></tr></thead><tbody>
 ${HUB_GCC.map(([s, cur, d, an, enn, curS, vat]) => `<tr><td><a href="${url(L, s)}"><strong>${en ? enn : an}</strong></a> <span class="sub">${cur.toUpperCase()}</span></td><td class="n">${P(24, 1, { cur, d })}</td><td class="n">${P(21, 1, { cur, d })}</td><td>${vat ? vat + '%' : (en ? 'None' : 'لا توجد')}</td></tr>`).join('')}
 </tbody></table></div><p class="note">${en ? 'Raw gold price per gram in each local currency, before making charges. VAT is shown where the country applies it; the country page says what it covers.' : 'سعر غرام الذهب الخام بالعملة المحلية قبل المصنعية. الضريبة معروضة حيث تُطبَّق، وصفحة الدولة توضح ما تشمله.'}</p></section>
-${AD}
+
 <section class="card-section"><h2>${en ? 'All markets we cover' : 'كل الأسواق التي نغطيها'}</h2><div class="links-grid">${items.map(([s, n]) => `<a class="link-card" href="${url(L, s)}">${en ? `Gold price in ${n}` : `سعر الذهب في ${n}`}</a>`).join('')}</div></section>
 <section class="card-section"><h2>${en ? 'How to read these prices' : 'كيف تقرأ هذه الأسعار'}</h2><div class="prose">
 <p>${en ? 'Every country page shows the same global gold price converted into that country\'s currency, with the source time and a freshness status. What changes between markets is the currency, the tax treatment and the making charge a shop adds.' : 'كل صفحة دولة تعرض سعر الذهب العالمي نفسه محوَّلاً إلى عملة تلك الدولة، مع وقت المصدر وحالة الحداثة. الذي يختلف بين الأسواق هو العملة والمعاملة الضريبية والمصنعية التي يضيفها المتجر.'}</p>
@@ -1760,7 +1760,7 @@ ${errBox}
 <thead><tr><th>${en ? 'Country' : 'الدولة'}</th>${KS.map(k => `<th>${en ? k + 'K' : 'عيار ' + k}</th>`).join('')}<th>${en ? 'VAT' : 'الضريبة'}</th></tr></thead><tbody>
 ${ALL.map(([s, cur, d, an, enn, curS, vat]) => `<tr><td><a href="${url(L, s)}"><strong>${en ? enn : an}</strong></a> <span class="sub">${cur.toUpperCase()}</span></td>${KS.map(k => `<td class="n">${P(k, 1, { cur, d })}</td>`).join('')}<td>${vat ? vat + '%' : (en ? 'None' : 'لا يوجد')}</td></tr>`).join('')}
 </tbody></table></div><p class="note">${en ? 'Raw gold price per gram in local currency, without making charges or VAT.' : 'سعر غرام الذهب الخام بالعملة المحلية، بدون مصنعية أو ضريبة.'}</p></section>
-${AD}
+
 <section class="card-section"><h2>${en ? '21K gold price in the Gulf in AED and USD' : 'سعر عيار 21 في الخليج بالدرهم والدولار'}</h2><div class="prose">
 <p>${en ? `Before VAT, a gram of 21K gold costs the same everywhere in the Gulf: <strong>${P(21)} AED</strong> ≈ <strong>$${P(21, 1, { cur: 'usd' })}</strong>. The real difference for buyers is VAT and making charges:` : `قبل الضريبة، سعر غرام الذهب عيار 21 واحد تقريباً في كل دول الخليج: <strong>${P(21)} درهم</strong> ≈ <strong>$${P(21, 1, { cur: 'usd' })}</strong>. والفرق الحقيقي للمشتري يكون في الضريبة والمصنعية:`}</p>
 <ul>${ALL.map(([s, cur, d, an, enn, curS, vat]) => `<li><strong>${en ? enn : an}:</strong> ${en ? `21K with ${vat}% VAT ≈ ${P(21, 1 + vat / 100, { cur, d })} ${cur.toUpperCase()}` : `عيار 21 شامل ضريبة ${vat}% ≈ ${P(21, 1 + vat / 100, { cur, d })} ${curS}`}</li>`).join('')}</ul>
@@ -1816,7 +1816,7 @@ ${errBox}
 ${DCS.filter(([, c]) => en || !c.enOnly).map(([s, c]) => `<tr><td><a href="${url(L, 'dollar-' + s)}"><strong>${c[L].n}</strong></a></td><td><span class="sub">${c.code}</span></td><td class="n">${FXD(c.code, { d: c.d })}</td><td class="n">${FXD(c.code, { w: 100, d: c.d })}</td></tr>`).join('')}
 </tbody></table></div><p class="note">${en ? 'Mid-market rates, refreshed live. Gulf currencies (AED, SAR, QAR, OMR, BHD) and the Jordanian dinar are officially pegged to the US dollar.' : 'أسعار السوق المتوسطة وتُحدَّث لحظياً. عملات الخليج (الدرهم والريال السعودي والقطري والعُماني والدينار البحريني) والدينار الأردني مربوطة رسمياً بالدولار.'}</p></section>
 ${dcvConv(L)}
-${AD}
+
 <section class="card-section"><h2>${en ? 'About these exchange rates' : 'عن أسعار الصرف هذه'}</h2><div class="prose">
 <p>${en ? 'These are mid-market rates from the open.er-api.com feed — the same rates used to convert the global gold price into each local currency on this site. Banks and exchange offices add a margin, so the counter rate you get will differ slightly.' : 'هذه أسعار السوق المتوسطة من مصدر open.er-api.com، وهي نفسها المستخدمة لتحويل السعر العالمي للذهب إلى كل عملة محلية في هذا الموقع. البنوك ومكاتب الصرافة تضيف هامشاً، لذلك يختلف السعر الذي تحصل عليه قليلاً.'}</p>
 <p>${en ? 'For currencies not pegged to the dollar — like the Egyptian pound, Indian rupee and Turkish lira — the rate moves daily, and the local gold price moves with it. Pegged currencies stay fixed by official policy.' : 'العملات غير المربوطة بالدولار — مثل الجنيه المصري والروبية الهندية والليرة التركية — يتغير سعرها يومياً، ويتغير معها سعر الذهب المحلي. أما العملات المربوطة فتظل ثابتة بقرار رسمي.'}</p>
@@ -1849,7 +1849,7 @@ ${errBox}
 </tbody></table></div><p class="note">${en ? 'Updated' : 'آخر تحديث'}: ${updated(L)} ${en ? '(named market timezone)' : '(بتوقيت السوق المسمى)'} · ${en ? 'mid-market rate' : 'سعر السوق المتوسط'}</p></section>
 ${dcvConv(L, c)}
 ${en ? euroCountryNote(slug) : ''}
-${AD}
+
 <section class="card-section"><h2>${en ? `Convert USD to ${x.cur}` : `تحويل الدولار إلى ${x.cur}`}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>${en ? 'USD' : 'دولار'}</th><th>${c.code}</th></tr></thead><tbody>
 ${DAMTS.map(w => `<tr><td class="n">$${w.toLocaleString('en-US')}</td><td class="n">${FXD(c.code, { w, d: dd })}</td></tr>`).join('')}
@@ -1897,7 +1897,7 @@ ${errBox}
 <thead><tr><th>Ayar</th><th>1 gram (TL)</th><th>10 gram (TL)</th><th>1 ons (TL)</th></tr></thead><tbody>
 ${TRK.map(([k, n]) => `<tr><td><strong>${n}</strong></td><td class="n">${trP(k)}</td><td class="n">${trP(k, 10)}</td><td class="n">${trP(k, ctx.TROY)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">İşçilik ve KDV hariç ham altın fiyatıdır. 1 ons = 31.1035 g.</p></section>
-${AD}
+
 <section class="card-section"><h2>Gram altın ve çeyrek altın hakkında</h2><div class="prose">
 <p><strong>Gram altın</strong>, Türkiye'de yatırım için en çok tercih edilen altın türüdür ve 24 ayar (999 milyem) saf altından üretilir. Fiyatı, ons başına dolar bazındaki küresel altın fiyatının güncel dolar/TL kuruyla çevrilmesiyle belirlenir; bu yüzden gram altın hem ons fiyatıyla hem de dolar kuruyla birlikte hareket eder.</p>
 <p><strong>Çeyrek altın</strong> için ürün türünü ayırt edin: Darphane belgesine göre ziynet çeyrek 1,754 gram, sikke çeyrek 1,804 gramdır ve ikisi de 22 ayardır. Bunlar brüt metal ağırlıklarıdır; tamamı saf altın değildir. Bu sayfadaki gram fiyatı sikkenin mağaza satış fiyatı değil, ham metal için referanstır.</p>
@@ -1923,7 +1923,7 @@ ${errBox}
 ${[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => `<tr><td class="n">${w} g</td><td class="n">${trP(k, w)}</td><td class="n">$${P(k, w, { cur: 'usd', d: 2 })}</td></tr>`).join('')}
 <tr><td class="n">1 ons (31.1 g)</td><td class="n">${trP(k, ctx.TROY)}</td><td class="n">$${P(k, ctx.TROY, { cur: 'usd', d: 2 })}</td></tr>
 </tbody></table></div><p class="note">İşçilik ve KDV hariç ham altın fiyatıdır.</p></section>
-${AD}
+
 <section class="card-section"><h2>Diğer ayarlar</h2><div class="links-grid">
 ${TRK.filter(([k2]) => k2 !== k).map(([, n2, s2]) => `<a class="link-card" href="${url('tr', 'turkiye/' + s2)}">${n2} altın fiyatı</a>`).join('')}
 <a class="link-card" href="${url('tr', 'turkiye')}">Gram altın (tüm ayarlar)</a>
@@ -1965,7 +1965,7 @@ ${errBox}
 <thead><tr><th>कैरेट</th><th>1 ग्राम (रु.)</th><th>10 ग्राम (रु.)</th><th>1 तोला (रु.)</th><th>1 औंस (रु.)</th></tr></thead><tbody>
 ${HIK.map(([k, n]) => `<tr><td><strong>${n}</strong></td><td class="n">${hiP(k)}</td><td class="n">${hiP(k, 10)}</td><td class="n">${hiP(k, TOLA2)}</td><td class="n">${hiP(k, ctx.TROY)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">मेकिंग चार्ज और लागू कर के बिना कच्चे सोने का भाव। 1 तोला = 11.664 ग्राम · 1 औंस = 31.1035 ग्राम।</p></section>
-${AD}
+
 <section class="card-section"><h2>22 और 24 कैरेट सोने के बारे में</h2><div class="prose">
 <p><strong>24 कैरेट सोना</strong> (999 शुद्धता) सबसे शुद्ध सोना है और भारत में मुख्य रूप से सिक्कों और बिस्किट (बार) के रूप में निवेश के लिए खरीदा जाता है। <strong>22 कैरेट</strong> (916, जिसे BIS हॉलमार्क 916 कहा जाता है) गहनों का मानक है — इसीलिए गहनों की दुकानों की बोर्ड दर आमतौर पर 22 कैरेट के लिए होती है।</p>
 <p>भारत में सोने की दर दो चीजों से बनती है: अंतरराष्ट्रीय औंस भाव (डॉलर में) और डॉलर/रुपया विनिमय दर। दुकान के अंतिम बिल में लागू कर, मेकिंग चार्ज और दूसरे शुल्क अलग जांचें; यहां दिखाया गया भाव कच्चा (GST के बिना) है।</p>
@@ -1992,7 +1992,7 @@ ${[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => `<tr><td class="n">${w} ग्रा
 <tr><td class="n">1 तोला (11.66 ग्राम)</td><td class="n">${hiP(k, TOLA2)}</td><td class="n">$${P(k, TOLA2, { cur: 'usd', d: 2 })}</td></tr>
 <tr><td class="n">1 औंस (31.1 ग्राम)</td><td class="n">${hiP(k, ctx.TROY)}</td><td class="n">$${P(k, ctx.TROY, { cur: 'usd', d: 2 })}</td></tr>
 </tbody></table></div><p class="note">मेकिंग चार्ज और GST के बिना कच्चा भाव।</p></section>
-${AD}
+
 <section class="card-section"><h2>अन्य कैरेट</h2><div class="links-grid">
 ${HIK.filter(([k2]) => k2 !== k).map(([, n2, s2]) => `<a class="link-card" href="${url('hi', 'sone-ka-bhav/' + s2)}">${n2} सोने का भाव</a>`).join('')}
 <a class="link-card" href="${url('hi', 'sone-ka-bhav')}">सभी कैरेट का भाव</a>
@@ -2033,7 +2033,7 @@ ${errBox}
 <thead><tr><th>کیرٹ</th><th>1 گرام (روپے)</th><th>10 گرام (روپے)</th><th>1 تولہ (روپے)</th><th>1 اونس (روپے)</th></tr></thead><tbody>
 ${URK.map(([k, n]) => `<tr><td><strong>${n}</strong></td><td class="n">${urP(k)}</td><td class="n">${urP(k, 10)}</td><td class="n">${urP(k, TOLA3)}</td><td class="n">${urP(k, ctx.TROY)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">مزدوری کے بغیر خام سونے کا ریٹ۔ 1 تولہ = 11.664 گرام · 1 اونس = 31.1035 گرام۔</p></section>
-${AD}
+
 <section class="card-section"><h2>22 اور 24 کیرٹ سونے کے بارے میں</h2><div class="prose">
 <p><strong>24 کیرٹ سونا</strong> (999 خالص) سب سے خالص سونا ہے اور پاکستان میں عموماً بسکٹ اور سِکّوں کی صورت میں بچت کے لیے خریدا جاتا ہے۔ <strong>22 کیرٹ</strong> (916) زیورات میں استعمال ہوتا ہے۔ صرافہ بورڈ پر درج نرخ کا کیرٹ الگ سے معلوم کریں؛ ہر بورڈ کو 22 کیرٹ فرض نہ کریں۔</p>
 <p>پاکستان میں سونے کا ریٹ دو چیزوں سے بنتا ہے: بین الاقوامی اونس ریٹ (ڈالر میں) اور ڈالر/روپے کی شرح تبادلہ۔ دکان پر حتمی قیمت میں مزدوری شامل ہوتی ہے؛ یہاں دکھایا گیا ریٹ خام (مزدوری کے بغیر) ہے۔</p>
@@ -2060,7 +2060,7 @@ ${[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => `<tr><td class="n">${w} گرام</td
 <tr><td class="n">1 تولہ (11.66 گرام)</td><td class="n">${urP(k, TOLA3)}</td><td class="n">$${P(k, TOLA3, { cur: 'usd', d: 2 })}</td></tr>
 <tr><td class="n">1 اونس (31.1 گرام)</td><td class="n">${urP(k, ctx.TROY)}</td><td class="n">$${P(k, ctx.TROY, { cur: 'usd', d: 2 })}</td></tr>
 </tbody></table></div><p class="note">مزدوری کے بغیر خام ریٹ۔</p></section>
-${AD}
+
 <section class="card-section"><h2>دیگر کیرٹ</h2><div class="links-grid">
 ${URK.filter(([k2]) => k2 !== k).map(([, n2, s2]) => `<a class="link-card" href="${url('ur', 'sone-ka-rate/' + s2)}">${n2} سونے کا ریٹ</a>`).join('')}
 <a class="link-card" href="${url('ur', 'sone-ka-rate')}">تمام کیرٹ کا ریٹ</a>
@@ -2101,7 +2101,7 @@ ${errBox}
 <thead><tr><th>Karat</th><th>1 gram (IDR)</th><th>10 gram (IDR)</th><th>1 troy ounce (IDR)</th></tr></thead><tbody>
 ${IDK.map(([k, n]) => `<tr><td><strong>${n}</strong></td><td class="n">${idP(k)}</td><td class="n">${idP(k, 10)}</td><td class="n">${idP(k, ctx.TROY)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">Harga emas murni tanpa ongkos pembuatan. 1 troy ounce = 31.1035 g.</p></section>
-${AD}
+
 <section class="card-section"><h2>Tentang emas 22 dan 24 karat di Indonesia</h2><div class="prose">
 <p><strong>Emas 24 karat</strong> (999) adalah emas paling murni dan di Indonesia paling dikenal lewat <strong>emas Antam</strong> — batangan dan kepingan resmi dari PT Aneka Tambang yang menjadi patokan harga nasional. <strong>Emas 22 karat</strong> banyak dipakai untuk perhiasan, sedangkan perhiasan toko emas sehari-hari sering memakai kadar 18 karat (750) atau lebih rendah.</p>
 <p>Harga emas di Indonesia ditentukan oleh dua hal: harga troy ounce internasional (dalam dolar) dan kurs dolar/rupiah. Harga di toko ditambah ongkos pembuatan; harga di halaman ini adalah harga murni tanpa ongkos.</p>
@@ -2127,7 +2127,7 @@ ${errBox}
 ${[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => `<tr><td class="n">${w} gram</td><td class="n">${idP(k, w)}</td><td class="n">$${P(k, w, { cur: 'usd', d: 2 })}</td></tr>`).join('')}
 <tr><td class="n">1 troy ounce (31.1 g)</td><td class="n">${idP(k, ctx.TROY)}</td><td class="n">$${P(k, ctx.TROY, { cur: 'usd', d: 2 })}</td></tr>
 </tbody></table></div><p class="note">Harga murni tanpa ongkos pembuatan.</p></section>
-${AD}
+
 <section class="card-section"><h2>Karat lainnya</h2><div class="links-grid">
 ${IDK.filter(([k2]) => k2 !== k).map(([, n2, s2]) => `<a class="link-card" href="${url('id', 'harga-emas/' + s2)}">Harga emas ${n2.toLowerCase()}</a>`).join('')}
 <a class="link-card" href="${url('id', 'harga-emas')}">Harga semua karat</a>
@@ -2168,7 +2168,7 @@ ${errBox}
 <thead><tr><th>ক্যারেট</th><th>১ গ্রাম (টাকা)</th><th>১০ গ্রাম (টাকা)</th><th>১ ভরি (টাকা)</th><th>১ আউন্স (টাকা)</th></tr></thead><tbody>
 ${BNK.map(([k, n]) => `<tr><td><strong>${n}</strong></td><td class="n">${bnP(k)}</td><td class="n">${bnP(k, 10)}</td><td class="n">${bnP(k, BHORI)}</td><td class="n">${bnP(k, ctx.TROY)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">মজুরি ছাড়া খাঁটি সোনার দাম। ১ ভরি = ১১.৬৬৪ গ্রাম · ১ আউন্স = ৩১.১০৩৫ গ্রাম।</p></section>
-${AD}
+
 <section class="card-section"><h2>২২ ও ২৪ ক্যারেট সোনা সম্পর্কে</h2><div class="prose">
 <p><strong>২৪ ক্যারেট সোনা</strong> (৯৯৯ খাঁটি) সবচেয়ে বিশুদ্ধ সোনা এবং বাংলাদেশে মূলত বার ও কয়েন আকারে সঞ্চয়ের জন্য কেনা হয়। <strong>২২ ক্যারেট</strong> (৯১৬) গহনার মান — তাই বাজুস (BAJUS) ঘোষিত দৈনিক দর সাধারণত ২২ ক্যারেটের জন্যই হয়।</p>
 <p>বাংলাদেশে সোনার দাম দুটি বিষয়ের ওপর নির্ভর করে: আন্তর্জাতিক আউন্স মূল্য (ডলারে) এবং ডলার/টাকা বিনিময় হার। দোকানে চূড়ান্ত দামে মজুরি ও ভ্যাট যোগ হয়; এখানে দেখানো দাম মজুরি ছাড়া খাঁটি মূল্য।</p>
@@ -2195,7 +2195,7 @@ ${[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => `<tr><td class="n">${w} গ্রা
 <tr><td class="n">১ ভরি (১১.৬৬ গ্রাম)</td><td class="n">${bnP(k, BHORI)}</td><td class="n">$${P(k, BHORI, { cur: 'usd', d: 2 })}</td></tr>
 <tr><td class="n">১ আউন্স (৩১.১ গ্রাম)</td><td class="n">${bnP(k, ctx.TROY)}</td><td class="n">$${P(k, ctx.TROY, { cur: 'usd', d: 2 })}</td></tr>
 </tbody></table></div><p class="note">মজুরি ছাড়া খাঁটি দাম।</p></section>
-${AD}
+
 <section class="card-section"><h2>অন্যান্য ক্যারেট</h2><div class="links-grid">
 ${BNK.filter(([k2]) => k2 !== k).map(([, n2, s2]) => `<a class="link-card" href="${url('bn', 'sonar-dam/' + s2)}">${n2} সোনার দাম</a>`).join('')}
 <a class="link-card" href="${url('bn', 'sonar-dam')}">সব ক্যারেটের দাম</a>
@@ -2236,7 +2236,7 @@ ${errBox}
 <thead><tr><th>Karat</th><th>1 gramo (₱)</th><th>10 gramo (₱)</th><th>1 onsa (₱)</th></tr></thead><tbody>
 ${TLK.map(([k, n]) => `<tr><td><strong>${n}</strong></td><td class="n">${tlP(k)}</td><td class="n">${tlP(k, 10)}</td><td class="n">${tlP(k, ctx.TROY)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">Purong presyo ng ginto, walang making charge. 1 onsa = 31.1035 gramo.</p></section>
-${AD}
+
 <section class="card-section"><h2>Tungkol sa 22 at 24 karat na ginto sa Pilipinas</h2><div class="prose">
 <p><strong>Ang 24 karat na ginto</strong> (999 puro) ang pinakadalisay na ginto at karaniwang binibili bilang bar o barya para sa ipon. <strong>Ang 22 at 21 karat</strong> naman ang karaniwang ginagamit sa alahas — kilala sa Pilipinas ang tinatawag na “Saudi gold” na kadalasang 21K o 18K.</p>
 <p>Ang presyo ng ginto sa Pilipinas ay nakadepende sa dalawang bagay: ang internasyonal na presyo ng onsa (sa dolyar) at ang palitan ng dolyar at piso. Ang mga pawnshop tulad ng Cebuana Lhuillier at Palawan Pawnshop ay araw-araw naglalabas ng kanilang bilihan at sanglaan rate; ang presyo rito ay purong halaga ng ginto, walang making charge.</p>
@@ -2262,7 +2262,7 @@ ${errBox}
 ${[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => `<tr><td class="n">${w} gramo</td><td class="n">${tlP(k, w)}</td><td class="n">$${P(k, w, { cur: 'usd', d: 2 })}</td></tr>`).join('')}
 <tr><td class="n">1 onsa (31.1 g)</td><td class="n">${tlP(k, ctx.TROY)}</td><td class="n">$${P(k, ctx.TROY, { cur: 'usd', d: 2 })}</td></tr>
 </tbody></table></div><p class="note">Purong presyo, walang making charge.</p></section>
-${AD}
+
 <section class="card-section"><h2>Iba pang karat</h2><div class="links-grid">
 ${TLK.filter(([k2]) => k2 !== k).map(([, n2, s2]) => `<a class="link-card" href="${url('tl', 'presyo-ng-ginto/' + s2)}">Presyo ng ${n2} na ginto</a>`).join('')}
 <a class="link-card" href="${url('tl', 'presyo-ng-ginto')}">Presyo ng lahat ng karat</a>
@@ -2303,7 +2303,7 @@ ${errBox}
 <thead><tr><th>Karat</th><th>1 gram (RM)</th><th>10 gram (RM)</th><th>1 auns (RM)</th></tr></thead><tbody>
 ${MSK.map(([k, n]) => `<tr><td><strong>${n}</strong></td><td class="n">${msP(k)}</td><td class="n">${msP(k, 10)}</td><td class="n">${msP(k, ctx.TROY)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">Harga emas tulen tanpa upah. 1 auns = 31.1035 gram.</p></section>
-${AD}
+
 <section class="card-section"><h2>Tentang emas 916 dan 999 di Malaysia</h2><div class="prose">
 <p><strong>Emas 999</strong> (24 karat) ialah emas paling tulen dan biasanya dibeli sebagai jongkong atau dinar untuk simpanan. <strong>Emas 916</strong> (22 karat) pula menjadi standard barang kemas di Malaysia, manakala <strong>emas 750</strong> (18 karat) popular untuk barang kemas fesyen.</p>
 <p>Harga emas di Malaysia bergantung pada dua perkara: harga auns antarabangsa (dalam dolar) dan kadar tukaran dolar/ringgit. Kedai emas menambah upah pada harga akhir; harga di halaman ini ialah harga tulen tanpa upah.</p>
@@ -2329,7 +2329,7 @@ ${errBox}
 ${[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => `<tr><td class="n">${w} gram</td><td class="n">${msP(k, w)}</td><td class="n">$${P(k, w, { cur: 'usd', d: 2 })}</td></tr>`).join('')}
 <tr><td class="n">1 auns (31.1 g)</td><td class="n">${msP(k, ctx.TROY)}</td><td class="n">$${P(k, ctx.TROY, { cur: 'usd', d: 2 })}</td></tr>
 </tbody></table></div><p class="note">Harga tulen tanpa upah.</p></section>
-${AD}
+
 <section class="card-section"><h2>Karat lain</h2><div class="links-grid">
 ${MSK.filter(([k2]) => k2 !== k).map(([, n2, s2]) => `<a class="link-card" href="${url('ms', 'harga-emas/' + s2)}">Harga emas ${n2}</a>`).join('')}
 <a class="link-card" href="${url('ms', 'harga-emas')}">Harga semua karat</a>

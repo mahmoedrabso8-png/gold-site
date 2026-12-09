@@ -141,7 +141,7 @@ function makeCtx(price, daily, extra = {}) {
     chg = `<span class="chg ${dir}" data-chg data-base="${prev}" data-base-day="${baseline?.day||''}" title="Stored daily baseline: ${baseline?.day||'unknown'} (Dubai archive), not rolling 24h">${dir === 'up' ? '▲' : dir === 'dn' ? '▼' : '●'} ${Number.isFinite(pct)?Math.abs(pct).toFixed(2):'—'}% · ${baseline?.day||'—'}</span>`;
   } else chg = '<span class="chg fl" data-chg hidden></span>';
   const markets = Object.entries(CNAMES).map(([slug, [ar, en]]) => ({slug, ar, en, currency: (COUNTRIES.find(c => c[2] === en || c[1] === ar) || ['EUR'])[0]}));
-  return { markets, price, priceState:priceState(price), priceLabel, g24: g, ag, fx, PEG, rateOf, P, S, FX, FXD, updated, chg, daily, fmt, AED, TROY, SITE, TODAY, url, AD };
+  return { markets, price, priceState:priceState(price), priceLabel, g24: g, ag, fx, PEG, rateOf, P, S, FX, FXD, updated, chg, daily, fmt, AED, TROY, SITE, TODAY, url };
 }
 
 // ── Layout ────────────────────────────────────────────────────
@@ -171,18 +171,6 @@ const CNAMES = { uae: ['الإمارات', 'UAE'], saudi: ['السعودية', '
 
 // Keep meta descriptions inside what search results show (about 155 characters), cut at a clause boundary.
 function trimDesc(d){d=String(d||'');if(d.length<=158)return d;let c=d.slice(0,158);const i=Math.max(c.lastIndexOf('،'),c.lastIndexOf(','),c.lastIndexOf(':'),c.lastIndexOf(' —'),c.lastIndexOf('. '));c=(i>90?c.slice(0,i):c.slice(0,c.lastIndexOf(' '))).replace(/[\s،,:—-]+$/,'');return c+'.';}
-// كود الإعلان كما أرسله صاحب الموقع (بدون تعديل)
-export const AD = `<div class="ad-slot">
-<!-- HIJUN -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-1982414703735990"
-     data-ad-slot="2556841535"
-     data-page-url="https://www.uaewazyef.xyz/"
-     data-ad-format="auto"
-     data-full-width-responsive="true"></ins>
-<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-</div>`;
 
 // قائمة الدول اللي فوق
 const COUNTRIES = [['AED', 'الإمارات', 'UAE'], ['SAR', 'السعودية', 'Saudi Arabia'], ['KWD', 'الكويت', 'Kuwait'], ['QAR', 'قطر', 'Qatar'], ['OMR', 'عُمان', 'Oman'], ['BHD', 'البحرين', 'Bahrain'], ['EGP', 'مصر', 'Egypt'], ['INR', 'الهند', 'India'], ['PKR', 'باكستان', 'Pakistan'], ['BDT', 'بنجلاديش', 'Bangladesh'], ['TRY', 'تركيا', 'Turkey'], ['USD', 'أمريكا', 'USA'], ['GBP', 'بريطانيا', 'UK'], ['CAD', 'كندا', 'Canada'], ['AUD', 'أستراليا', 'Australia'], ['PHP', 'الفلبين', 'Philippines'], ['MYR', 'ماليزيا', 'Malaysia'], ['NPR', 'نيبال', 'Nepal'], ['ZAR', 'جنوب أفريقيا', 'South Africa'], ['IQD', 'العراق', 'Iraq'], ['JOD', 'الأردن', 'Jordan'], ['MAD', 'المغرب', 'Morocco'], ['DZD', 'الجزائر', 'Algeria'], ['IDR', 'إندونيسيا', 'Indonesia'], ['THB', 'تايلاند', 'Thailand'], ['VND', 'فيتنام', 'Vietnam'], ['SGD', 'سنغافورة', 'Singapore'], ['LKR', 'سريلانكا', 'Sri Lanka'], ['EUR', 'ألمانيا', 'Germany'], ['JPY', 'اليابان', 'Japan'], ['CHF', 'سويسرا', 'Switzerland'], ['NGN', 'نيجيريا', 'Nigeria'], ['GHS', 'غانا', 'Ghana'], ['KES', 'كينيا', 'Kenya'], ['MXN', 'المكسيك', 'Mexico'], ['BRL', 'البرازيل', 'Brazil'], ['CNY', 'الصين', 'China'], ['LBP', 'لبنان', 'Lebanon'], ['TND', 'تونس', 'Tunisia'], ['LYD', 'ليبيا', 'Libya'], ['YER', 'اليمن', 'Yemen']];
@@ -434,7 +422,6 @@ function layout(p, ctx) {
 ${crumbHtml}
 ${body}
 ${p.faq ? `<section class="card-section" id="faq"><h2>${en ? 'Frequently asked questions' : 'أسئلة شائعة'}</h2>${p.faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>` : ''}
-${p.noAds ? '' : AD}
 </div></main>
 <footer class="site-footer"><div class="container">${footer}</div></footer>
 <script>window.__AG_AT=${JSON.stringify(ctx.agSourceAt)};window.__FX_AT=${JSON.stringify(ctx.fxSourceAt)};window.__QUOTE=${JSON.stringify(ctx.price)};window.__G=${ctx.g24 ? ctx.g24.toFixed(4) : 'null'};window.__LANGURLS=${JSON.stringify(langUrls)};${p.usesAg ? `window.__AG=${ctx.ag ? ctx.ag.toFixed(4) : 'null'};` : ''}${p.usesFx ? `window.__FX=${JSON.stringify({ INR: ctx.fx.INR, PKR: ctx.fx.PKR, KWD: ctx.fx.KWD, EGP: ctx.fx.EGP, BDT: ctx.fx.BDT, TRY: ctx.fx.TRY, GBP: ctx.fx.GBP, CAD: ctx.fx.CAD, AUD: ctx.fx.AUD, PHP: ctx.fx.PHP, MYR: ctx.fx.MYR, NPR: ctx.fx.NPR, ZAR: ctx.fx.ZAR, IQD: ctx.fx.IQD, MAD: ctx.fx.MAD, DZD: ctx.fx.DZD, IDR: ctx.fx.IDR, THB: ctx.fx.THB, VND: ctx.fx.VND, SGD: ctx.fx.SGD, LKR: ctx.fx.LKR, EUR: ctx.fx.EUR, JPY: ctx.fx.JPY, CHF: ctx.fx.CHF, NGN: ctx.fx.NGN, GHS: ctx.fx.GHS, KES: ctx.fx.KES, MXN: ctx.fx.MXN, BRL: ctx.fx.BRL, CNY: ctx.fx.CNY, LBP: ctx.fx.LBP, TND: ctx.fx.TND, LYD: ctx.fx.LYD, YER: ctx.fx.YER })};` : ''}</script>
@@ -559,9 +546,6 @@ const list = pages(ctx);
 const sitemap = [];
 for (const p of list) {
   let html = p.raw ? p.body : layout(p, ctx);
-  // Ad density guard: on short pages (under 400 words of main text) keep only the first ad unit.
-  { const m = html.match(/<main[^>]*>([\s\S]*?)<\/main>/); const words = m ? m[1].replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length : 0;
-    if (m && words < 400) { let n = 0; html = html.replace(/<div class="ad-slot">[\s\S]*?<\/div>/g, x => (++n > 1 ? '' : x)); } }
   await write(p.file || path.join(url(p.lang, p.slug), 'index.html'), html);
   if (!p.noindex && !p.file) sitemap.push(p);
 }
