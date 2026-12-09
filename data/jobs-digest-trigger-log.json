@@ -11,5 +11,12 @@
   "source": "dispatch",
   "repaired": true,
   "note": "no scheduled run of the post workflow fired at all today (zero runs since 7 Dec 20:55Z, and still none after the cron was re-enabled at 05:49Z); digest.json was stale until a manual refresh dispatch at 05:40Z produced the 2026-12-08 file at 05:42Z; the 08:08 guard then dispatched the post, which posted 7878 at 06:13Z"
+ },
+ {
+  "date": "2026-12-09",
+  "post_id": 7894,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no scheduled run of the post workflow fired before the 08:08 guard (last run 2026-12-08T19:36Z was a no-op and left state on 2026-12-08); digest.json was already fresh for 2026-12-09, so the guard dispatched the post at 06:13Z and 7894 posted within a minute"
  }
 ]
