@@ -591,7 +591,7 @@ function placeAds(html, isHome) {
         if (next && next > 0) out = out.slice(0, next) + AD_UNIT + out.slice(next);
       }
     }
-    return html.slice(0, m.index) + out + html.slice(m.index + m[0].length);
+    { const st = m.index + m[0].indexOf(main); return html.slice(0, st) + out + html.slice(st + main.length); }
   }
   if (/<table class="data-table responsive-prices"/.test(main)) {
     // price page: one unit directly under the price table, one before the related links at the end
@@ -604,7 +604,7 @@ function placeAds(html, isHome) {
       const secStart = out.lastIndexOf('<section', linkCard);
       if (secStart > 0 && secStart > t) out = out.slice(0, secStart) + AD_UNIT + out.slice(secStart);
     }
-    return html.slice(0, m.index) + out + html.slice(m.index + m[0].length);
+    { const st = m.index + m[0].indexOf(main); return html.slice(0, st) + out + html.slice(st + main.length); }
   }
   return html;   // category, list, archive and search pages carry none
 }
