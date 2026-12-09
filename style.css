@@ -393,3 +393,5 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
 
 :root[data-theme=light] .share-btn.wa{color:#147a39}
 :root[data-theme=light] .share-btn.tg{color:#0b6a9c}
+
+.ad-unit{margin:18px 0}

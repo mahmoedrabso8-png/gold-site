@@ -542,10 +542,78 @@ await fs.writeFile(path.join(OUT,'assets','quote-tools.js'),quoteToolsJs);
 ASSET_V.quoteTools=await hashOf('quote-tools.js');
 await fs.writeFile(path.join(OUT,'assets','transfer.js'),await fs.readFile('transfer-client.js','utf8'));
 ASSET_V.transfer=await hashOf('transfer.js');
+
+// ---------- ad units (AdSense, 9 Dec 2026) ----------
+// Auto ads already loads from the head on every page. These are the hand-placed responsive units:
+// no data-page-url, no fixed size, no reserved height. A unit is added only where the placement rules
+// allow it, never under a heading, never inside a table and never above the fold on the home page.
+const AD_UNIT = `<div class="ad-unit"><!-- malumati --><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1982414703735990" data-ad-slot="2267043327" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>`;
+const mainText = html => { const m = html.match(/<main[^>]*>([\s\S]*?)<\/main>/); if (!m) return ''; return m[1].replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' '); };
+const wordCount = html => mainText(html).split(/\s+/).filter(Boolean).length;
+// Insert after the nth closing paragraph of the article body, skipping the date/note lines and the table of contents.
+function afterNthParagraph(body, n) {
+  let start = body.indexOf('<article');
+  if (start < 0) return -1;
+  const nav = body.indexOf('</nav>', start);
+  let i = nav > 0 ? nav : start, seen = 0;
+  while (true) {
+    const j = body.indexOf('</p>', i);
+    if (j < 0) return -1;
+    seen++;
+    if (seen === n) return j + 4;
+    i = j + 4;
+  }
+}
+function placeAds(html, isHome) {
+  if (wordCount(html) < 400) return html;                    // short pages carry no unit at all
+  const m = html.match(/<main[^>]*>([\s\S]*?)<\/main>/);
+  if (!m) return html;
+  const main = m[1];
+  if (isHome) {
+    // one unit after the first content block, nothing above the fold
+    const s = main.indexOf('</section>');
+    if (s < 0) return html;
+    const at = m.index + m[0].indexOf(main) + s + '</section>'.length;
+    return html.slice(0, at) + AD_UNIT + html.slice(at);
+  }
+  if (/<article class="card-section"/.test(main)) {
+    // article: one unit after the second paragraph; a second one after the middle section on long pieces
+    const p2 = afterNthParagraph(main, 2);
+    if (p2 < 0) return html;
+    let out = main.slice(0, p2) + AD_UNIT + main.slice(p2);
+    const art = main.slice(main.indexOf('<article'), main.indexOf('</article>') + 10);
+    const artWords = art.replace(/<script[\s\S]*?<\/script>|<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    if (artWords > 800) {
+      const hs = [...out.matchAll(/<h2[\s>]/g)].map(x => x.index);
+      if (hs.length >= 2) {
+        const mid = Math.floor(out.length / 2);
+        const next = hs.find(i => i > mid);
+        if (next && next > 0) out = out.slice(0, next) + AD_UNIT + out.slice(next);
+      }
+    }
+    return html.slice(0, m.index) + out + html.slice(m.index + m[0].length);
+  }
+  if (/<table class="data-table responsive-prices"/.test(main)) {
+    // price page: one unit directly under the price table, one before the related links at the end
+    const t = main.indexOf('</table>', main.indexOf('<table class="data-table responsive-prices"'));
+    if (t < 0) return html;
+    let out = main.slice(0, t + 8) + AD_UNIT + main.slice(t + 8);
+    const rel = out.lastIndexOf('<section class="card-section"');
+    const linkCard = out.lastIndexOf('link-card');
+    if (linkCard > 0) {
+      const secStart = out.lastIndexOf('<section', linkCard);
+      if (secStart > 0 && secStart > t) out = out.slice(0, secStart) + AD_UNIT + out.slice(secStart);
+    }
+    return html.slice(0, m.index) + out + html.slice(m.index + m[0].length);
+  }
+  return html;   // category, list, archive and search pages carry none
+}
+
 const list = pages(ctx);
 const sitemap = [];
 for (const p of list) {
   let html = p.raw ? p.body : layout(p, ctx);
+  html = placeAds(html, !p.slug || p.slug === '' ? true : false);
   await write(p.file || path.join(url(p.lang, p.slug), 'index.html'), html);
   if (!p.noindex && !p.file) sitemap.push(p);
 }
