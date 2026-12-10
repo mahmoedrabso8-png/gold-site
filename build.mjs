@@ -164,16 +164,17 @@ const NAV = {
   ms: [['harga-emas', 'Harga Emas'], ['harga-emas/24-karat', 'Emas 999'], ['harga-emas/22-karat', 'Emas 916'], ['harga-emas/21-karat', 'Emas 875'], ['harga-emas/18-karat', 'Emas 750']],
   de: [['', 'Startseite']],
   es: [['', 'Inicio']],
-  fr: [['', 'Accueil']]
+  fr: [['', 'Accueil']],
+  pt: [['', 'Início']]
 };
 
 // قوائم اللغات وخرائط التنقل بين اللغات وبين صفحات الذهب والدولار
-const LANGS = [['ar', 'العربية'], ['en', 'English'], ['tr', 'Türkçe'], ['hi', 'हिन्दी'], ['ur', 'اردو'], ['id', 'Indonesia'], ['bn', 'বাংলা'], ['tl', 'Filipino'], ['ms', 'Melayu'], ['de', 'Deutsch'], ['es', 'Español'], ['fr', 'Français']];
-const LANG_HOME = { ar: '', en: '', tr: 'turkiye', hi: 'sone-ka-bhav', ur: 'sone-ka-rate', id: 'harga-emas', bn: 'sonar-dam', tl: 'presyo-ng-ginto', ms: 'harga-emas', de: 'goldpreis', es: 'precio-del-oro', fr: 'cours-de-l-or' };
+const LANGS = [['ar', 'العربية'], ['en', 'English'], ['tr', 'Türkçe'], ['hi', 'हिन्दी'], ['ur', 'اردو'], ['id', 'Indonesia'], ['bn', 'বাংলা'], ['tl', 'Filipino'], ['ms', 'Melayu'], ['de', 'Deutsch'], ['es', 'Español'], ['fr', 'Français'], ['pt', 'Português']];
+const LANG_HOME = { ar: '', en: '', tr: 'turkiye', hi: 'sone-ka-bhav', ur: 'sone-ka-rate', id: 'harga-emas', bn: 'sonar-dam', tl: 'presyo-ng-ginto', ms: 'harga-emas', de: 'goldpreis', es: 'precio-del-oro', fr: 'cours-de-l-or', pt: 'cotacao-do-ouro' };
 // دول لها صفحات عربية (غير enOnly) + الرئيسية للإمارات
 const AR_CTRIES = new Set(['saudi', 'kuwait', 'qatar', 'oman', 'bahrain', 'egypt', 'iraq', 'jordan', 'morocco', 'algeria', 'lebanon', 'tunisia', 'libya', 'yemen']);
 // دولة كل لغة تجريبية: [slug الدولة, slug الصفحة في اللغة]
-const PILOT_CTRY = { tr: ['turkey', 'turkiye'], hi: ['india', 'sone-ka-bhav'], ur: ['pakistan', 'sone-ka-rate'], id: ['indonesia', 'harga-emas'], bn: ['bangladesh', 'sonar-dam'], tl: ['philippines', 'presyo-ng-ginto'], ms: ['malaysia', 'harga-emas'], de: ['germany', 'goldpreis'], es: ['spain', 'precio-del-oro'], fr: ['france', 'cours-de-l-or'] };
+const PILOT_CTRY = { tr: ['turkey', 'turkiye'], hi: ['india', 'sone-ka-bhav'], ur: ['pakistan', 'sone-ka-rate'], id: ['indonesia', 'harga-emas'], bn: ['bangladesh', 'sonar-dam'], tl: ['philippines', 'presyo-ng-ginto'], ms: ['malaysia', 'harga-emas'], de: ['germany', 'goldpreis'], es: ['spain', 'precio-del-oro'], fr: ['france', 'cours-de-l-or'], pt: ['brazil', 'cotacao-do-ouro'] };
 const CNAMES = { uae: ['الإمارات', 'UAE'], saudi: ['السعودية', 'Saudi Arabia'], kuwait: ['الكويت', 'Kuwait'], qatar: ['قطر', 'Qatar'], oman: ['عُمان', 'Oman'], bahrain: ['البحرين', 'Bahrain'], egypt: ['مصر', 'Egypt'], india: ['الهند', 'India'], pakistan: ['باكستان', 'Pakistan'], bangladesh: ['بنجلاديش', 'Bangladesh'], turkey: ['تركيا', 'Turkey'], usa: ['أمريكا', 'USA'], uk: ['بريطانيا', 'UK'], canada: ['كندا', 'Canada'], australia: ['أستراليا', 'Australia'], philippines: ['الفلبين', 'Philippines'], malaysia: ['ماليزيا', 'Malaysia'], nepal: ['نيبال', 'Nepal'], southafrica: ['جنوب أفريقيا', 'South Africa'], iraq: ['العراق', 'Iraq'], jordan: ['الأردن', 'Jordan'], morocco: ['المغرب', 'Morocco'], algeria: ['الجزائر', 'Algeria'], indonesia: ['إندونيسيا', 'Indonesia'], thailand: ['تايلاند', 'Thailand'], vietnam: ['فيتنام', 'Vietnam'], singapore: ['سنغافورة', 'Singapore'], srilanka: ['سريلانكا', 'Sri Lanka'], germany: ['ألمانيا', 'Germany'], japan: ['اليابان', 'Japan'], switzerland: ['سويسرا', 'Switzerland'], nigeria: ['نيجيريا', 'Nigeria'], ghana: ['غانا', 'Ghana'], kenya: ['كينيا', 'Kenya'], mexico: ['المكسيك', 'Mexico'], brazil: ['البرازيل', 'Brazil'], china: ['الصين', 'China'], france: ['فرنسا', 'France'], italy: ['إيطاليا', 'Italy'], spain: ['إسبانيا', 'Spain'], lebanon: ['لبنان', 'Lebanon'], tunisia: ['تونس', 'Tunisia'], libya: ['ليبيا', 'Libya'], yemen: ['اليمن', 'Yemen'] };
 
 // Keep meta descriptions inside what search results show (about 155 characters), cut at a clause boundary.
@@ -310,6 +311,41 @@ const DE_ES_TXT = {
     ['UNAVAILABLE · no quote available', 'INDISPONIBLE · aucun cours disponible'],
     ['LAST CLOSE · global gold market closed for the weekend, last reference quote', 'DERNIÈRE CLÔTURE · marché mondial de l\'or fermé le week-end, dernier cours de référence'],
   ],
+  pt: [
+    ['أسعار الذهب اليوم', 'Cotação do ouro hoje'],
+    ['الرئيسية', 'Início'],
+    ['أسئلة شائعة', 'Perguntas frequentes'],
+    ['سعر الذهب اليوم', 'Cotação do ouro hoje'],
+    ['أرشيف الأسعار', 'Histórico de preços'],
+    ['أسعار الذهب في الخليج', 'Preço do ouro no Golfo'],
+    ['تضمين ودجت الأسعار', 'Incorporar o widget de preços'],
+    ['من نحن', 'Quem somos'],
+    ['المنهجية والمصادر', 'Metodologia e fontes'],
+    ['سياسة التصحيح', 'Política de correções'],
+    ['تواصل معنا', 'Contato'],
+    ['سياسة الخصوصية', 'Privacidade'],
+    ['الشروط والأحكام', 'Termos de uso'],
+    ['مواقعنا:', 'Nossos sites:'],
+    ['وظائف الخليج', 'Vagas no Golfo'],
+    ['أسعار الموبايلات', 'Preços de celulares'],
+    ['أدوات الخليج (مواقيت الصلاة والمحولات)', 'Ferramentas do Golfo (horários de oração e conversores)'],
+    ['دليل القهوة الخليجي', 'Guia de café do Golfo'],
+    ['مواقيتك', 'Mawaqitak'],
+    ['مصدر السعر العالمي: Swissquote (XAU/USD) · ربط الدولار بالدرهم&nbsp;3.6725 · تحديث تلقائي كل&nbsp;5&nbsp;دقائق أثناء فتح الصفحة واستجابة المصدر؛ راجع وقت المصدر والحالة.', 'Fonte: Swissquote (XAU/USD) · paridade do dirham 3,6725 AED · atualização automática a cada 5 minutos enquanto a página estiver aberta e a fonte responder; confira a hora da fonte e o estado.'],
+    ['الأسعار لا تشمل المصنعية أو ضريبة القيمة المضافة، وهي للاطلاع فقط ولا تمثّل نصيحة استثمارية', 'Os preços não incluem mão de obra nem imposto; são informativos e não constituem recomendação de investimento'],
+    ['Price source and data times', 'Fonte e horários dos dados'],
+    ['Gold reference: Swissquote XAU/USD. Automatic refresh every 5 minutes while the page is open and the source responds. Local conversion also needs usable FX and is not a shop quote. Recent: up to 5 minutes; delayed: up to 15 minutes; then stale. Market closures may leave the latest quote stale.', 'Referência do ouro: Swissquote XAU/USD. Atualização automática a cada 5 minutos enquanto a página estiver aberta e a fonte responder. A conversão exige câmbio válido e não é preço de loja. Recente: até 5 minutos; atrasado: até 15 minutos; depois, desatualizado. Com o mercado fechado, a última cotação pode ficar desatualizada.'],
+    ['Gold price time (Swissquote XAU/USD)', 'Hora da cotação do ouro (Swissquote XAU/USD)'],
+    ['Page built', 'Página gerada'],
+    ['Last saved quote', 'Última cotação salva'],
+    ['Last refreshed on your device', 'Última atualização no seu aparelho'],
+    ['FX rate time (open.er-api.com)', 'Hora do câmbio (open.er-api.com)'],
+    ['LIVE · recent reference quote', 'AO VIVO · cotação de referência recente'],
+    ['DELAYED · delayed reference quote', 'ATRASADO · cotação de referência atrasada'],
+    ['STALE · saved quote, not live', 'DESATUALIZADO · cotação salva, não ao vivo'],
+    ['UNAVAILABLE · no quote available', 'INDISPONÍVEL · nenhuma cotação disponível'],
+    ['LAST CLOSE · global gold market closed for the weekend, last reference quote', 'ÚLTIMO FECHAMENTO · mercado mundial do ouro fechado no fim de semana, última cotação de referência'],
+  ],
 };
 const deEsText = (html, L) => {
   const map = DE_ES_TXT[L];
@@ -437,7 +473,7 @@ function layout(p, ctx) {
       const pc = PILOT_CTRY[lg];
       if (pc && pc[0] === ctry) {
         // German and Spanish have one page per country, not a karat page each.
-        if (lg === 'de' || lg === 'es' || lg === 'fr') return url(lg, pc[1]);
+        if (lg === 'de' || lg === 'es' || lg === 'fr' || lg === 'pt') return url(lg, pc[1]);
         if (lg === 'tr') return url('tr', ks ? `turkiye/${ks}-ayar-altin` : 'turkiye');
         return url(lg, pc[1] + (ks ? `/${ks}-karat` : ''));
       }
@@ -447,7 +483,7 @@ function layout(p, ctx) {
     return url(lg, home);
   };
   const langUrls = Object.fromEntries(LANGS.map(([lg]) => [lg, langUrlFor(lg)]));
-  const langSel = `<select id="langsel" class="ctry" aria-label="${L === 'ar' ? 'اللغة' : L === 'de' ? 'Sprache' : L === 'es' ? 'Idioma' : L === 'fr' ? 'Langue' : 'Language'}">${LANGS.map(([lg, nm]) => `<option value="${lg}"${lg === L ? ' selected' : ''}>${nm}</option>`).join('')}</select>`;
+  const langSel = `<select id="langsel" class="ctry" aria-label="${L === 'ar' ? 'اللغة' : L === 'de' ? 'Sprache' : L === 'es' ? 'Idioma' : L === 'fr' ? 'Langue' : L === 'pt' ? 'Idioma' : 'Language'}">${LANGS.map(([lg, nm]) => `<option value="${lg}"${lg === L ? ' selected' : ''}>${nm}</option>`).join('')}</select>`;
   // زر التبديل بين صفحة الذهب وصفحة الدولار لنفس الدولة (في الاتجاهين)
   let toggle = '', toggleM = '';
   if (p.dollar) {
@@ -466,7 +502,7 @@ function layout(p, ctx) {
     toggle = `<div class="page-toggle"><a href="${du}"><span aria-hidden="true">$</span> ${dLabel}</a></div>`;
     toggleM = `<a class="page-toggle-m" href="${du}" aria-label="${dLabel}"><span aria-hidden="true">$</span></a>`;
   }
-  const modeNames = {ar:['أسعار الذهب','أسعار الدولار'],en:['Gold prices','Dollar prices'],de:['Goldpreise','Dollarpreise'],es:['Precios del oro','Precios del dólar'],fr:["Cours de l'or",'Cours du dollar'],tr:['Altın fiyatları','Dolar fiyatları'],hi:['सोने की कीमत','डॉलर की कीमत'],ur:['سونے کی قیمت','ڈالر کی قیمت'],id:['Harga emas','Harga dolar'],ms:['Harga emas','Harga dolar'],bn:['সোনার দাম','ডলারের দাম'],tl:['Presyo ng ginto','Presyo ng dolyar']}[L] || ['Gold prices','Dollar prices'];
+  const modeNames = {ar:['أسعار الذهب','أسعار الدولار'],en:['Gold prices','Dollar prices'],de:['Goldpreise','Dollarpreise'],es:['Precios del oro','Precios del dólar'],fr:["Cours de l'or",'Cours du dollar'],pt:['Cotação do ouro','Cotação do dólar'],tr:['Altın fiyatları','Dolar fiyatları'],hi:['सोने की कीमत','डॉलर की कीमत'],ur:['سونے کی قیمت','ڈالر کی قیمت'],id:['Harga emas','Harga dolar'],ms:['Harga emas','Harga dolar'],bn:['সোনার দাম','ডলারের দাম'],tl:['Presyo ng ginto','Presyo ng dolyar']}[L] || ['Gold prices','Dollar prices'];
   const modeCountry = ctry && CNAMES[ctry] ? ctry : 'uae';
   const modeLang = L === 'ar' && (modeCountry === 'uae' || AR_CTRIES.has(modeCountry)) ? 'ar' : 'en';
   const modeGold = url(modeLang, modeCountry === 'uae' ? '' : modeCountry);
@@ -530,8 +566,8 @@ function layout(p, ctx) {
   <meta property="og:image" content="${SITE}/icons/og-image-v2.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:locale" content="${tr ? 'tr_TR' : L === 'hi' ? 'hi_IN' : L === 'ur' ? 'ur_PK' : L === 'id' ? 'id_ID' : L === 'bn' ? 'bn_BD' : L === 'tl' ? 'tl_PH' : L === 'ms' ? 'ms_MY' : L === 'fr' ? 'fr_FR' : en ? 'en_AE' : 'ar_AE'}" />
-  <meta property="og:site_name" content="${tr ? 'Maelumatii — Altın Fiyatları' : en ? 'Maelumatii — Gold Prices Today' : L === 'fr' ? "Maelumatii — Cours de l'or" : 'معلوماتي — أسعار الذهب في الخليج'}" />
+  <meta property="og:locale" content="${tr ? 'tr_TR' : L === 'hi' ? 'hi_IN' : L === 'ur' ? 'ur_PK' : L === 'id' ? 'id_ID' : L === 'bn' ? 'bn_BD' : L === 'tl' ? 'tl_PH' : L === 'ms' ? 'ms_MY' : L === 'fr' ? 'fr_FR' : L === 'pt' ? 'pt_BR' : en ? 'en_AE' : 'ar_AE'}" />
+  <meta property="og:site_name" content="${tr ? 'Maelumatii — Altın Fiyatları' : en ? 'Maelumatii — Gold Prices Today' : L === 'fr' ? "Maelumatii — Cours de l'or" : L === 'pt' ? 'Maelumatii — Cotação do ouro' : 'معلوماتي — أسعار الذهب في الخليج'}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="${SITE}/icons/og-image-v2.png" />
   <link rel="manifest" href="/manifest.json" />

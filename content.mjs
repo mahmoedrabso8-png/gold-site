@@ -6,6 +6,7 @@ import { historyPages } from './history-content.mjs';
 import { dePages } from './de-content.mjs';
 import { deEsPages, deEsKaratPages, linkDeEsAlternates } from './de-es-content.mjs';
 import { frPages, linkFrAlternates } from './fr-content.mjs';
+import { ptPages, linkPtAlternates } from './pt-content.mjs';
 import { ukPages } from './uk-content.mjs';
 import { usPages, premiumPages } from './us-content.mjs';
 import { egpPages } from './currency-content.mjs';
@@ -26,7 +27,7 @@ import { ARTICLES, ARTICLES_EN } from './articles.mjs';
 
 export function pages(ctx) {
   const { P, FXD, updated, chg, daily, fmt, url, TODAY } = ctx;
-  const out = [...egpPages(ctx), ...fxPairPages(ctx), ...transferPages(ctx), ...usPages(ctx), ...premiumPages(ctx), ...ukPages(ctx), ...dePages(ctx), ...deEsPages(ctx), ...deEsKaratPages(ctx), ...frPages(ctx), ...historyPages(ctx), ...travelPages(ctx), ...seoPages(ctx), ...silverCountryPages(ctx), ...quoteToolPages(ctx), ...portfolioPages(ctx), ...priceAlertPages(ctx), ...resalePages(ctx), ...weightPages()];
+  const out = [...egpPages(ctx), ...fxPairPages(ctx), ...transferPages(ctx), ...usPages(ctx), ...premiumPages(ctx), ...ukPages(ctx), ...dePages(ctx), ...deEsPages(ctx), ...deEsKaratPages(ctx), ...frPages(ctx), ...ptPages(ctx), ...historyPages(ctx), ...travelPages(ctx), ...seoPages(ctx), ...silverCountryPages(ctx), ...quoteToolPages(ctx), ...portfolioPages(ctx), ...priceAlertPages(ctx), ...resalePages(ctx), ...weightPages()];
   const px = k => ctx.g24 ? fmt(ctx.g24 * k / 24) : null;   // سعر الغرام لإدراجه في العناوين
   const pTxt = (k, o = {}) => { const s = P(k, 1, o).replace(/<[^>]+>/g, '').trim(); return s && s !== '—' ? s : null; };
 
@@ -2602,13 +2603,14 @@ Promise.all([fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'}).then
       p.body=p.body.replace('</section>','</section>'+guide);
     }
   }
-  const finalOut = linkFrAlternates(linkDeEsAlternates(out));
+  const finalOut = linkPtAlternates(linkFrAlternates(linkDeEsAlternates(out)));
   // Static language switch on the two English market pages that now have a de/es sibling.
   for (const p of finalOut) {
     if (p.lang !== 'en') continue;
     if (p.slug === 'germany') p.langSwitch = ['de', '/de/goldpreis/', 'Deutsch: Goldpreis heute'];
     else if (p.slug === 'spain') p.langSwitch = ['es', '/es/precio-del-oro/', 'Español: precio del oro hoy'];
     else if (p.slug === 'france') p.langSwitch = ['fr', '/fr/cours-de-l-or/', "Français : cours de l'or aujourd'hui"];
+    else if (p.slug === 'brazil') p.langSwitch = ['pt', '/pt/cotacao-do-ouro/', 'Português: cotação do ouro hoje'];
   }
   return finalOut;
 }
