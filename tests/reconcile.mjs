@@ -112,7 +112,11 @@ export function check({ dist = process.env.DIST_DIR || 'dist', quiet = false } =
       const mc = +(attrs.match(/data-mc="([\d.]+)"/) || [, '0'])[1];
       const w = +(attrs.match(/data-w="([\d.]+)"/) || [, '1'])[1];
       const cur = (attrs.match(/data-cur="([A-Za-z]+)"/) || [, 'AED'])[1].toUpperCase();
-      const key = `${cur}|${k}|${mc}|${w}`;
+      // data-pct marks a tax column: the same metal value with a percentage added (the Japanese
+      // page shows tax-included and tax-excluded side by side). It is checked against its own kind
+      // only, never against the plain per-gram cell.
+      const pct = +(attrs.match(/data-pct="([\d.]+)"/) || [, '0'])[1];
+      const key = `${cur}|${k}|${mc}|${w}|${pct}`;
       if (!groups.has(key)) groups.set(key, new Map());
       const g = groups.get(key);
       const gkey = String(Math.round(v * 1e6) / 1e6);
@@ -123,12 +127,12 @@ export function check({ dist = process.env.DIST_DIR || 'dist', quiet = false } =
   }
 
   for (const [key, values] of groups) {
-    const [cur, k, mc, w] = key.split('|');
+    const [cur, k, mc, w, pct] = key.split('|');
     if (values.size > 1) {                              // rule 3: one number per cell, site-wide
       const seen = [...values.values()].map(x => `${x.value} (${x.files.slice(0, 3).join(', ')}${x.files.length > 3 ? ` +${x.files.length - 3}` : ''})`);
-      add('cross-page', `${cur} ${k}K mc=${mc} w=${w}: pages disagree — ${seen.join(' vs ')}`);
+      add('cross-page', `${cur} ${k}K mc=${mc} w=${w}${pct !== '0' ? ` pct=${pct}` : ''}: pages disagree — ${seen.join(' vs ')}`);
     }
-    if (mc !== '0' || w !== '1') continue;               // ladder and spot rules use the plain per-gram cell
+    if (mc !== '0' || w !== '1' || pct !== '0') continue;  // ladder and spot rules use the plain per-gram cell
     const cell = [...values.values()][0];
     const tol = 0.5 * 10 ** -cell.decimals + 1e-9;       // what the displayed rounding can hide
     const p = (feed.prices || {})[cur];
@@ -147,12 +151,12 @@ export function check({ dist = process.env.DIST_DIR || 'dist', quiet = false } =
   // ── 1 again, on the pages: every karat page against its own country's 24K page
   const perCurrency24 = {};
   for (const [key, values] of groups) {
-    const [cur, k, mc, w] = key.split('|');
-    if (mc === '0' && w === '1' && +k === 24) perCurrency24[cur] = [...values.values()][0];
+    const [cur, k, mc, w, pct] = key.split('|');
+    if (mc === '0' && w === '1' && pct === '0' && +k === 24) perCurrency24[cur] = [...values.values()][0];
   }
   for (const [key, values] of groups) {
-    const [cur, k, mc, w] = key.split('|');
-    if (mc !== '0' || w !== '1' || +k === 24) continue;
+    const [cur, k, mc, w, pct] = key.split('|');
+    if (mc !== '0' || w !== '1' || pct !== '0' || +k === 24) continue;
     const base = perCurrency24[cur];
     if (!base) { add('ladder', `${cur} ${k}K is published with no 24K page for ${cur}`); continue; }
     const cell = [...values.values()][0];
