@@ -1,0 +1,26 @@
+name = "ksa-price-card"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+
+# DRY_RUN=1 builds and records the card but sends nothing. Flip to "0" to post.
+[vars]
+DRY_RUN = "1"
+
+[triggers]
+# 13:00, 13:20 and 13:45 Riyadh (Riyadh is UTC+3 all year). The first fire is the one expected to
+# post; the other two are retries and are no-ops once the Durable Object records the Riyadh date as
+# posted. Three fires, so a day with no card means three recorded failures, not a quiet day.
+crons = ["0 10 * * *", "20 10 * * *", "45 10 * * *"]
+
+# State in a Durable Object, so the deploy needs Workers Scripts:Edit only: no KV namespace, no KV scope.
+[[durable_objects.bindings]]
+name = "CARD_STATE"
+class_name = "KsaCardState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["KsaCardState"]
+
+# Worker logs, so a failed fire is readable in the dashboard as well as at /status.
+[observability]
+enabled = true

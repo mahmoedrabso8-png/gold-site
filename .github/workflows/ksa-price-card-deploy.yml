@@ -1,0 +1,48 @@
+name: KSA price card Worker deploy
+
+# One-off and repeatable deploy for worker/ksa-price-card. Manual only: the Worker's own cron
+# (Cloudflare) posts the card, so nothing here is on a schedule. This is the durable replacement for
+# the GitHub-scheduled card, which dropped on 8, 9 and 10 Dec 2026.
+#
+# The bot token is passed straight from the repo secret into `wrangler secret put` on stdin. It is
+# never written into the repo, wrangler.toml, a commit or a log line. KSA_DEALS_BOT_TOKEN is the bot
+# that is a channel admin on @uaejobsss; TELEGRAM_BOT_TOKEN is the fallback the GitHub poster uses.
+#
+# The local tests run first and gate the deploy: if the Worker's card text stops matching
+# ksa-price-card.mjs, or a guard stops refusing, nothing is deployed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Local tests (card text vs ksa-price-card.mjs, guards, retries, status)
+        run: node worker/ksa-price-card/test-local.mjs
+
+      - name: Put the bot token in as a Worker secret
+        working-directory: worker/ksa-price-card
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BOT_TOKEN: ${{ secrets.KSA_DEALS_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BOT_TOKEN:-}" ]; then echo "::error::neither KSA_DEALS_BOT_TOKEN nor TELEGRAM_BOT_TOKEN is set"; exit 1; fi
+          printf '%s' "$BOT_TOKEN" | npx --yes wrangler@3.114.0 secret put KSA_DEALS_BOT_TOKEN
+
+      - name: Deploy
+        working-directory: worker/ksa-price-card
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3.114.0 deploy
