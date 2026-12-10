@@ -82,7 +82,14 @@ export function pages(ctx) {
 <p>Being harder than higher karats, it holds stones securely and resists scratches, but the gram price is lower because it contains less gold.</p>
 <p>In diamond jewellery most of the price is the stones and design, not the gold — so don't compare it on gram price alone.</p>`,
         tips: ['For diamond pieces, ask for a separate stone certificate.', '18K white gold is usually rhodium-plated and needs re-plating over time.', 'On resale, a piece is usually valued on its gold weight only.'],
-        faq: [['Is 18K real gold?', 'Yes — it is 75% real gold alloyed with other metals for hardness and colour, and it is the global standard for fine jewellery.']] } }
+        faq: [['Is 18K real gold?', 'Yes — it is 75% real gold alloyed with other metals for hardness and colour, and it is the global standard for fine jewellery.']] } },
+    14: { purity: '58.5%', mark: '585',
+      en: { label: '14 karat', use: 'everyday jewellery in Europe and South Africa',
+        about: `<p><strong>14 karat gold</strong> contains <strong>58.5%</strong> pure gold and is hallmarked <strong>585</strong>. It is the workhorse of everyday jewellery in South Africa, Germany and the United States: hard enough for daily rings and chains, at a lower gram price than 18K.</p>
+<p>Because the gold share is 58.5%, the gram price is 58.5% of the 24K price. The rest is alloy, which is why the colour can be tuned to yellow, white or rose.</p>
+<p>On resale a piece is valued on its fine-gold content, not on the making charge or the stones.</p>`,
+        tips: ['Look for the 585 hallmark inside the band or on the clasp.', 'White 14K is usually plated with rhodium; expect re-plating over time.', 'A 14K piece holds stones less firmly than 18K, so check the settings on small stones.'],
+        faq: [['Is 14K real gold?', 'Yes. It is 58.5% pure gold alloyed with other metals for hardness; the 585 hallmark is the standard mark for it.']] } }
   };
   const KS = [24, 22, 21, 18];
   // عملات الحاسبة: الكود، الاسم، نسبة ضريبة القيمة المضافة، عدد الكسور
@@ -1673,7 +1680,7 @@ ${GW.map(w => `<tr><td>${en ? w + ' g' : w + ' غرام'}</td><td class="n">${P(
         title: en ? (COUNTRY_OVR[slug]?.en?.title || c.tEn || `Gold Price in ${x.n} Today (${c.code}) — 24K, 22K, 21K, 18K`) : (COUNTRY_OVR[slug]?.ar?.title || `سعر الذهب اليوم ${x.in} ب${curDef} | عيار 24 و22 و21 و18`),
         desc: en ? (COUNTRY_OVR[slug]?.en?.desc || c.dEn || `Live gold price in ${x.n} today in ${x.cur} (${c.code}) and US dollars: 24K, 22K, 21K and 18K per gram, tola and ounce, with source time${c.vat ? `, incl. ${c.vat}% ${TN}` : ''}.`)
           : (COUNTRY_OVR[slug]?.ar?.desc || `سعر الذهب اليوم ${x.in} ب${curDef} والدولار، مع وقت المصدر وحالة حداثة السعر: سعر غرام عيار 24 و22 و21 و18، وسعر الأونصة والتولة${c.vat ? `، والسعر شامل ضريبة ${c.vat}%` : ''}.`),
-        body: `${hero(slug === 'southafrica' && en ? 'Gold price today in South Africa (rand per gram)' : en ? `Gold Price in ${x.n} Today` : `سعر الذهب اليوم ${x.in}`, slug === 'southafrica' && en ? '24K, 22K and 18K gold in rand, calculated from the international gold price (XAU/USD) and the rand exchange rate.' : en ? `Raw gold price per gram in ${x.cur} (${c.code}) and US dollars` : `سعر غرام الذهب الخام ب${curDef} (${c.code}) والدولار`, L)}
+        body: `${hero(slug === 'southafrica' && en ? 'Gold price today in South Africa (rand per gram)' : en ? `Gold Price in ${x.n} Today` : `سعر الذهب اليوم ${x.in}`, slug === 'southafrica' && en ? '24K, 22K, 18K and 14K gold in rand, plus the Krugerrand, calculated from the international gold price (XAU/USD) and the rand exchange rate.' : en ? `Raw gold price per gram in ${x.cur} (${c.code}) and US dollars` : `سعر غرام الذهب الخام ب${curDef} (${c.code}) والدولار`, L)}
 ${errBox}
 ${slug === 'vietnam' ? vnBlock(L) : ''}
 ${slug === 'southafrica' && en ? `<section class="card-section"><h2>Gold price in rand per gram</h2><div class="table-wrap"><table class="data-table">
@@ -1687,8 +1694,8 @@ ${[[24, '24K (999)'], [22, '22K (916)'], [18, '18K (750)'], [14.04, '14K (585)']
 <p class="note">Reference value for the metal, not the price a dealer or jeweller will pay or offer. Gold trades continuously and the rand moves with it.</p>
 </section>` : ''}
 ${mktNote(slug)}
-<div class="karat-grid">${(slug === 'southafrica' ? [24, 22, 18] : KS).map(k => { const link = true; const tag = `a class="karat-card" href="${url(L, `${slug}/gold-${k}k`)}"`;
-  return `<${tag}><span class="karat-badge">${en ? k + 'K' : 'عيار ' + k}</span><div class="karat-label"><bdi>${K[k].purity}</bdi></div><div class="k-price">${P(k, 1, opt())}</div>${c.code === 'USD' ? '' : `<div class="k-usd">$${P(k, 1, { cur: 'usd' })}</div>`}<div class="k-unit">${en ? `${c.code} per gram` : `${x.curS} / غرام`}</div></${link ? 'a' : 'div'}>`; }).join('')}</div>
+<div class="karat-grid">${(slug === 'southafrica' ? [24, 22, 18, 14] : KS).map(k => { const link = true; const gk = k === 14 ? 14.04 : k; const tag = `a class="karat-card" href="${url(L, `${slug}/gold-${k}k`)}"`;
+  return `<${tag}><span class="karat-badge">${en ? k + 'K' : 'عيار ' + k}</span><div class="karat-label"><bdi>${K[k].purity}</bdi></div><div class="k-price">${P(gk, 1, opt())}</div>${c.code === 'USD' ? '' : `<div class="k-usd">$${P(gk, 1, { cur: 'usd' })}</div>`}<div class="k-unit">${en ? `${c.code} per gram` : `${x.curS} / غرام`}</div></${link ? 'a' : 'div'}>`; }).join('')}</div>
 <div class="meta-row">
 <span>${en ? 'Updated' : 'آخر تحديث'}: <strong>${updated(L)}</strong></span>
 <span>${en ? 'Ounce' : 'الأونصة'}: <strong>${P(24, ctx.TROY, opt())} ${c.code}</strong>${c.code === 'USD' ? '' : ` · <strong>$${P(24, ctx.TROY, { cur: 'usd' })}</strong>`}</span>
@@ -1772,9 +1779,13 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('ar', `${sl
         ] });
     }
     // صفحات العيارات لكل دولة (إنجليزي)
-    for (const k of [24, 22, 21, 18]) {
+    // South Africa gains a 14K child and keeps its existing 21K one; the grid shows 24/22/18/14.
+    const CHILD_K = slug === 'southafrica' ? [24, 22, 18, 21, 14] : [24, 22, 21, 18];
+    for (const k of CHILD_K) {
       const x = c.en, ko = K[k].en;
-      const pv = pTxt(k, opt());
+      // 14K is priced at 585/1000 (14.04 karat), the same factor the parent table uses.
+      const kk = k === 14 ? 14.04 : k;
+      const pv = pTxt(kk, opt());
       const rows = [...[1, 2, 4, 5, 8, 10, 20, 50, 100].map(w => [`${w} g`, w]), [c.un ? c.un[0] : '1 tola (11.66 g)', c.un ? c.un[1] : TOLA], ['1 ounce (31.1 g)', ctx.TROY]];
       out.push({ lang: 'en', slug: `${slug}/gold-${k}k`, alt: !c.enOnly, usesFx: !!c.fx, noindex: !!c.enOnly && !['indonesia','india','pakistan','uk','usa','canada','australia','malaysia','philippines','bangladesh','nigeria','turkey','singapore','kenya','nepal'].includes(slug),
         crumbs: [[`Gold price in ${x.n}`, url('en', slug)], [`${k}K`, url('en', `${slug}/gold-${k}k`)]],
@@ -1782,16 +1793,16 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('ar', `${sl
         desc: KARAT_OVR.en[slug] ? KARAT_OVR.en[slug](k).desc : `Live ${k}K gold rate in ${x.n} today in ${x.cur} (${c.code}) and US dollars: price per gram, 10 grams, tola and ounce, with source time${c.vat ? `, including ${c.vat}% ${TN}` : ''}.`,
         body: `${hero(`${k}K Gold Rate in ${x.n} Today`, `${ko.label} · ${K[k].purity} purity · hallmark ${K[k].mark}`, 'en')}
 ${errBox}
-<div class="big-price"><div class="u">${k}K — price per gram in ${x.cur}</div><div class="v">${P(k, 1, opt())} <span style="font-size:.45em">${c.code}</span></div><div class="s">Global gold price converted to ${c.code}, not a shop price</div>${c.code === 'USD' ? '' : `<div class="s"><bdi>≈ $${P(k, 1, { cur: 'usd' })} USD</bdi></div>`}
+<div class="big-price"><div class="u">${k}K — price per gram in ${x.cur}</div><div class="v">${P(kk, 1, opt())} <span style="font-size:.45em">${c.code}</span></div><div class="s">Global gold price converted to ${c.code}, not a shop price</div>${c.code === 'USD' ? '' : `<div class="s"><bdi>≈ $${P(kk, 1, { cur: 'usd' })} USD</bdi></div>`}
 <div class="note">Updated: ${updated('en')} · <button class="btn-sm" id="refresh" type="button">↻ Refresh</button></div></div>
 
 <section class="card-section"><h2>${k}K gold price by weight in ${x.n}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>Weight</th><th>Price (${c.code})</th>${c.vat ? `<th>+ ${c.vat}% ${TN}</th>` : ''}${c.code === 'USD' ? '' : '<th>Price (USD)</th>'}</tr></thead><tbody>
-${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(k, w, opt())}</td>${c.vat ? `<td class="n">${P(k, w * (1 + c.vat / 100), opt())}</td>` : ''}${c.code === 'USD' ? '' : `<td class="n">$${P(k, w, { cur: 'usd' })}</td>`}</tr>`).join('')}
+${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(kk, w, opt())}</td>${c.vat ? `<td class="n">${P(kk, w * (1 + c.vat / 100), opt())}</td>` : ''}${c.code === 'USD' ? '' : `<td class="n">$${P(kk, w, { cur: 'usd' })}</td>`}</tr>`).join('')}
 </tbody></table></div><p class="note">Raw gold price without making charges. ${k === 24 ? 'Bar prices at dealers are slightly higher because of the premium.' : 'Shops add making charges per piece' + (c.vat ? ` and ${c.vat}% ${TN}.` : '.')}</p></section>
 <section class="card-section"><h2>About ${k}K gold in ${x.n}</h2><div class="prose">
 <p><strong>${k} karat gold</strong> contains <strong>${K[k].purity}</strong> pure gold and is hallmarked <strong>${K[k].mark}</strong>. It is commonly used for ${ko.use}.</p>
-<p>Formula: ${k}K price per gram = (ounce price in USD × USD/${c.code} rate ÷ 31.1035) × ${(k / 24).toFixed(3)}. The ${x.cur} is ${c.pegEn}.</p>
+<p>Formula: ${k}K price per gram = (ounce price in USD × USD/${c.code} rate ÷ 31.1035) × ${(kk / 24).toFixed(3)}. The ${x.cur} is ${c.pegEn}.</p>
 <p>${c.noteEn}</p></div></section>
 <section class="card-section"><h2>Why is the shop price different from this page?</h2><div class="prose">
 <p>The price above is the raw gold price calculated from the global spot price and converted into ${x.cur}. It is not a shop quote. A shop invoice usually adds:</p>
@@ -1804,12 +1815,12 @@ ${KS.filter(o => o !== k).map(o => `<a class="link-card" href="${url('en', `${sl
 <a class="link-card" href="/en/gold-calculator/">Gold calculator<span>${c.code}</span></a>
 <a class="link-card" href="/en/gcc/">Compare Gulf gold prices</a>
 <a class="link-card" href="/en/countries/">All countries<span>Gold price by market</span></a>
-<a class="link-card" href="/en/gold-${k}k/">${k}K gold rate in the UAE</a></div></section>`,
+${k === 14 ? '' : `<a class="link-card" href="/en/gold-${k}k/">${k}K gold rate in the UAE</a>`}</div></section>`,
         faq: [
           [`What is the ${k}K gold rate in ${x.n} today?`, `The live ${k}K price per gram in ${x.cur} is shown at the top of this page and shows its source time and freshness status. It is the raw gold price without making charges${c.vat ? ` or ${c.vat}% ${TN}` : ''}.`],
           [`What is ${k}K gold?`, `${k}K gold contains ${K[k].purity} pure gold and carries the hallmark ${K[k].mark}.`],
           [`Does the price above include making charges and tax?`, `No. It is raw gold without making charges${c.vat ? ` and without ${c.vat}% VAT` : ''}. Making charges vary by design and shop, and your invoice is the reference for tax.`],
-          [`How do I value a piece of ${k}K jewellery I already own?`, `Divide the karat by 24 to get the fine-gold share: ${k} ÷ 24 = ${(k / 24).toFixed(3)}. Multiply that by the metal weight in grams, then by the 24K gram price on this page. Leave stones and non-gold parts out of the weight.`]
+          [`How do I value a piece of ${k}K jewellery I already own?`, `Divide the karat by 24 to get the fine-gold share: ${k} ÷ 24 = ${(kk / 24).toFixed(3)}. Multiply that by the metal weight in grams, then by the 24K gram price on this page. Leave stones and non-gold parts out of the weight.`]
         ] });
     }
   }
