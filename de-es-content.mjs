@@ -15,11 +15,17 @@
 
 const oz = 31.1035;
 
-function stamp(at) {
+function stamp(at, lang) {
   if (!at) return '—';
   const d = new Date(at);
   if (!Number.isFinite(d.getTime())) return '—';
-  return d.toLocaleString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' UTC';
+  const loc = lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-ES' : 'en-GB';
+  const opt = lang === 'de'
+    ? { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+    : lang === 'es'
+    ? { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+    : { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+  return d.toLocaleString(loc, opt) + ' UTC';
 }
 
 export function deEsPages(ctx) {
@@ -61,7 +67,7 @@ ${DE_ROWS.map(([k, label]) => `<tr><td>${label}</td><td class="n">${eur(k)}</td>
 <p class="note">In Deutschland sind 585er (14 Karat) und 333er (8 Karat) Gold im Schmuck üblich. 21 Karat (875 ‰) ist hier kein Handelsstandard und wird deshalb nicht gezeigt.</p>
 <p class="note">Referenzpreis für Feingold, kein Händlerpreis. Barren und Münzen werden mit Aufgeld gehandelt, bei kleinen Barren zweistellig in Prozent. Anlagegold in Barren- und Münzform ist in der EU mehrwertsteuerfrei.</p>
 </section>
-<p class="note">Stand: <span data-upd>${stamp(at)}</span></p>
+<p class="note">Stand: <span data-upd>${stamp(at, 'de')}</span></p>
 <section class="card-section"><h2>Mehr zum Goldpreis in Deutschland</h2><div class="links-grid">
 <a class="link-card" href="/en/germany/">Gold price in Germany (English)<span>24K, 22K, 21K, 18K</span></a>
 <a class="link-card" href="/en/germany-gold-vat-tax-cash-rules/">Mehrwertsteuer, Steuer und Bargeldregeln<span>Gesetzestexte, Stand 23.11.2026</span></a>
@@ -104,7 +110,7 @@ ${ES_ROWS.map(([k, label]) => `<tr><td>${label}</td><td class="n">${eur(k)}</td>
 <p class="note">En España la joyería se cotiza habitualmente en 18 quilates; el oro puro se muestra como referencia.</p>
 <p class="note">Valor orientativo del metal, no el precio que paga una joyería ni una tienda de compraventa. El oro de inversión en lingotes y monedas está exento de IVA; la reventa tributa.</p>
 </section>
-<p class="note">Actualizado: <span data-upd>${stamp(at)}</span></p>
+<p class="note">Actualizado: <span data-upd>${stamp(at, 'es')}</span></p>
 <section class="card-section"><h2>Más sobre el precio del oro en España</h2><div class="links-grid">
 <a class="link-card" href="/en/spain/">Gold price in Spain (English)<span>24K, 22K, 21K, 18K</span></a>
 <a class="link-card" href="/en/gold-melt-value-calculator-eur/">Calculadora de valor de fundición (EUR)<span>750, 585, 333</span></a>
