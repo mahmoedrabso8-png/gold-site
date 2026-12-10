@@ -18,5 +18,12 @@
   "source": "dispatch",
   "repaired": true,
   "note": "no scheduled run of the post workflow fired before the 08:08 guard (last run 2026-12-08T19:36Z was a no-op and left state on 2026-12-08); digest.json was already fresh for 2026-12-09, so the guard dispatched the post at 06:13Z and 7894 posted within a minute"
+ },
+ {
+  "date": "2026-12-10",
+  "post_id": 7911,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no scheduled run of the post workflow fired today (last run 9 Dec 18:49Z); digest.json was already fresh for 2026-12-10 from the 03:47Z refresh run, so only the post step needed repairing; the 08:08 guard dispatched it and 7911 went out at 06:13Z"
  }
 ]
