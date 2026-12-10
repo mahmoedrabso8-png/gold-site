@@ -11,7 +11,10 @@ import assert from 'node:assert/strict';
 // Real shape of /saudi/: the SAR per-gram cell first, then the USD one, then weighted cells that
 // must be ignored. Provenance stamp is what the card quotes as its source time.
 const SAR = { 24: 454.35, 22: 416.49, 21: 397.56, 18: 340.76 };
-const SOURCE_AT = '2026-12-10T10:17:20.000Z';
+// Relative to the run, not a frozen timestamp: the Worker's stale-provenance guard compares the
+// page's source time against the real clock, so a hard-coded date made this suite pass in the
+// morning and fail after seven hours (run 48602195656 died that way at 17:19 UTC).
+const SOURCE_AT = new Date(Date.now() - 30 * 60e3).toISOString();
 const XAU = 3768.52;
 
 function page(p = SAR, at = SOURCE_AT) {
@@ -63,7 +66,9 @@ assert.equal(w.sourceAt, r.sourceAt);
 assert.equal(w.prices[24], 454.35);
 assert.match(w.text, /عيار 24: 454\.35 ريال للغرام/);
 assert.match(w.text, /عيار 18: 340\.76 ريال للغرام/);
-assert.match(w.text, /وقت المصدر: 10 ديسمبر 2026، 1:17 م بتوقيت السعودية/);
+// Shape, not a pinned date: the fixture is now relative to the run, and the text above is already
+// asserted identical to what the GitHub reference renders from the same page.
+assert.match(w.text, /وقت المصدر: \d{1,2} \S+ \d{4}، \d{1,2}:\d{2} [صم] بتوقيت السعودية/);
 assert.ok(wCalls.some(u => u.includes('/saudi/?cb=')), 'page fetch must be cache-busted');
 console.log('ok 1: card text identical to the GitHub reference');
 console.log(w.text.split('\n').map(l => '    ' + l).join('\n'));
