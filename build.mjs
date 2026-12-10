@@ -103,7 +103,7 @@ async function loadDaily() {
 }
 
 // ── Helpers shared with content.mjs ───────────────────────────
-export const fmt = (v, d = 2) => v == null || !isFinite(v) ? '—' : new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+export const fmt = (v, d = 2, loc = 'en-US') => v == null || !isFinite(v) ? '—' : new Intl.NumberFormat(loc, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 
 function makeCtx(price, daily, extra = {}) {
   const g = price.g24, ag = extra.ag ?? null, fx = extra.fx || {};
@@ -115,11 +115,11 @@ function makeCtx(price, daily, extra = {}) {
     const r = rateOf(cur);
     return r ? v / AED * r : null;
   };
-  const span = (attrs, v, d) => `<span ${attrs}${d != null ? ` data-d="${d}"` : ''}>${fmt(v, d != null ? d : v >= 100000 ? 0 : 2)}</span>`;
+  const span = (attrs, v, d, loc) => `<span ${attrs}${d != null ? ` data-d="${d}"` : ''}>${fmt(v, d != null ? d : v >= 100000 ? 0 : 2, loc || 'en-US')}</span>`;
   // سعر ذهب قابل للتحديث: الرقم مكتوب في الـ HTML والـ JS بيحدّثه
-  const P = (k = 24, w = 1, { cur = 'aed', mc = 0, d } = {}) => {
+  const P = (k = 24, w = 1, { cur = 'aed', mc = 0, d, loc } = {}) => {
     const v = conv(g == null ? null : (g * k / 24 + mc) * w, cur);
-    return span(`data-p data-k="${k}"${w !== 1 ? ` data-w="${w}"` : ''}${mc ? ` data-mc="${mc}"` : ''}${cur !== 'aed' ? ` data-cur="${cur}"` : ''}`, v, d);
+    return span(`data-p data-k="${k}"${w !== 1 ? ` data-w="${w}"` : ''}${mc ? ` data-mc="${mc}"` : ''}${cur !== 'aed' ? ` data-cur="${cur}"` : ''}`, v, d, loc);
   };
   // سعر فضة: f = النقاء (1 = 999، 0.925 = استرليني)
   const S = (f = 1, w = 1, { cur = 'aed', d } = {}) => {

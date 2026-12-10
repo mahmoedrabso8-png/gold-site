@@ -31,8 +31,9 @@ function stamp(at, lang) {
 export function deEsPages(ctx) {
   const { P, price, TODAY } = ctx;
   const at = price && price.sourceAt ? price.sourceAt : '';
-  const eur = k => P(k, 1, { cur: 'eur' });
-  const usd = k => P(k, 1, { cur: 'usd' });
+  const eur = k => P(k, 1, { cur: 'eur', loc: LOC });
+  const usd = k => P(k, 1, { cur: 'usd', loc: LOC });
+  let LOC = 'de-DE';
 
   const DE_ROWS = [
     [23.976, '999 ‰ (24 Karat)'],
@@ -93,6 +94,7 @@ ${DE_ROWS.map(([k, label]) => `<tr><td>${label}</td><td class="n">${eur(k)}</td>
     [14.04, '14 quilates (585 milésimas)'],
   ];
 
+  LOC = 'es-ES';
   const es = {
     lang: 'es',
     slug: 'precio-del-oro',
@@ -236,6 +238,7 @@ export function deEsKaratPages(ctx) {
   const esFormula = '<p>Fórmula: precio por gramo = (precio de la onza en USD × USD/EUR ÷ 31,1035) × ley.</p>';
   const deHonest = 'Der Preis oben ist der Materialwert, berechnet aus dem Weltgoldpreis und dem Euro-Kurs. Er ist kein Händlerpreis: Aufschläge für Verarbeitung und Handel kommen beim Kauf dazu, beim Verkauf ziehen Händler einen Abschlag ab.';
   const esHonest = 'El precio de arriba es el valor del metal, calculado desde el precio internacional y el tipo de cambio del euro. No es el precio de una joyería: la mano de obra y el margen se suman al comprar, y al vender se aplica un descuento.';
+  let LOC = 'de-DE';
   for (const g of DE_KARAT) {
     out.push({
       lang: 'de', slug: 'goldpreis/' + g.slug, ctry: 'germany', noAds: true, alt: true, usesFx: true, lastmod: TODAY,
@@ -248,9 +251,9 @@ export function deEsKaratPages(ctx) {
 <section class="card-section"><h2>Preis nach Gewicht</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>Gewicht</th><th>Preis (EUR)</th><th>Preis (USD)</th></tr></thead>
 <tbody>
-${DE_ROWS.map(([label, w]) => `<tr><td>${label}</td><td class="n">${P(g.k, w, { cur: 'eur' })}</td><td class="n">$${P(g.k, w, { cur: 'usd' })}</td></tr>`).join('\n')}
+${DE_ROWS.map(([label, w]) => `<tr><td>${label}</td><td class="n">${P(g.k, w, { cur: 'eur', loc: LOC })}</td><td class="n">$${P(g.k, w, { cur: 'usd', loc: LOC })}</td></tr>`).join('\n')}
 </tbody></table></div>
-<p class="note">Unze (31,1 g): ${P(g.k, 31.1035, { cur: 'eur' })} EUR · Kilogramm: ${P(g.k, 1000, { cur: 'eur' })} EUR</p>
+<p class="note">Unze (31,1 g): ${P(g.k, 31.1035, { cur: 'eur', loc: LOC })} EUR · Kilogramm: ${P(g.k, 1000, { cur: 'eur', loc: LOC })} EUR</p>
 </section>
 <p class="note">Stand: <span data-upd>${stamp(at, 'de')}</span></p>
 <section class="card-section"><h2>${g.h2}</h2><div class="prose">${g.about}${deFormula}<p class="note">${deHonest}</p></div></section>
@@ -261,6 +264,7 @@ ${DE_KARAT.filter(o => o.slug !== g.slug).map(o => `<a class="link-card" href="/
       faq: g.faq,
     });
   }
+  LOC = 'es-ES';
   for (const g of ES_KARAT) {
     out.push({
       lang: 'es', slug: 'precio-del-oro/' + g.slug, ctry: 'spain', noAds: true, alt: true, usesFx: true, lastmod: TODAY,
@@ -273,9 +277,9 @@ ${DE_KARAT.filter(o => o.slug !== g.slug).map(o => `<a class="link-card" href="/
 <section class="card-section"><h2>Precio por peso</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>Peso</th><th>Precio (EUR)</th><th>Precio (USD)</th></tr></thead>
 <tbody>
-${ES_ROWS.map(([label, w]) => `<tr><td>${label}</td><td class="n">${P(g.k, w, { cur: 'eur' })}</td><td class="n">$${P(g.k, w, { cur: 'usd' })}</td></tr>`).join('\n')}
+${ES_ROWS.map(([label, w]) => `<tr><td>${label}</td><td class="n">${P(g.k, w, { cur: 'eur', loc: LOC })}</td><td class="n">$${P(g.k, w, { cur: 'usd', loc: LOC })}</td></tr>`).join('\n')}
 </tbody></table></div>
-<p class="note">Onza (31,1 g): ${P(g.k, 31.1035, { cur: 'eur' })} EUR · Kilogramo: ${P(g.k, 1000, { cur: 'eur' })} EUR</p>
+<p class="note">Onza (31,1 g): ${P(g.k, 31.1035, { cur: 'eur', loc: LOC })} EUR · Kilogramo: ${P(g.k, 1000, { cur: 'eur', loc: LOC })} EUR</p>
 </section>
 <p class="note">Actualizado: <span data-upd>${stamp(at, 'es')}</span></p>
 <section class="card-section"><h2>${g.h2}</h2><div class="prose">${g.about}${esFormula}<p class="note">${esHonest}</p></div></section>

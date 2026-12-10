@@ -22,8 +22,25 @@ const REL_LADDER = 0.002;   // 0.2% — karat ladder vs its own 24K value
 const REL_SPOT = 0.002;     // 0.2% — 24K vs spot gold and the FX rate
 const ABS_FLOOR = 0.03;     // absolute floor for tiny currencies
 
-const toNum = s => Number(String(s).replace(/,/g, '').replace(/[^\d.\-]/g, ''));
-const decimals = s => { const m = String(s).match(/\.(\d+)/); return m ? m[1].length : 0; };
+// Reads a displayed price in any of the site's number formats: en-US (2,029.99),
+// de-DE/es-ES (2.029,99). data-d, when present, pins the decimal places.
+const toNum = (s, attrs = '') => {
+  const t = String(s).replace(/[^\d.,\-]/g, '');
+  if (!t) return NaN;
+  const dm = /data-d="(\d+)"/.exec(attrs || '');
+  const d = dm ? +dm[1] : null;
+  if (d != null && d > 0) {
+    const tail = new RegExp('^(.*)[.,](\\d{' + d + '})$').exec(t);
+    if (tail) return Number(tail[1].replace(/[.,]/g, '') + '.' + tail[2]);
+  }
+  const lastComma = t.lastIndexOf(','), lastDot = t.lastIndexOf('.');
+  const hasC = lastComma > -1, hasD = lastDot > -1;
+  if (hasC && hasD) return lastComma > lastDot ? Number(t.replace(/\./g, '').replace(',', '.')) : Number(t.replace(/,/g, ''));
+  if (hasC) return /^\d{1,3}(,\d{3})+$/.test(t) ? Number(t.replace(/,/g, '')) : Number(t.replace(',', '.'));
+  if (hasD) return /^\d{1,3}(\.\d{3})+$/.test(t) ? Number(t.replace(/\./g, '')) : Number(t);
+  return Number(t);
+};
+const decimals = s => { const t = String(s).replace(/[^\d.,]/g, ''); const m = t.match(/[.,](\d+)$/); return m ? m[1].length : 0; };
 const rel = (a, b) => (b === 0 ? Math.abs(a) : Math.abs(a - b) / Math.abs(b));
 const fmt = n => (Number.isFinite(n) ? n.toFixed(n >= 1000 ? 0 : 3) : String(n));
 
@@ -90,7 +107,7 @@ export function check({ dist = process.env.DIST_DIR || 'dist', quiet = false } =
       const attrs = m[2] || '';
       const raw = m[3].trim();
       if (!raw || raw === '—') continue;                 // unavailable price, not a wrong one
-      const v = toNum(raw);
+      const v = toNum(raw, attrs);
       if (!Number.isFinite(v)) continue;
       const mc = +(attrs.match(/data-mc="([\d.]+)"/) || [, '0'])[1];
       const w = +(attrs.match(/data-w="([\d.]+)"/) || [, '1'])[1];
@@ -98,8 +115,9 @@ export function check({ dist = process.env.DIST_DIR || 'dist', quiet = false } =
       const key = `${cur}|${k}|${mc}|${w}`;
       if (!groups.has(key)) groups.set(key, new Map());
       const g = groups.get(key);
-      if (!g.has(raw)) g.set(raw, { value: v, decimals: decimals(raw), files: [] });
-      g.get(raw).files.push(f.replace(dist, '').replace(/^\//, ''));
+      const gkey = String(Math.round(v * 1e6) / 1e6);
+      if (!g.has(gkey)) g.set(gkey, { value: v, decimals: decimals(raw), files: [] });
+      g.get(gkey).files.push(f.replace(dist, '').replace(/^\//, ''));
       spans++;
     }
   }
