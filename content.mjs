@@ -174,6 +174,15 @@ export function pages(ctx) {
 <p class="note" data-vn-state>${stateText}</p>
 </section>`;
   };
+  // ── Markets without a live local shop-price feed: say so above the table, in the page's language ──
+  const MKT_NOTE = {
+    thailand: 'Thai gold shops quote 96.5% gold by baht weight (15.244 g) and add a local premium that we do not have a live feed for. Every price on this page is the world spot price converted to Thai baht: it is a reference, not a shop price.',
+    kenya: 'Kenyan dealers add their own premium over the world price, and we do not have a live feed for it. Every price on this page is the world spot price converted to Kenyan shillings: it is a reference, not a dealer price.',
+    nigeria: 'Nigerian dealers add their own premium over the world price, and we do not have a live feed for it. Every price on this page is the world spot price converted to Nigerian naira: it is a reference, not a dealer price.'
+  };
+  const mktNote = slug => MKT_NOTE[slug]
+    ? `<p class="market-note" role="note"><strong>${slug === 'thailand' ? 'Thai shop price not shown' : 'Local dealer price not shown'}</strong> ${MKT_NOTE[slug]}</p>`
+    : '';
   const metaRow = L => `<div class="meta-row">
   <span>${L === 'en' ? 'Updated' : 'آخر تحديث'}: <strong>${updated(L)}</strong> ${L === 'en' ? '(Dubai)' : '(بتوقيت دبي)'}</span>
   <span>${L === 'en' ? 'Ounce' : 'الأونصة'}: <strong>${P(24, ctx.TROY)} AED</strong> · <strong>$${P(24, ctx.TROY, { cur: 'usd' })}</strong></span>
@@ -1651,6 +1660,7 @@ ${c.code !== 'USD' ? `<a class="link-card" href="${url(L, 'dollar-' + slug)}">${
         body: `${hero(en ? `Gold Price in ${x.n} Today` : `سعر الذهب اليوم ${x.in}`, en ? `Raw gold price per gram in ${x.cur} (${c.code}) and US dollars` : `سعر غرام الذهب الخام ب${curDef} (${c.code}) والدولار`, L)}
 ${errBox}
 ${slug === 'vietnam' ? vnBlock(L) : ''}
+${mktNote(slug)}
 <div class="karat-grid">${KS.map(k => { const link = true; const tag = `a class="karat-card" href="${url(L, `${slug}/gold-${k}k`)}"`;
   return `<${tag}><span class="karat-badge">${en ? k + 'K' : 'عيار ' + k}</span><div class="karat-label"><bdi>${K[k].purity}</bdi></div><div class="k-price">${P(k, 1, opt())}</div>${c.code === 'USD' ? '' : `<div class="k-usd">$${P(k, 1, { cur: 'usd' })}</div>`}<div class="k-unit">${en ? `${c.code} per gram` : `${x.curS} / غرام`}</div></${link ? 'a' : 'div'}>`; }).join('')}</div>
 <div class="meta-row">

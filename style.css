@@ -418,3 +418,7 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
 .vn-s{font-size:.72rem;opacity:.75}
 .vn-market[data-state="delayed"]{border-color:rgba(249,168,37,.6)}
 .vn-market[data-state="stale"]{border-color:rgba(160,152,128,.6)}
+
+/* ── Market note: no live local shop-price feed ── */
+.market-note{background:rgba(249,168,37,.10);border:1px solid rgba(249,168,37,.45);border-inline-start:4px solid #f9a825;border-radius:10px;padding:12px 14px;margin:14px 0 0;font-size:.9rem;line-height:1.55}
+.market-note strong{display:block;margin-bottom:4px}
