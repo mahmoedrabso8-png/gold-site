@@ -1,15 +1,14 @@
 name: Jobs digest post
 on:
   schedule:
-    # Re-enabled 8 Dec 2026: the Cloudflare Worker that was to take this over could not be deployed
-    # (the repo's CLOUDFLARE_API_TOKEN has no Workers or KV permission), and the post path must not
-    # be switched off while the replacement is not live. Switch back to worker/digest-poster once a
-    # token with Workers Scripts:Edit and Workers KV Storage:Edit exists.
-    # Minutes 7/22/37/52, never 0 or 30: GitHub's scheduler is most congested at the top of the
-    # hour, and that is where runs get delayed by hours or dropped. The post must land at 08:00
-    # Cairo (06:00 UTC); the 05:52Z slot is the one expected to post, and the rest are retries.
-    # The poster is idempotent through data/jobs-digest-state.json, so extra fires do nothing.
-    - cron: '7,22,37,52 5-7 * * *'
+    # The post must land in the morning, and GitHub's scheduler for this account is unreliable: it
+    # delays fires by hours and drops most of them (7, 8 and 9 Dec each had zero scheduled fires of
+    # this workflow before the 08:08 guard had to dispatch it by hand). So the workflow no longer
+    # depends on one slot. It fires 28 times between 03:07Z and 09:52Z (05:07-11:52 Cairo) and every
+    # fire is a no-op unless today's digest is still unposted. A delayed fire that lands inside the
+    # 06:00-12:00 Cairo posting window still posts; the rest exit in about 20 seconds.
+    # Minutes 7/22/37/52, never 0 or 30: GitHub's scheduler is most congested at the top of the hour.
+    - cron: '7,22,37,52 3-9 * * *'
   workflow_dispatch:
     inputs:
       delete_message_id:
@@ -30,7 +29,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Already posted today?
+        id: state
+        # Cheap gate in front of everything else: reads data/jobs-digest-state.json and stops the run
+        # when today's digest is already fully out. A state file with no parts counter counts as fully
+        # posted, never as zero, so this can never repost a digest that already went out.
+        run: |
+          today=$(TZ=Africa/Cairo date +%F)
+          done=$(TODAY="$today" node -e "let s={};try{s=require('./data/jobs-digest-state.json')||{}}catch(e){};const d=String(s.date||'');const full=(s.parts_sent===undefined)||(+s.parts_sent>=+(s.messages||1));process.stdout.write(d===process.env.TODAY&&full?'yes':'no')")
+          echo "state date: $(node -e "try{process.stdout.write(String(require('./data/jobs-digest-state.json').date||'none'))}catch(e){process.stdout.write('none')}") | today in Cairo: $today | fully posted: $done"
+          if [ "$done" = "yes" ]; then
+            echo "already=true" >> "$GITHUB_OUTPUT"
+            echo "today's digest is already posted: nothing to do"
+          else
+            echo "already=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Post digest to @emaratijob
+        if: steps.state.outputs.already != 'true' || github.event.inputs.delete_message_id != ''
         run: node jobs-digest.mjs
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
