@@ -4,6 +4,7 @@
 // Dry run: prints the card. Posting is wired separately once the first card is approved.
 
 const SITE = process.env.MAELUMATII_SITE || 'https://www.maelumatii.com';
+import { fetchXAU } from './price-source.mjs';
 const KARATS = [24, 22, 21, 18];
 
 const arNum = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -23,11 +24,9 @@ function firstPerKarat(html) {
 
 // Spot gold, to prove the page's 24K still tracks XAU before anything reaches the channel.
 async function spotUSD() {
-  const res = await fetch('https://api.gold-api.com/price/XAU', { signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error('XAU fetch -> ' + res.status);
-  const d = await res.json();
-  if (!(d.price > 500)) throw new Error('XAU price looks wrong: ' + d.price);
-  return d.price;
+  const q = await fetchXAU({ timeout: 15000 });
+  if (!(q.usd > 500)) throw new Error('XAU price looks wrong: ' + q.usd);
+  return q.usd;
 }
 
 // A country's karat ladder must be 24K x k/24, and 24K must track XAU x 3.75 / 31.1035.

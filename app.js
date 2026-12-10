@@ -76,9 +76,16 @@ function saveRow(g24,usd,sourceAt){
 
 /* ── Live price ── */
 async function fetchLive(){
-  const r=await fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'});
-  if(!r.ok) throw new Error('gold-api '+r.status);
-  const d=await r.json();
+  let d=null;
+  try{
+    const r0=await fetch('/api/gold',{cache:'no-store'});
+    if(r0.ok){const j=await r0.json();if(j&&j.price>500)d={price:j.price,updatedAt:j.updatedAt||new Date().toISOString()};}
+  }catch(e){}
+  if(!d){
+    const r=await fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'});
+    if(!r.ok) throw new Error('gold-api '+r.status);
+    d=await r.json();
+  }
   if(!(d.price>500)) throw new Error('bad price');
   if(!epoch(d.updatedAt))throw new Error('missing source timestamp');
   return {g24:d.price*AED/TROY,usd:d.price,at:d.updatedAt||null,sourceAt:d.updatedAt||null,fetchedAt:new Date().toISOString(),storedAt:null};
@@ -200,8 +207,9 @@ function render(p){
 async function loadSilver(){
   if(!$('[data-m="ag"]')) return;
   try{
-    const r=await fetch('https://api.gold-api.com/price/XAG',{cache:'no-store'});
-    if(!r.ok)throw Error('silver '+r.status);const d=await r.json();
+    let d=null;
+    try{const r0=await fetch('/api/silver',{cache:'no-store'});if(r0.ok){const j=await r0.json();if(j&&j.price>1)d={price:j.price,updatedAt:j.updatedAt||new Date().toISOString()};}}catch(e){}
+    if(!d){const r=await fetch('https://api.gold-api.com/price/XAG',{cache:'no-store'});if(!r.ok)throw Error('silver '+r.status);d=await r.json();}
     if(d.price>1){G.ag=d.price*AED/TROY;G.agAt=epoch(d.updatedAt);statusPrice();paint();silverToolsUpdate();$$('[data-upd-ag]').forEach(el=>el.textContent=d.updatedAt?dubaiTime(d.updatedAt):(EN?'Source time unavailable':'وقت المصدر غير متاح'));}
   }catch(e){}
 }

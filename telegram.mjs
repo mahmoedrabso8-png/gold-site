@@ -4,6 +4,7 @@
 //  بيشتغل من GitHub Actions (ملف .github/workflows/telegram.yml)
 //  محتاج: TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID (اسم القناة زي @mychannel)
 // ══════════════════════════════════════════════════════════════
+import { fetchXAU } from './price-source.mjs';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
 const SITE = 'https://www.maelumatii.com';
@@ -40,7 +41,7 @@ async function send(text) {
 async function main() {
   if (!TOKEN || !CHAT) throw new Error('TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID missing');
   const fake = process.env.FAKE_USD;
-  const ounceUSD = fake ? +fake : (await getJSON('https://api.gold-api.com/price/XAU')).price;
+  const ounceUSD = fake ? +fake : (await fetchXAU()).usd;
   if (!(ounceUSD > 500)) throw new Error('bad gold price');
   // عملات غير مربوطة بالدولار (الدينار الكويتي والجنيه المصري) من سعر الصرف اليومي
   const fx = { ...FX_FALLBACK };

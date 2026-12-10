@@ -10,6 +10,7 @@ import { SEO_SLUGS } from './seo-content.mjs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { MARKET_CONFIG, marketTime } from './market-config.mjs';
+import { fetchXAU, fetchXAG } from './price-source.mjs';
 // Name shown beside the update stamp on a market home page. The stamp must name the market's own
 // clock: on 8 Dec the UAE home page printed Cairo time with "بتوقيت القاهرة".
 const ZONE_LABEL={'Asia/Dubai':{ar:'الإمارات',en:'UAE'},'Asia/Riyadh':{ar:'السعودية',en:'Saudi Arabia'},'Africa/Cairo':{ar:'القاهرة',en:'Cairo'}};
@@ -41,7 +42,8 @@ const sbHeaders = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-
 
 async function loadPrice() {
   try {
-    const d = await getJSON('https://api.gold-api.com/price/XAU');
+    const q = await fetchXAU();
+    const d = { price: q.usd, updatedAt: q.sourceAt, source: q.source };
     if (!(d.price > 500)) throw new Error('bad price');
     const g24 = d.price * AED / TROY;
     if (process.env.WRITE_DB === '1') {
@@ -462,7 +464,7 @@ async function copyDir(src, dst) {
 
 let agSourceAt=null,fxSourceAt=null;
 async function loadSilver() {
-  try { const d = await getJSON('https://api.gold-api.com/price/XAG'); agSourceAt=d.updatedAt||null;return d.price > 1 ? d.price * AED / TROY : null; }
+  try { const q = await fetchXAG(); agSourceAt=q.sourceAt||null;return q.usd > 1 ? q.usd * AED / TROY : null; }
   catch (e) { console.warn('silver failed:', e.message); return null; }
 }
 async function loadFX() {
