@@ -337,7 +337,8 @@ function layout(p, ctx) {
   // pointing at the wrong country on, say, the India or Nigeria page.
   const HEAD_CUR = ['EGP', 'SAR', 'AED', 'KWD', 'QAR', 'BHD', 'OMR'];
   const HEAD_ORDER = c => HEAD_CUR.indexOf(c);
-  const pageCur = ctry ? (ctx.markets.find(m => m.slug === ctry) || {}).currency : '';
+  const pageCtry = p.ctry || ctry;
+  const pageCur = pageCtry ? (ctx.markets.find(m => m.slug === pageCtry) || {}).currency : '';
   const headList = COUNTRIES.filter(([c]) => HEAD_CUR.includes(c)).sort((a, b) => HEAD_ORDER(a[0]) - HEAD_ORDER(b[0]));
   if (pageCur && !HEAD_CUR.includes(pageCur)) { const own = COUNTRIES.find(([c]) => c === pageCur); if (own) headList.push(own); }
   const allLabel = en ? 'All countries' : tr ? 'Tüm ülkeler' : L === 'hi' ? 'सभी देश' : L === 'ur' ? 'تمام ممالک' : L === 'id' || L === 'ms' ? 'Semua negara' : L === 'tl' ? 'Lahat ng bansa' : L === 'bn' ? 'সব দেশ' : L === 'de' ? 'Alle Länder' : L === 'es' ? 'Todos los países' : 'كل الدول';
@@ -347,7 +348,7 @@ function layout(p, ctx) {
   const seenSlug = new Set();
   const ctryOpts = [];
   const addOpt = (cur, ar, en, slug) => { if (seenSlug.has(slug)) return; seenSlug.add(slug); ctryOpts.push([cur, ar, en]); };
-  const ownMarket = ctry ? ctx.markets.find(m => m.slug === ctry) : null;
+  const ownMarket = pageCtry ? ctx.markets.find(m => m.slug === pageCtry) : null;
   if (ownMarket) addOpt(ownMarket.currency, ownMarket.ar, ownMarket.en, ownMarket.slug);
   for (const [c, a, e] of headList) { const m = ctx.markets.find(x => x.currency === c); addOpt(c, a, e, m ? m.slug : c); }
   const restMarkets = [...ctx.markets].sort((x, y) => String(L === 'ar' ? x.ar : x.en).localeCompare(String(L === 'ar' ? y.ar : y.en), L === 'ar' ? 'ar' : 'en'));
