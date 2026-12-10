@@ -10,7 +10,8 @@
 //
 // The tax sentence was checked against two official pages on 10 Dec 2026: douane.gouv.fr (TFOP:
 // 11 % on precious metals plus the 0,50 % CRDS of art. 1600-0 I CGI) and economie.gouv.fr (11 % for
-// métaux précieux, plus 0,5 % CRDS). The source line under the note records that check.
+// métaux précieux, plus 0,5 % CRDS). The owner asked for that check to stay out of the page copy: no
+// dated stamp on a page that will not be re-dated, so the source lives here and in the commit.
 
 const oz = 31.1035;
 
@@ -58,7 +59,7 @@ ${FR_ROWS.map(([k, label]) => `<tr><td>${label}</td><td class="n">${eur(k)}</td>
 <p class="note">Once (31,1 g) : ${P(23.976, oz, { cur: 'eur', loc: LOC })} EUR · Kilogramme : ${P(23.976, 1000, { cur: 'eur', loc: LOC })} EUR</p>
 <p class="note">En France, la bijouterie se traite en 18 carats (750 millièmes) et l'or 24 carats sert de référence. L'achat d'or d'investissement (lingots, pièces) est exonéré de TVA, mais la revente est imposée : taxe forfaitaire de 11 % sur les métaux précieux, plus 0,5 % de CRDS, sauf option pour le régime des plus-values réelles.</p>
 <p class="note">Valeur indicative du métal, et non le prix pratiqué par un bijoutier ou un comptoir de rachat. Le cours évolue en continu.</p>
-<p class="note">Régime fiscal vérifié le 10 décembre 2026 : <a href="https://www.douane.gouv.fr/demarche/sacquitter-de-la-taxe-forfaitaire-sur-les-objets-precieux-tfop" rel="noopener">douane.gouv.fr, TFOP</a> (11 % métaux précieux, CRDS 0,50 %) et <a href="https://www.economie.gouv.fr/particuliers/vente-objet-precieux-fiscalite-taxe" rel="noopener">economie.gouv.fr</a>. Cette page n'est pas un conseil fiscal.</p>
+<p class="note">Cette page n'est pas un conseil fiscal.</p>
 </section>
 <p class="note">Mis à jour : <span data-upd>${stamp(at, 'fr')}</span></p>
 <section class="card-section"><h2>Pour aller plus loin</h2><div class="links-grid">
