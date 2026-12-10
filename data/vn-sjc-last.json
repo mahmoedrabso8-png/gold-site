@@ -1,0 +1,11 @@
+{
+ "buy": 13250000,
+ "sell": 13650000,
+ "buyPerGram": 3533333,
+ "sellPerGram": 3640000,
+ "buyPerLuong": 132500000,
+ "sellPerLuong": 136500000,
+ "sourceAt": "2026-12-10T10:10:22.000Z",
+ "readAt": "2026-12-10T10:14:03.742Z",
+ "source": "webgia.com (SJC table)"
+}

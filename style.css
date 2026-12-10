@@ -407,3 +407,14 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
 .retail-block[data-state="delayed"]{border-color:rgba(249,168,37,.55)}
 .retail-block[data-state="stale"]{border-color:rgba(160,152,128,.6)}
 .retail-block[data-state="stale"] .rc-v{opacity:.8}
+
+/* ── Vietnam: SJC market price block ── */
+.vn-market{border:1px solid rgba(233,184,0,.45)}
+.vn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+@media(min-width:700px){.vn-grid{grid-template-columns:repeat(4,1fr)}}
+.vn-cell{background:var(--bc2);border:1px solid var(--bb);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.vn-k{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.vn-v{font-weight:700;font-size:1rem}
+.vn-s{font-size:.72rem;opacity:.75}
+.vn-market[data-state="delayed"]{border-color:rgba(249,168,37,.6)}
+.vn-market[data-state="stale"]{border-color:rgba(160,152,128,.6)}

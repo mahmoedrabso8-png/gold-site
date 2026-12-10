@@ -204,6 +204,29 @@ function render(p){
   nisab();labels();
   calc();zakat();if(window.GoldAlerts)window.GoldAlerts.check();
 }
+async function loadVn(){
+  const b=document.querySelector('[data-vn]');if(!b)return;
+  const nf=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Math.round(n));
+  const set=(k,v)=>{const el=b.querySelector('[data-vn-k="'+k+'"]');if(el)el.textContent=v;};
+  const stamp=iso=>{const t=Date.parse(iso);if(!isFinite(t))return '—';const d=new Date(t+7*3600000),p=n=>String(n).padStart(2,'0');return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes());};
+  try{
+    const r=await fetch('/api/vn-sjc',{cache:'no-store'});if(!r.ok)throw Error('vn '+r.status);
+    const d=await r.json();
+    if(!d||!(d.sellPerGram>0))throw Error('vn bad');
+    set('sellPerLuong',nf(d.sellPerLuong));set('sellPerGram',nf(d.sellPerGram));
+    set('buyPerLuong',nf(d.buyPerLuong));set('buyPerGram',nf(d.buyPerGram));
+    if(d.sourceAt)b.dataset.sourceAt=d.sourceAt;
+    const rate=G.fx&&G.fx.VND?G.fx.VND:0,spot=rate&&G.g24>0?(G.g24/AED)*rate:0;
+    if(spot>0){set('spotGram',nf(spot));set('rate',nf(rate));const pct=(d.sellPerGram/spot-1)*100;set('premium',pct.toFixed(1)+'%');
+      const delayed=d.stale===true||pct<2||pct>30;b.dataset.state=delayed?'delayed':'live';
+      const st=b.querySelector('[data-vn-state]');
+      if(st)st.textContent=(delayed?'State: delayed · last source update ':'State: current · source updated ')+stamp(b.dataset.sourceAt)+' (Vietnam time)';}
+    else if(d.stale===true)b.dataset.state='stale';
+  }catch(e){
+    if(b.dataset.sourceAt){b.dataset.state='stale';const st=b.querySelector('[data-vn-state]');if(st)st.textContent='State: last saved read · '+stamp(b.dataset.sourceAt)+' (Vietnam time)';}
+    else b.hidden=true;
+  }
+}
 async function loadRetail(){
   const block=document.querySelector('[data-retail]');if(!block)return;
   const stamp=iso=>{const t=Date.parse(iso);if(!isFinite(t))return '—';const d=new Date(t+4*3600000),p=n=>String(n).padStart(2,'0');return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes());};
@@ -430,7 +453,7 @@ const rb=$('#refresh');if(rb) rb.addEventListener('click',load);
 
 // نعرض الأسعار المكتوبة في الصفحة بعملة الدولة المختارة فوراً، قبل ما السعر المباشر يوصل
 paint();labels();nisab();
-load();spark();loadSilver();loadRetail();loadFX();
+load();spark();loadSilver();loadRetail();loadVn();loadFX();
 setInterval(()=>{load();loadSilver();if(window.GoldAlerts?.hasActive()&&Date.now()-(G.fxFetchedAt||0)>6*3600000)loadFX(true);},CACHE_MS);
 
 /* Weight conversion loads only on its own pages. */

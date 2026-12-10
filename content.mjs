@@ -1,4 +1,5 @@
 import { retailBand } from './retail-source.mjs';
+import { vnPremium } from './vn-source.mjs';
 import { travelPages, TRAVEL_CATALOG } from './travel-content.mjs';
 import { seoPages, SEO_CATALOG } from './seo-content.mjs';
 import { historyPages } from './history-content.mjs';
@@ -136,6 +137,41 @@ export function pages(ctx) {
 <p class="note" data-retail-note>${en ? 'Suggested retail price published by DGJG (dubaicityofgold.com). It is not the spot price and it is a separate line: the raw gold figures on this page are not derived from it.' : 'سعر تجزئة مقترح منشور من DGJG (dubaicityofgold.com)، وليس سعر السوق الفوري، وهو سطر منفصل تماماً: أرقام الذهب الخام في هذه الصفحة لا تُحسب منه.'}</p>
 <p class="note" data-retail-state>${stateText}</p>
 <p class="note" data-retail-band>${bandText}</p>
+</section>`;
+  };
+  // ── فيتنام: سعر سوق SJC مقابل السعر العالمي ──
+  const vnStamp = iso => {
+    const t = Date.parse(iso);
+    if (!Number.isFinite(t)) return '—';
+    const d = new Date(t + 7 * 3600000);
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+  };
+  const vnBlock = L => {
+    if (L !== 'en') return '';
+    const v = ctx.vnSjc;
+    if (!v || !(v.sellPerGram > 0)) return '';
+    const rate = ctx.rateOf('VND');
+    const spotGram = rate ? (ctx.g24 / ctx.AED) * rate : 0;
+    const prem = vnPremium(v.sellPerGram, spotGram);
+    const state = v.stale ? 'stale' : (prem.inBand ? 'live' : 'delayed');
+    const nf = n => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(n));
+    const pct = prem.pct == null ? '—' : prem.pct.toFixed(1) + '%';
+    const stateText = state === 'live'
+      ? `State: current · source updated ${vnStamp(v.sourceAt)} (Vietnam time)`
+      : state === 'delayed'
+        ? `State: delayed · last source update ${vnStamp(v.sourceAt)} (Vietnam time)`
+        : `State: last saved read · ${vnStamp(v.sourceAt)} (Vietnam time)`;
+    return `<section class="card-section vn-market" data-vn data-state="${state}" data-source-at="${v.sourceAt || ''}">
+<h2>SJC gold bar market price — Vietnam</h2>
+<div class="vn-grid">
+  <div class="vn-cell"><span class="vn-k">SJC bar, sell</span><span class="vn-v"><bdi data-vn-k="sellPerLuong">${nf(v.sellPerLuong)}</bdi> VND / luong</span><span class="vn-s"><bdi data-vn-k="sellPerGram">${nf(v.sellPerGram)}</bdi> VND / gram</span></div>
+  <div class="vn-cell"><span class="vn-k">SJC bar, buy</span><span class="vn-v"><bdi data-vn-k="buyPerLuong">${nf(v.buyPerLuong)}</bdi> VND / luong</span><span class="vn-s"><bdi data-vn-k="buyPerGram">${nf(v.buyPerGram)}</bdi> VND / gram</span></div>
+  <div class="vn-cell"><span class="vn-k">World spot, per gram</span><span class="vn-v"><bdi data-vn-k="spotGram">${nf(spotGram)}</bdi> VND</span><span class="vn-s">converted at <bdi data-vn-k="rate">${nf(rate)}</bdi> VND per USD</span></div>
+  <div class="vn-cell"><span class="vn-k">SJC premium over spot</span><span class="vn-v"><bdi data-vn-k="premium">${pct}</bdi></span><span class="vn-s">Vietnam market price, not the world price</span></div>
+</div>
+<p class="note">This is the price a Vietnamese buyer actually meets: SJC bars trade above the world spot price, and the gap is shown rather than hidden. One luong (tael) = 37.5 g = 10 chi. Source: SJC quotes republished by webgia.com; source update ${vnStamp(v.sourceAt)} Vietnam time, read ${vnStamp(v.readAt)} Vietnam time. The karat table below is the raw world price converted, without the SJC premium.</p>
+<p class="note" data-vn-state>${stateText}</p>
 </section>`;
   };
   const metaRow = L => `<div class="meta-row">
@@ -1614,6 +1650,7 @@ ${c.code !== 'USD' ? `<a class="link-card" href="${url(L, 'dollar-' + slug)}">${
           : (COUNTRY_OVR[slug]?.ar?.desc || `سعر الذهب اليوم ${x.in} ب${curDef} والدولار، مع وقت المصدر وحالة حداثة السعر: سعر غرام عيار 24 و22 و21 و18، وسعر الأونصة والتولة${c.vat ? `، والسعر شامل ضريبة ${c.vat}%` : ''}.`),
         body: `${hero(en ? `Gold Price in ${x.n} Today` : `سعر الذهب اليوم ${x.in}`, en ? `Raw gold price per gram in ${x.cur} (${c.code}) and US dollars` : `سعر غرام الذهب الخام ب${curDef} (${c.code}) والدولار`, L)}
 ${errBox}
+${slug === 'vietnam' ? vnBlock(L) : ''}
 <div class="karat-grid">${KS.map(k => { const link = true; const tag = `a class="karat-card" href="${url(L, `${slug}/gold-${k}k`)}"`;
   return `<${tag}><span class="karat-badge">${en ? k + 'K' : 'عيار ' + k}</span><div class="karat-label"><bdi>${K[k].purity}</bdi></div><div class="k-price">${P(k, 1, opt())}</div>${c.code === 'USD' ? '' : `<div class="k-usd">$${P(k, 1, { cur: 'usd' })}</div>`}<div class="k-unit">${en ? `${c.code} per gram` : `${x.curS} / غرام`}</div></${link ? 'a' : 'div'}>`; }).join('')}</div>
 <div class="meta-row">

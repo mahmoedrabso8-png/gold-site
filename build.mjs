@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import { MARKET_CONFIG, marketTime } from './market-config.mjs';
 import { fetchXAU, fetchXAG } from './price-source.mjs';
 import { fetchDgjg } from './retail-source.mjs';
+import { fetchSjc } from './vn-source.mjs';
 // Name shown beside the update stamp on a market home page. The stamp must name the market's own
 // clock: on 8 Dec the UAE home page printed Cairo time with "بتوقيت القاهرة".
 const ZONE_LABEL={'Asia/Dubai':{ar:'الإمارات',en:'UAE'},'Asia/Riyadh':{ar:'السعودية',en:'Saudi Arabia'},'Africa/Cairo':{ar:'القاهرة',en:'Cairo'}};
@@ -251,7 +252,18 @@ function layout(p, ctx) {
   const headList = COUNTRIES.filter(([c]) => HEAD_CUR.includes(c)).sort((a, b) => HEAD_ORDER(a[0]) - HEAD_ORDER(b[0]));
   if (pageCur && !HEAD_CUR.includes(pageCur)) { const own = COUNTRIES.find(([c]) => c === pageCur); if (own) headList.push(own); }
   const allLabel = en ? 'All countries' : tr ? 'Tüm ülkeler' : L === 'hi' ? 'सभी देश' : L === 'ur' ? 'تمام ممالک' : L === 'id' || L === 'ms' ? 'Semua negara' : L === 'tl' ? 'Lahat ng bansa' : L === 'bn' ? 'সব দেশ' : 'كل الدول';
-  const cselect = `<select id="country" class="ctry" data-all="${url(L, 'countries')}" aria-label="${en ? 'Country' : tr ? 'Ülke' : L === 'hi' ? 'देश' : L === 'ur' ? 'ملک' : L === 'id' ? 'Negara' : L === 'ms' ? 'Negara' : L === 'tl' ? 'Bansa' : L === 'bn' ? 'দেশ' : 'الدولة'}">${headList.map(([c, a, e]) => `<option value="${c}">${L === 'ar' ? a : e}</option>`).join('')}<option value="__all">${allLabel}</option></select>`;
+  // Every market in the header list: the page's own market first, then the Gulf six, then the rest
+  // by name in the page's language. One option per market, so France/Italy/Spain each appear even
+  // though they share EUR; the option value stays the currency the page switch needs.
+  const seenSlug = new Set();
+  const ctryOpts = [];
+  const addOpt = (cur, ar, en, slug) => { if (seenSlug.has(slug)) return; seenSlug.add(slug); ctryOpts.push([cur, ar, en]); };
+  const ownMarket = ctry ? ctx.markets.find(m => m.slug === ctry) : null;
+  if (ownMarket) addOpt(ownMarket.currency, ownMarket.ar, ownMarket.en, ownMarket.slug);
+  for (const [c, a, e] of headList) { const m = ctx.markets.find(x => x.currency === c); addOpt(c, a, e, m ? m.slug : c); }
+  const restMarkets = [...ctx.markets].sort((x, y) => String(L === 'ar' ? x.ar : x.en).localeCompare(String(L === 'ar' ? y.ar : y.en), L === 'ar' ? 'ar' : 'en'));
+  for (const m of restMarkets) addOpt(m.currency, m.ar, m.en, m.slug);
+  const cselect = `<select id="country" class="ctry" data-all="${url(L, 'countries')}" aria-label="${en ? 'Country' : tr ? 'Ülke' : L === 'hi' ? 'देश' : L === 'ur' ? 'ملک' : L === 'id' ? 'Negara' : L === 'ms' ? 'Negara' : L === 'tl' ? 'Bansa' : L === 'bn' ? 'দেশ' : 'الدولة'}">${ctryOpts.map(([c, a, e], i) => `<option value="${c}"${i === 0 && pageCur ? ' selected' : ''}>${L === 'ar' ? a : e}</option>`).join('')}<option value="__all">${allLabel}</option></select>`;
   const altLinks = p.noindex ? '' : p.alts
     ? p.alts.map(([h, u]) => `<link rel="alternate" hreflang="${h}" href="${SITE + u}" />`).join('\n  ')
     : p.alt
@@ -494,6 +506,21 @@ try {
   } catch (e2) { console.warn('retail: no last good read'); }
 }
 ctx.retail = retail ? { ...retail, stale: retailStale } : null;
+// Vietnam SJC market price: same pattern, last good read kept in data/vn-sjc-last.json.
+let vnSjc=null, vnStale=false;
+try {
+  const v = await fetchSjc();
+  vnSjc = v;
+  await fs.writeFile('data/vn-sjc-last.json', JSON.stringify(v, null, 1) + '\n');
+} catch (e) {
+  console.warn('vn sjc failed:', e.message);
+  try {
+    const last = JSON.parse(await fs.readFile('data/vn-sjc-last.json', 'utf8'));
+    if (last && last.sellPerGram > 0) { vnSjc = last; vnStale = true; }
+  } catch (e2) { console.warn('vn sjc: no last good read'); }
+}
+ctx.vnSjc = vnSjc ? { ...vnSjc, stale: vnStale } : null;
+if (vnSjc) console.log('vn SJC sell/g:', vnSjc.sellPerGram, vnStale ? '(last good read)' : '(fresh)');
 if (retail) console.log('retail DGJG 24K:', retail.karats[24], retailStale ? '(last good read)' : '(fresh)');
 ctx.countryHistory = await loadCountryHistory(TODAY);
 fillArticleTokens(ARTICLES, ctx.countryHistory, TODAY);
