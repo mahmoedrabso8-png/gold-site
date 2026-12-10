@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Local tests (card text vs ksa-price-card.mjs, guards, retries, status)
         run: node worker/ksa-price-card/test-local.mjs
