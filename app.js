@@ -8,7 +8,7 @@ const TROY=31.1035;
 const AED=3.6725;              // الدرهم مربوط بالدولار رسمياً
 const NISAB_G=85;              // نصاب الذهب بالغرام (عيار 24)
 const EN=document.documentElement.lang!=='ar';
-const LOCALE=(document.documentElement.lang||'ar')==='ar'?'ar-EG-u-nu-latn':(document.documentElement.lang||'')==='de'?'de-DE':(document.documentElement.lang||'')==='es'?'es-ES':'en-GB';
+const LOCALE=(document.documentElement.lang||'ar')==='ar'?'ar-EG-u-nu-latn':(document.documentElement.lang||'')==='de'?'de-DE':(document.documentElement.lang||'')==='es'?'es-ES':(document.documentElement.lang||'')==='fr'?'fr-FR':'en-GB';
 const T=EN?{
   upd:'Updated',fail:'Could not load live prices — showing last saved price.',
   load:'Loading prices…',yes:'Nisab reached — zakat is due',no:'Below nisab — no zakat due',
@@ -44,7 +44,7 @@ if(library){
   controls.hidden=false;input.addEventListener('input',filter);library.querySelectorAll('[name="article-topic"]').forEach(r=>r.addEventListener('change',filter));library.querySelector('.article-reset').addEventListener('click',()=>{input.value='';library.querySelector('[value="all"]').checked=true;filter();input.focus();});filter();
 }
 const LANG=(document.documentElement.lang||'ar');
-const NUMLOC=LANG==='de'?'de-DE':LANG==='es'?'es-ES':'en-US';
+const NUMLOC=LANG==='de'?'de-DE':LANG==='es'?'es-ES':LANG==='fr'?'fr-FR':'en-US';
 const fmt=(v,d=2)=>new Intl.NumberFormat(NUMLOC,{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const num=id=>{const el=document.getElementById(id);if(!el)return 0;const v=parseFloat(String(el.value).replace(',','.'));return isFinite(v)&&v>0?v:0;};
 const dubaiTime=d=>new Date(d).toLocaleString(LOCALE,{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short',timeZone:document.body.dataset.displayZone||document.body.dataset.marketZone||'Africa/Cairo'});
