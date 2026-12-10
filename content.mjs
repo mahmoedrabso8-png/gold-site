@@ -1289,7 +1289,7 @@ ${links('ar', '')}`,
       noteAr: '',
       noteEn: 'The South African rand floats freely, so the gold price in ZAR moves with both the global price and the exchange rate. South Africa is one of the historic giants of gold mining and the home of the Krugerrand, the 22K investment coin that contains exactly one ounce of pure gold. Krugerrands are zero-rated for VAT, while jewellery carries 15% VAT in the shop price. Everyday jewellery is most often 9K or 18K.',
       faqEn: [
-        ['What is the gold price in South Africa today?', 'The live price per gram in South African rand is shown at the top of this page for 24K, 22K, 21K and 18K, with visible source time and freshness status. It is the raw gold rate without VAT or making charges.'],
+        ['What is the gold price in South Africa today?', 'The live price per gram in South African rand is shown at the top of this page for 24K, 22K, 18K and 14K, with the Krugerrand in rand, plus visible source time and freshness status. It is the metal value only, without VAT, dealer premiums or making charges.'],
         ['What is a Krugerrand?', 'A South African investment coin minted since 1967, made of 22K gold and containing exactly one troy ounce of pure gold. Its value tracks the gold price per ounce shown on this page, plus a small minting premium.'],
         ['Is there VAT on gold in South Africa?', 'Krugerrands and qualifying investment coins are zero-rated for VAT in South Africa. Gold jewellery carries 15% VAT, included in the shop price.']
       ] },
@@ -1606,6 +1606,9 @@ ${links('ar', '')}`,
   // Per-market title/description overrides (Dec 6 2026): tuned to the wording Search Console
   // shows for these markets, scoped to Bahrain and Qatar only so other markets keep their tags.
   const COUNTRY_OVR = {
+    southafrica: { en: {
+      title: 'Gold Price in South Africa Today (ZAR) — 24K, 22K, 18K, 14K and the Krugerrand',
+      desc: 'Live gold price in South Africa today in rand (ZAR) and US dollars: 24K, 22K, 18K and 14K per gram plus the Krugerrand in rand, with the source time.' } },
     singapore: { en: {
       title: 'Gold Price in Singapore Today (SGD) — 24K, 22K, 21K, 18K per Gram',
       desc: 'Gold price in Singapore today per gram in Singapore dollars (SGD) and US dollars: 24K, 22K (916), 21K and 18K, tola and ounce, with the source time.' } },
@@ -1658,11 +1661,21 @@ ${c.code !== 'USD' ? `<a class="link-card" href="${url(L, 'dollar-' + slug)}">${
         title: en ? (COUNTRY_OVR[slug]?.en?.title || c.tEn || `Gold Price in ${x.n} Today (${c.code}) — 24K, 22K, 21K, 18K`) : (COUNTRY_OVR[slug]?.ar?.title || `سعر الذهب اليوم ${x.in} ب${curDef} | عيار 24 و22 و21 و18`),
         desc: en ? (COUNTRY_OVR[slug]?.en?.desc || c.dEn || `Live gold price in ${x.n} today in ${x.cur} (${c.code}) and US dollars: 24K, 22K, 21K and 18K per gram, tola and ounce, with source time${c.vat ? `, incl. ${c.vat}% ${TN}` : ''}.`)
           : (COUNTRY_OVR[slug]?.ar?.desc || `سعر الذهب اليوم ${x.in} ب${curDef} والدولار، مع وقت المصدر وحالة حداثة السعر: سعر غرام عيار 24 و22 و21 و18، وسعر الأونصة والتولة${c.vat ? `، والسعر شامل ضريبة ${c.vat}%` : ''}.`),
-        body: `${hero(en ? `Gold Price in ${x.n} Today` : `سعر الذهب اليوم ${x.in}`, en ? `Raw gold price per gram in ${x.cur} (${c.code}) and US dollars` : `سعر غرام الذهب الخام ب${curDef} (${c.code}) والدولار`, L)}
+        body: `${hero(slug === 'southafrica' && en ? 'Gold price today in South Africa (rand per gram)' : en ? `Gold Price in ${x.n} Today` : `سعر الذهب اليوم ${x.in}`, slug === 'southafrica' && en ? '24K, 22K and 18K gold in rand, calculated from the international gold price (XAU/USD) and the rand exchange rate.' : en ? `Raw gold price per gram in ${x.cur} (${c.code}) and US dollars` : `سعر غرام الذهب الخام ب${curDef} (${c.code}) والدولار`, L)}
 ${errBox}
 ${slug === 'vietnam' ? vnBlock(L) : ''}
+${slug === 'southafrica' && en ? `<section class="card-section"><h2>Gold price in rand per gram</h2><div class="table-wrap"><table class="data-table">
+<thead><tr><th>Karat</th><th>Rand per gram (ZAR)</th><th>US dollars per gram</th></tr></thead>
+<tbody>
+${[[24, '24K (999)'], [22, '22K (916)'], [18, '18K (750)'], [14.04, '14K (585)']].map(([k, label]) => `<tr><td>${label}</td><td class="n">${P(k, 1, opt())}</td><td class="n">$${P(k, 1, { cur: 'usd', d: 2 })}</td></tr>`).join('\n')}
+<tr><td>Krugerrand (1 oz, 22K)</td><td class="n">${P(24, ctx.TROY, opt())}</td><td class="n">$${P(24, ctx.TROY, { cur: 'usd', d: 2 })}</td></tr>
+</tbody></table></div>
+<p class="note">A Krugerrand is 22 karat but contains exactly one troy ounce (31.1035 g) of fine gold, so its metal value follows the 24K ounce price rather than the 22K gram price.</p>
+<p class="note">Krugerrands are zero-rated for VAT; gold bars and foreign bullion coins carry 15%. The prices here are the metal value only, before VAT, dealer premiums and making charges.</p>
+<p class="note">Reference value for the metal, not the price a dealer or jeweller will pay or offer. Gold trades continuously and the rand moves with it.</p>
+</section>` : ''}
 ${mktNote(slug)}
-<div class="karat-grid">${KS.map(k => { const link = true; const tag = `a class="karat-card" href="${url(L, `${slug}/gold-${k}k`)}"`;
+<div class="karat-grid">${(slug === 'southafrica' ? [24, 22, 18] : KS).map(k => { const link = true; const tag = `a class="karat-card" href="${url(L, `${slug}/gold-${k}k`)}"`;
   return `<${tag}><span class="karat-badge">${en ? k + 'K' : 'عيار ' + k}</span><div class="karat-label"><bdi>${K[k].purity}</bdi></div><div class="k-price">${P(k, 1, opt())}</div>${c.code === 'USD' ? '' : `<div class="k-usd">$${P(k, 1, { cur: 'usd' })}</div>`}<div class="k-unit">${en ? `${c.code} per gram` : `${x.curS} / غرام`}</div></${link ? 'a' : 'div'}>`; }).join('')}</div>
 <div class="meta-row">
 <span>${en ? 'Updated' : 'آخر تحديث'}: <strong>${updated(L)}</strong></span>
