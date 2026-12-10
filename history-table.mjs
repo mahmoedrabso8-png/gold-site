@@ -30,8 +30,8 @@ export function historyCommentary(rows, cur, L, karat, live) {
   if (live && live.v > 0) {
     const a = live.v * k, b = last.value * k, d = (a / b - 1) * 100, t = live.at ? String(live.at).slice(0, 16).replace('T', ' ') + ' UTC' : '';
     out += en
-      ? `<p class="note"><strong>Why this table can differ from the price at the top of the page:</strong> the top price is a Gold-API XAU quote (${t}) converted with the open.er-api.com rate, while each table row is a single daily snapshot (XAU and same-day FX, one per date). When this page was built, ${karat}K was ${nf(a)} at the top and ${nf(b)} in the ${last.day} row (${pc(d)}). The gap comes from source and time, not from shop margins.</p>`
-      : `<p class="note"><strong>لماذا قد يختلف الجدول عن السعر أعلى الصفحة:</strong> السعر في أعلى الصفحة سعر الذهب من Gold-API (${t}) محوّلاً بسعر open.er-api.com، أما كل صف في الجدول فلقطة يومية واحدة (سعر الذهب وسعر الصرف في اليوم نفسه). عند بناء الصفحة كان عيار ${karat}: ${nf(a)} أعلى الصفحة و${nf(b)} في صف ${last.day} (${pc(d)}). سبب الفرق اختلاف المصدر والوقت، وليس هوامش المحلات.</p>`;
+      ? `<p class="note"><strong>Why this table can differ from the price at the top of the page:</strong> the top price is a Swissquote XAU/USD quote (${t}) converted with the open.er-api.com rate, while each table row is a single daily snapshot (XAU and same-day FX, one per date). When this page was built, ${karat}K was ${nf(a)} at the top and ${nf(b)} in the ${last.day} row (${pc(d)}). The gap comes from source and time, not from shop margins.</p>`
+      : `<p class="note"><strong>لماذا قد يختلف الجدول عن السعر أعلى الصفحة:</strong> السعر في أعلى الصفحة سعر الذهب من Swissquote (${t}) محوّلاً بسعر open.er-api.com، أما كل صف في الجدول فلقطة يومية واحدة (سعر الذهب وسعر الصرف في اليوم نفسه). عند بناء الصفحة كان عيار ${karat}: ${nf(a)} أعلى الصفحة و${nf(b)} في صف ${last.day} (${pc(d)}). سبب الفرق اختلاف المصدر والوقت، وليس هوامش المحلات.</p>`;
   }
   return `<div class="history-commentary">${out}</div>`;
 }

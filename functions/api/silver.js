@@ -1,4 +1,4 @@
-// /api/gold — سعر XAG/USD لجلب الصفحة نفسه (same-origin، بدون CORS)
+// /api/silver — سعر XAG/USD لجلب الصفحة نفسه (same-origin، بدون CORS)
 // Swissquote هو المصدر الأساسي، وgold-api.com احتياطي. لا مفتاح ولا تخزين.
 // الرد: {price, updatedAt, source, fetchedAt} أو 502 مع سبب الفشل.
 
@@ -22,7 +22,7 @@ async function fromSwissquote(timeout) {
   const p = row && Array.isArray(row.spreadProfilePrices) ? row.spreadProfilePrices[0] : null;
   const bid = +((p && p.bid) || 0);
   const ask = +((p && p.ask) || 0);
-  if (!(bid > 500 && ask > 500 && ask >= bid)) throw new Error('swissquote bad quote');
+  if (!(bid > 5 && ask > 5 && ask >= bid)) throw new Error('swissquote bad quote');
   return { price: +(((bid + ask) / 2).toFixed(3)), source: 'swissquote', updatedAt: new Date().toISOString() };
 }
 
@@ -30,7 +30,7 @@ async function fromGoldApi(timeout) {
   const r = await fetch(GOLD_API, { signal: AbortSignal.timeout(timeout) });
   if (!r.ok) throw new Error('gold-api HTTP ' + r.status);
   const d = await r.json();
-  if (!(d.price > 500)) throw new Error('gold-api bad price');
+  if (!(d.price > 5)) throw new Error('gold-api bad price');
   return { price: +d.price, source: 'gold-api', updatedAt: d.updatedAt || new Date().toISOString() };
 }
 
@@ -44,5 +44,5 @@ export async function onRequestGet() {
       errors.push(String((e && e.message) || e));
     }
   }
-  return new Response(JSON.stringify({ error: 'no gold source', detail: errors }), { status: 502, headers: HEADERS });
+  return new Response(JSON.stringify({ error: 'no silver source', detail: errors }), { status: 502, headers: HEADERS });
 }

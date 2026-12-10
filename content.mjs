@@ -143,14 +143,14 @@ export function pages(ctx) {
 <p>مواضيع ذات صلة: <a href="/gold-24k/">سعر عيار 24</a> · <a href="/gold-bars/">سبائك الذهب</a> · <a href="/silver/">سعر الفضة</a> · <a href="/gcc/">أسعار الذهب في الخليج</a> · <a href="/zakat-calculator/">حاسبة الزكاة</a> · <a href="https://tools.maelumatii.com/calc/vat/">حاسبة الضريبة 5% و15%</a> · <a href="https://www.mawaqitak.tech/">مواقيت الصلاة</a> · <a href="/gold-price-yesterday/">سعر الذهب أمس</a>.</p></div></section>`;
   const sources = L => L === 'en'
     ? `<section class="card-section"><h2>Data source & method</h2><div class="trust-grid">
-<div class="trust-item"><strong>Spot price</strong>Gold-API.com, based on international market prices.</div>
+<div class="trust-item"><strong>Spot price</strong>Swissquote (XAU/USD), based on international market prices.</div>
 <div class="trust-item"><strong>USD/AED</strong>The dirham is officially pegged at 3.6725 per US dollar.</div>
 <div class="trust-item"><strong>Updates</strong>Refreshes every 5 minutes while the page is open and the source responds. Source time and freshness are shown.</div>
 <div class="trust-item"><strong>Formula</strong>(Ounce USD × 3.6725 ÷ 31.1035) × karat purity.</div>
 <div class="trust-item"><strong>Not included</strong>Making charges and VAT. For information only.</div>
 <div class="trust-item"><strong>Corrections</strong>Spotted an error? <a href="/contact/">Contact us</a>.</div></div></section>`
     : `<section class="card-section"><h2>مصدر البيانات وطريقة الحساب</h2><div class="trust-grid">
-<div class="trust-item"><strong>السعر العالمي</strong>Gold-API.com، بناءً على أسعار السوق العالمية للذهب.</div>
+<div class="trust-item"><strong>السعر العالمي</strong>Swissquote (XAU/USD)، بناءً على أسعار السوق العالمية للذهب.</div>
 <div class="trust-item"><strong>الدولار مقابل الدرهم</strong>الدرهم مربوط رسمياً بالدولار عند 3.6725.</div>
 <div class="trust-item"><strong>التحديث</strong>تحديث تلقائي كل 5 دقائق أثناء فتح الصفحة واستجابة المصدر. يظهر وقت المصدر وحالة السعر.</div>
 <div class="trust-item"><strong>المعادلة</strong>(سعر الأونصة بالدولار × 3.6725 ÷ 31.1035) × نسبة العيار.</div>
@@ -329,13 +329,13 @@ ${[['c-pg',en?'Price per gram':'سعر الغرام'],['c-gold',en?'Gold value':
     const assistantFaq = en ? [
       ['Is the gold assistant free?', 'Yes, completely free with no sign-up. It answers instantly in your browser using the same live gold and exchange rates shown across the site.'],
       ['Which countries can I ask about?', 'All 44 countries covered by the site: the UAE, Saudi Arabia, Kuwait, Qatar, Oman, Bahrain, Egypt, India, Pakistan, Bangladesh, Turkey, the USA, UK, Europe, Southeast Asia, Africa, Latin America and more — in each local currency.'],
-      ['Where do the answers come from?', 'Prices are computed from the live international spot price (Gold-API) and current exchange rates (open.er-api.com), the same sources the rest of the site uses. Shop prices add making charges and local taxes.'],
+      ['Where do the answers come from?', 'Prices are computed from the live international spot price (Swissquote) and current exchange rates (open.er-api.com), the same sources the rest of the site uses. Shop prices add making charges and local taxes.'],
       ['Can the assistant give investment advice?', 'No. It explains prices, karats, units and zakat rules and converts currencies, but nothing it says is investment advice.'],
       ['What can I ask besides prices?', 'Karat differences (24K vs 22K vs 21K vs 18K), weight units like tola, ounce, baht, mithqal and tael, gold zakat and nisab, buying tips and making charges, silver prices, and currency conversion.']
     ] : [
       ['هل المساعد مجاني؟', 'نعم، مجاني تماماً وبدون تسجيل. يجيب فوراً داخل متصفحك باستخدام نفس الأسعار الحية للذهب والصرف المعروضة في الموقع.'],
       ['عن أي الدول أستطيع أن أسأل؟', 'كل الدول الـ44 التي يغطيها الموقع: الإمارات والسعودية والكويت وقطر وعُمان والبحرين ومصر والهند وباكستان وبنجلاديش وتركيا وأمريكا وبريطانيا وأوروبا وجنوب شرق آسيا وأفريقيا وأمريكا اللاتينية وغيرها، بكل عملة محلية.'],
-      ['من أين تأتي الإجابات؟', 'تُحسب الأسعار من السعر العالمي المباشر (Gold-API) وأسعار الصرف الحالية (open.er-api.com)، وهي نفس مصادر باقي صفحات الموقع. أسعار المحلات تضيف المصنعية والضرائب المحلية.'],
+      ['من أين تأتي الإجابات؟', 'تُحسب الأسعار من السعر العالمي المباشر (Swissquote) وأسعار الصرف الحالية (open.er-api.com)، وهي نفس مصادر باقي صفحات الموقع. أسعار المحلات تضيف المصنعية والضرائب المحلية.'],
       ['هل يقدم المساعد نصيحة استثمارية؟', 'لا. يشرح الأسعار والعيارات والأوزان وأحكام الزكاة ويحوّل العملات، لكن لا شيء مما يقوله نصيحة استثمارية.'],
       ['بماذا يجيب غير الأسعار؟', 'الفرق بين العيارات (24 و22 و21 و18)، ووحدات الوزن مثل التولة والأونصة والباهت والمثقال والتايل، وزكاة الذهب والنصاب، ونصائح الشراء والمصنعية، وأسعار الفضة، وتحويل العملات.']
     ];
@@ -642,7 +642,7 @@ ${links('ar', '')}` });
 <p><strong>معلوماتي (maelumatii.com)</strong> موقع عربي مستقل متخصص في <strong>أسعار الذهب في الإمارات ودول الخليج</strong> وأسعار صرف الدولار في عدد من الدول، مع الأدوات المالية المرتبطة بها، مثل حاسبة الذهب بالمصنعية والضريبة وحاسبة زكاة الذهب وأسعار السبائك وأرشيف الأسعار اليومي. هدفنا أن يجد الزائر سعراً واضحاً ومحدَّثاً وطريقة حساب مفهومة قبل أن يشتري أو يبيع.</p>
 <p>يدير الموقع ويراجع بياناته <strong>فريق تحرير معلوماتي</strong>. الموقع لا يشتري الذهب ولا يبيعه ولا يفحص نقاء القطع، ولسنا بنكاً أو وسيطاً أو مستشاراً مالياً. نقدّم أيضاً أدلة بالإنجليزية عن السفر بالذهب والنقد، وشراء الذهب والاستثمار فيه، والأسواق والتاريخ؛ والبيانات القانونية والضريبية فيها من صفحات رسمية مذكورة مع تاريخ مراجعتها. تمويل الموقع من الإعلانات عبر Google AdSense. راجع <a href="/terms/">الشروط والأحكام</a> و<a href="/privacy/">سياسة الخصوصية</a>.</p></div></section>
 <section class="card-section"><h2>مصادر البيانات وطريقة الحساب</h2><div class="prose">
-<p>نحصل على سعر الأونصة العالمي بالدولار من <strong>Gold-API.com</strong>، ونحوّله إلى الدرهم بسعر الربط الرسمي <strong>3.6725</strong> درهم للدولار، ثم نقسمه على 31.1035 (غرامات الأونصة) لنحصل على سعر غرام عيار 24، ونضربه في نسبة كل عيار.</p>
+<p>نحصل على سعر الأونصة العالمي بالدولار من <strong>Swissquote (XAU/USD)</strong>، ونحوّله إلى الدرهم بسعر الربط الرسمي <strong>3.6725</strong> درهم للدولار، ثم نقسمه على 31.1035 (غرامات الأونصة) لنحصل على سعر غرام عيار 24، ونضربه في نسبة كل عيار.</p>
 <p>تُحدّث الصفحة المفتوحة السعر تلقائياً كل 5 دقائق عند استجابة المصدر. يظهر وقت المصدر وحالة حداثة السعر؛ وقد يتأخر المصدر أو يتوقف. الأرشيف أسعار يومية محفوظة، ولا تعمل الصفحة المغلقة كخدمة تحديث خلفية.</p></div></section>
 <section class="card-section"><h2>مواقعنا الأخرى</h2><div class="prose"><p>إلى جانب أسعار الذهب نشغّل ثلاثة مواقع مستقلة على نطاقنا: <a href="https://jobs.maelumatii.com/">وظائف الخليج</a> لإعلانات الوظائف في دول الخليج، و<a href="https://mobiles.maelumatii.com/">أسعار الموبايلات</a> لمقارنة أسعار الهواتف بين المتاجر، و<a href="https://tools.maelumatii.com/">تجاه</a> لمواقيت الصلاة ومحولات العملات وحاسبات الخليج.</p></div></section>
 <section class="card-section"><h2>سياسة التحرير والتصحيح</h2><div class="prose">
@@ -672,7 +672,7 @@ ${links('ar', '')}` });
 <p>نستخدم <strong>Google AdSense</strong> لعرض الإعلانات. تستخدم Google وشركاؤها ملفات تعريف الارتباط (Cookies) لعرض إعلانات بناءً على زياراتك السابقة لهذا الموقع ومواقع أخرى. يتيح ملف تعريف الارتباط الخاص بالإعلانات لـ Google وشركائها عرض الإعلانات لك بناءً على زياراتك.</p>
 <p>يمكنك إيقاف الإعلانات المخصصة من <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">إعدادات الإعلانات في Google</a>، والاطلاع على <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">كيف تستخدم Google البيانات</a>. كما يمكنك إيقاف ملفات تعريف الارتباط من إعدادات متصفحك.</p>
 <h2>خدمات خارجية</h2>
-<p>نجلب أسعار الذهب من Gold-API.com ونحفظ الأسعار (وليس بيانات الزوار) في قاعدة بيانات Supabase. ونستخدم خطوط Google Fonts، وتتم استضافة الموقع على Cloudflare التي قد تسجّل بيانات تقنية مثل عنوان IP لأغراض الأمان.</p>
+<p>نجلب أسعار الذهب من Swissquote (XAU/USD) ونحفظ الأسعار (وليس بيانات الزوار) في قاعدة بيانات Supabase. ونستخدم خطوط Google Fonts، وتتم استضافة الموقع على Cloudflare التي قد تسجّل بيانات تقنية مثل عنوان IP لأغراض الأمان.</p>
 <h2>تنبيهات الأسعار على الجهاز</h2><p>إذا حفظت هدفاً لسعر الذهب، يُحفظ في التخزين المحلي لهذا المتصفح ولا يُرفع إلى خادمنا أو يتزامن مع أجهزة أخرى. يمكنك حذفه من صفحة التنبيهات أو بمسح بيانات الموقع. إشعارات المتصفح اختيارية وتتطلب إذنك؛ تظل التنبيهات مرتبطة بفتح الموقع ولا تعمل كمراسلات تليجرام أو بريد.</p>
 <h2>محفظة الذهب المحلية</h2><p>تُحفظ عمليات الشراء التي تدخلها في محفظة الذهب داخل التخزين المحلي لهذا المتصفح، بما فيها التاريخ والوزن والعيار وسعر الشراء والمصنعية والرسوم والاسم المختصر الاختياري. لا ترسل أداة المحفظة السجل إلى خادم أو تزامنه مع أجهزة أخرى. يستطيع مستخدم ملف المتصفح نفسه رؤيته؛ التخزين ونسخة JSON المصدرة غير مشفرين. يمكنك حذف العمليات أو السجل كله من صفحة المحفظة. قد يضيع السجل عند مسح بيانات الموقع؛ احتفظ بنسخة احتياطية آمنة. لا تدخل بيانات حساسة في الاسم المختصر. لا يعني التخزين المحلي أن الخدمات الخارجية المذكورة في هذه السياسة لا تعمل في الصفحة.</p><h2>الأطفال</h2><p>الموقع غير موجّه للأطفال دون 13 عاماً ولا نجمع بياناتهم عن قصد.</p>
 <h2>التواصل</h2><p>لأي سؤال عن الخصوصية: <a class="em-obf" data-u="zza570310" data-d="gmail.com" href="/contact/">zza570310 [at] gmail [dot] com</a>.</p>
@@ -689,7 +689,7 @@ ${links('ar', '')}` });
 <p><strong>Maelumatii (maelumatii.com)</strong> is an independent website, run by the Maelumatii editorial team. It shows gold prices per gram by karat for the UAE and other Gulf markets, dollar exchange rates for a range of countries, calculators for making charges, VAT, zakat and gold bars, and an archive of daily prices. The Arabic site is the main edition. The English site adds guides on travelling with gold and cash, buying and investing in gold, and gold markets and history.</p>
 <p>We do not buy, sell or store gold, we do not test the purity of jewellery, and we are not a bank, broker or financial adviser.</p></div></section>
 <section class="card-section"><h2>Where the numbers come from</h2><div class="prose">
-<p>The world gold price in US dollars per ounce comes from Gold-API.com. For UAE prices we convert it to dirhams at the official peg of 3.6725 AED per US dollar, divide by 31.1035 (grams per troy ounce) to get the 24k gram price, and multiply by each karat's purity share. Exchange-rate pages use open.er-api.com. Each page shows the source time and whether the price is fresh or stale. Prices are for raw gold. They do not include making charges, VAT or a shop's margin, so a shop quote will differ.</p></div></section>
+<p>The world gold price in US dollars per ounce comes from Swissquote (XAU/USD). For UAE prices we convert it to dirhams at the official peg of 3.6725 AED per US dollar, divide by 31.1035 (grams per troy ounce) to get the 24k gram price, and multiply by each karat's purity share. Exchange-rate pages use open.er-api.com. Each page shows the source time and whether the price is fresh or stale. Prices are for raw gold. They do not include making charges, VAT or a shop's margin, so a shop quote will differ.</p></div></section>
 <section class="card-section"><h2>How guides are written</h2><div class="prose">
 <ul><li>Legal, tax and customs statements are taken from official government or regulator pages. The sources are listed at the end of each guide with the date we checked them.</li><li>Figures that change over time are stated with their date and source, not as live prices.</li><li>Where we could not find an official source for a point, the guide says it is not covered.</li><li>Guides explain how things work. They do not predict prices or promise returns.</li></ul></div></section>
 <section class="card-section"><h2>Our other sites</h2><div class="prose"><p>Besides gold prices we run three independent sites on our domain: <a href="https://jobs.maelumatii.com/">Gulf jobs</a> for job listings in the Gulf, <a href="https://mobiles.maelumatii.com/">phone prices</a> (Arabic) comparing handset prices across shops, and <a href="https://tools.maelumatii.com/">Tijah</a> (Arabic) for prayer times, currency converters and Gulf calculators.</p></div></section>
@@ -703,7 +703,7 @@ ${links('ar', '')}` });
     schema: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'المنهجية والمصادر', url: ctx.SITE + '/methodology/' }],
     body: `<div class="hero"><h1>المنهجية والمصادر</h1><p class="hero-sub">كيف تُحسب الأرقام، ومن أين تأتي، وما الذي لا تعنيه</p></div>
 <section class="card-section"><h2>سعر الذهب</h2><div class="prose">
-<p>نأخذ سعر الأونصة العالمي بالدولار من <strong>Gold-API.com</strong>. لحساب غرام عيار 24 نقسم سعر الأونصة على <strong>31.1035</strong> (عدد غرامات الأونصة التروية). ثم نضرب الناتج في نسبة كل عيار: 22/24 و21/24 و18/24 وهكذا.</p>
+<p>نأخذ سعر الأونصة العالمي بالدولار من <strong>Swissquote (XAU/USD)</strong>. لحساب غرام عيار 24 نقسم سعر الأونصة على <strong>31.1035</strong> (عدد غرامات الأونصة التروية). ثم نضرب الناتج في نسبة كل عيار: 22/24 و21/24 و18/24 وهكذا.</p>
 <p>في الإمارات نحوّل الدولار إلى الدرهم بسعر الربط الرسمي <strong>3.6725</strong>. في الدول الأخرى نستخدم سعر صرف مرجعياً من <strong>open.er-api.com</strong> ونعرض وقته. هذا سعر مرجعي وليس سعر البنك أو شركة الصرافة.</p></div></section>
 <section class="card-section"><h2>ما الذي لا يشمله السعر</h2><div class="prose">
 <ul><li>السعر للذهب الخام حسابياً. لا يشمل المصنعية ولا ضريبة القيمة المضافة ولا رسوم الدمغ.</li><li>سعر المحل أو الصائغ قد يختلف عن السعر المحسوب هنا، ولا نعرض أسعار تجار بعينهم.</li><li>الأرقام للاطلاع فقط وليست نصيحة استثمارية.</li></ul></div></section>
@@ -738,7 +738,7 @@ ${links('ar', '')}` });
     schema: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Methodology and sources', url: ctx.SITE + '/en/methodology/' }],
     body: `<div class="hero"><h1>Methodology and sources</h1><p class="hero-sub">How the numbers are calculated, where they come from, and what they do not mean</p></div>
 <section class="card-section"><h2>Gold price</h2><div class="prose">
-<p>The world gold price in US dollars per ounce comes from <strong>Gold-API.com</strong>. We divide it by <strong>31.1035</strong> (grams in a troy ounce) for the 24k gram price, then multiply by each karat's share: 22/24, 21/24, 18/24 and so on.</p>
+<p>The world gold price in US dollars per ounce comes from <strong>Swissquote (XAU/USD)</strong>. We divide it by <strong>31.1035</strong> (grams in a troy ounce) for the 24k gram price, then multiply by each karat's share: 22/24, 21/24, 18/24 and so on.</p>
 <p>For the UAE we convert dollars to dirhams at the official peg of <strong>3.6725</strong>. For other countries we use a reference exchange rate from <strong>open.er-api.com</strong> and show its time. It is a reference rate, not a bank or exchange-house rate.</p></div></section>
 <section class="card-section"><h2>What the price does not include</h2><div class="prose">
 <ul><li>It is the calculated raw-gold price. It excludes making charges, VAT and hallmarking fees.</li><li>A jeweller's price can differ from the calculated price. We do not show prices from named dealers.</li><li>The figures are for information only, not investment advice.</li></ul></div></section>
@@ -789,7 +789,7 @@ ${links('ar', '')}` });
 <h2>Advertising and cookies</h2>
 <p>We use <strong>Google AdSense</strong> to show ads. Google and its partners use cookies to show ads based on your earlier visits to this and other sites. You can turn off personalised ads in <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">Google Ads Settings</a>, read <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">how Google uses data from partner sites</a>, or block cookies in your browser settings.</p>
 <h2>Third-party services</h2>
-<p>We fetch gold prices from Gold-API.com and exchange rates from open.er-api.com. We store prices, not visitor data, in a Supabase database. We use Google Fonts. The site is hosted on Cloudflare, which may log technical data such as your IP address for security.</p>
+<p>We fetch gold prices from Swissquote (XAU/USD) and exchange rates from open.er-api.com. We store prices, not visitor data, in a Supabase database. We use Google Fonts. The site is hosted on Cloudflare, which may log technical data such as your IP address for security.</p>
 <h2>Price alerts, notifications and the local portfolio</h2>
 <p>If you save a price target, it is stored in this browser's local storage and is not uploaded or synced. Browser notifications are optional and need your permission. Purchases you enter in the gold portfolio tool stay in this browser's local storage. They are not encrypted, and the exported JSON copy is not encrypted either. You can delete entries from the tool or clear the site data. Do not enter sensitive details in the short name field.</p>
 <h2>Children</h2>

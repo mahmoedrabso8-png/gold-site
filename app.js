@@ -374,7 +374,7 @@ fxToolUpdate();setInterval(fxToolUpdate,30000);
 
 function meltToolUpdate(){
  const tool=$('#melt-tool');if(!tool)return;const cur=tool.dataset.meltCur,ref=goldSpotRef(G,cur);$('#mv-reference').disabled=ref==null;
- const n=$('[data-melt-ref]');if(n)n.textContent=ref==null?(EN?'Reference spot unavailable or stale. Enter a spot price from your own source.':'Reference unavailable.'):('Reference spot (Gold-API XAU, '+cur+' per troy ounce): '+fmt(ref,2)+' · '+(priceState(G).state)+'. Not a dealer price.');
+ const n=$('[data-melt-ref]');if(n)n.textContent=ref==null?(EN?'Reference spot unavailable or stale. Enter a spot price from your own source.':'Reference unavailable.'):('Reference spot (Swissquote XAU/USD, '+cur+' per troy ounce): '+fmt(ref,2)+' · '+(priceState(G).state)+'. Not a dealer price.');
 }
 const meltForm=$('#melt-form');
 if(meltForm){
@@ -391,7 +391,7 @@ meltToolUpdate();setInterval(meltToolUpdate,30000);
 
 const pbForm=$('#pb-form');
 if(pbForm){
- const cur=()=>$('#pb-cur').value,upd=()=>{const r=goldSpotRef(G,cur());$('#pb-reference').disabled=r==null;const n=$('[data-pb-ref]');if(n)n.textContent=r==null?'Reference spot unavailable or stale for this currency. Enter your own spot.':'Reference spot (Gold-API XAU, '+cur()+' per troy ounce): '+fmt(r,2)+' · '+priceState(G).state+'. Not a dealer price.';};
+ const cur=()=>$('#pb-cur').value,upd=()=>{const r=goldSpotRef(G,cur());$('#pb-reference').disabled=r==null;const n=$('[data-pb-ref]');if(n)n.textContent=r==null?'Reference spot unavailable or stale for this currency. Enter your own spot.':'Reference spot (Swissquote XAU/USD, '+cur()+' per troy ounce): '+fmt(r,2)+' · '+priceState(G).state+'. Not a dealer price.';};
  $('#pb-cur').addEventListener('change',upd);
  $('#pb-reference').addEventListener('click',()=>{const r=goldSpotRef(G,cur());if(r==null){upd();return;}$('#pb-spot').value=r.toFixed(2);$('#pb-status').textContent='Reference copied. Check it against your own source.';});
  pbForm.addEventListener('submit',e=>{e.preventDefault();try{const v=id=>{const x=$('#pb-'+id).value.trim();return x===''?NaN:Number(x)},r=premiumBreakeven({price:v('price'),weight:v('weight'),unit:$('#pb-unit').value,fineness:v('fine'),spot:v('spot'),sellPct:v('sell')}),c=cur(),sg=x=>(x>0?'+':'')+fmt(x,2)+'%';

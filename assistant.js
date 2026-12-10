@@ -1,5 +1,5 @@
 /* مساعد الذهب — محرك إجابات يعمل بالكامل داخل المتصفح (بدون خادم وبدون مفاتيح)
-   يجيب عن أسعار الذهب والعملات من الأسعار الحية (Gold-API + open.er-api) */
+   يجيب عن أسعار الذهب والعملات من الأسعار الحية (Swissquote + open.er-api) */
 (function () {
 'use strict';
 const AR = document.documentElement.lang === 'ar';
@@ -138,8 +138,8 @@ const g24 = code => G24_USD && FX[code] ? G24_USD * FX[code] : null;
 const fmt = (v, d = 2) => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 const bdi = (v, d) => `<bdi>${fmt(v, d)}</bdi>`;
 const srcLine = () => AR
-  ? `<span class="chat-src">السعر المرجعي: Gold-API.com${PRICE_AT ? ' · ' + new Date(PRICE_AT).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dubai' }) + ' بتوقيت دبي' : ''} — للاطلاع فقط وليس نصيحة استثمارية. المحلات تضيف المصنعية والضريبة.</span>`
-  : `<span class="chat-src">Reference quote: Gold-API.com${PRICE_AT ? ' · ' + new Date(PRICE_AT).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dubai' }) + ' Dubai time' : ''} — information only, not investment advice. Shops add making charges and tax.</span>`;
+  ? `<span class="chat-src">السعر المرجعي: Swissquote (XAU/USD)${PRICE_AT ? ' · ' + new Date(PRICE_AT).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dubai' }) + ' بتوقيت دبي' : ''} — للاطلاع فقط وليس نصيحة استثمارية. المحلات تضيف المصنعية والضريبة.</span>`
+  : `<span class="chat-src">Reference quote: Swissquote (XAU/USD)${PRICE_AT ? ' · ' + new Date(PRICE_AT).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dubai' }) + ' Dubai time' : ''} — information only, not investment advice. Shops add making charges and tax.</span>`;
 const link = (href, t) => `<a href="${href}">${t}</a>`;
 
 function priceRows(code, dec, weight, karat) {
