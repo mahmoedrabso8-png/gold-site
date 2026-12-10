@@ -41,6 +41,7 @@ export function deEsPages(ctx) {
   const de = {
     lang: 'de',
     slug: 'goldpreis',
+    ctry: 'germany',
     alt: false,
     usesFx: true,
     lastmod: TODAY,
@@ -82,6 +83,7 @@ ${DE_ROWS.map(([k, label]) => `<tr><td>${label}</td><td class="n">${eur(k)}</td>
   const es = {
     lang: 'es',
     slug: 'precio-del-oro',
+    ctry: 'spain',
     alt: false,
     usesFx: true,
     lastmod: TODAY,
