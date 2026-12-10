@@ -8,6 +8,7 @@ import { deEsPages, deEsKaratPages, linkDeEsAlternates } from './de-es-content.m
 import { frPages, linkFrAlternates } from './fr-content.mjs';
 import { ptPages, linkPtAlternates } from './pt-content.mjs';
 import { jaPages, linkJaAlternates } from './ja-content.mjs';
+import { koPages, linkKoAlternates } from './ko-content.mjs';
 import { ukPages } from './uk-content.mjs';
 import { usPages, premiumPages } from './us-content.mjs';
 import { egpPages } from './currency-content.mjs';
@@ -28,7 +29,7 @@ import { ARTICLES, ARTICLES_EN } from './articles.mjs';
 
 export function pages(ctx) {
   const { P, FXD, updated, chg, daily, fmt, url, TODAY } = ctx;
-  const out = [...egpPages(ctx), ...fxPairPages(ctx), ...transferPages(ctx), ...usPages(ctx), ...premiumPages(ctx), ...ukPages(ctx), ...dePages(ctx), ...deEsPages(ctx), ...deEsKaratPages(ctx), ...frPages(ctx), ...ptPages(ctx), ...jaPages(ctx), ...historyPages(ctx), ...travelPages(ctx), ...seoPages(ctx), ...silverCountryPages(ctx), ...quoteToolPages(ctx), ...portfolioPages(ctx), ...priceAlertPages(ctx), ...resalePages(ctx), ...weightPages()];
+  const out = [...egpPages(ctx), ...fxPairPages(ctx), ...transferPages(ctx), ...usPages(ctx), ...premiumPages(ctx), ...ukPages(ctx), ...dePages(ctx), ...deEsPages(ctx), ...deEsKaratPages(ctx), ...frPages(ctx), ...ptPages(ctx), ...jaPages(ctx), ...koPages(ctx), ...historyPages(ctx), ...travelPages(ctx), ...seoPages(ctx), ...silverCountryPages(ctx), ...quoteToolPages(ctx), ...portfolioPages(ctx), ...priceAlertPages(ctx), ...resalePages(ctx), ...weightPages()];
   const px = k => ctx.g24 ? fmt(ctx.g24 * k / 24) : null;   // سعر الغرام لإدراجه في العناوين
   const pTxt = (k, o = {}) => { const s = P(k, 1, o).replace(/<[^>]+>/g, '').trim(); return s && s !== '—' ? s : null; };
 
@@ -1845,6 +1846,14 @@ ${HUB_GCC.map(([s, cur, d, an, enn, curS, vat]) => `<tr><td><a href="${url(L, s)
 </tbody></table></div><p class="note">${en ? 'Raw gold price per gram in each local currency, before making charges. VAT is shown where the country applies it; the country page says what it covers.' : 'سعر غرام الذهب الخام بالعملة المحلية قبل المصنعية. الضريبة معروضة حيث تُطبَّق، وصفحة الدولة توضح ما تشمله.'}</p></section>
 
 <section class="card-section"><h2>${en ? 'All markets we cover' : 'كل الأسواق التي نغطيها'}</h2><div class="links-grid">${items.map(([s, n]) => `<a class="link-card" href="${url(L, s)}">${en ? `Gold price in ${n}` : `سعر الذهب في ${n}`}</a>`).join('')}</div></section>
+<section class="card-section"><h2>${en ? 'Gold price in other languages' : 'سعر الذهب بلغات أخرى'}</h2><div class="links-grid">
+<a class="link-card" href="/de/goldpreis/">Goldpreis heute (Deutsch)<span>Deutschland</span></a>
+<a class="link-card" href="/es/precio-del-oro/">Precio del oro hoy (Español)<span>España</span></a>
+<a class="link-card" href="/fr/cours-de-l-or/">Cours de l'or aujourd'hui (Français)<span>France</span></a>
+<a class="link-card" href="/pt/cotacao-do-ouro/">Cotação do ouro hoje (Português)<span>Brasil</span></a>
+<a class="link-card" href="/ja/kinka/">今日の金価格 (日本語)<span>日本</span></a>
+<a class="link-card" href="/ko/geumsise/">오늘의 금시세 (한국어)<span>대한민국</span></a>
+</div></section>
 <section class="card-section"><h2>${en ? 'How to read these prices' : 'كيف تقرأ هذه الأسعار'}</h2><div class="prose">
 <p>${en ? 'Every country page shows the same global gold price converted into that country\'s currency, with the source time and a freshness status. What changes between markets is the currency, the tax treatment and the making charge a shop adds.' : 'كل صفحة دولة تعرض سعر الذهب العالمي نفسه محوَّلاً إلى عملة تلك الدولة، مع وقت المصدر وحالة الحداثة. الذي يختلف بين الأسواق هو العملة والمعاملة الضريبية والمصنعية التي يضيفها المتجر.'}</p>
 <p>${en ? 'Prices here are the raw metal reference, not a shop quote, and no tax is inferred from the karat alone.' : 'الأسعار هنا مرجع للذهب الخام وليست عرض متجر، ولا نستنتج الضريبة من العيار وحده.'}</p></div></section>`,
@@ -2604,7 +2613,7 @@ Promise.all([fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'}).then
       p.body=p.body.replace('</section>','</section>'+guide);
     }
   }
-  const finalOut = linkJaAlternates(linkPtAlternates(linkFrAlternates(linkDeEsAlternates(out))));
+  const finalOut = linkKoAlternates(linkJaAlternates(linkPtAlternates(linkFrAlternates(linkDeEsAlternates(out)))));
   // Static language switch on the two English market pages that now have a de/es sibling.
   for (const p of finalOut) {
     if (p.lang !== 'en') continue;
