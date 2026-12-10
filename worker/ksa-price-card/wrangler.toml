@@ -2,9 +2,11 @@ name = "ksa-price-card"
 main = "index.mjs"
 compatibility_date = "2026-12-01"
 
-# DRY_RUN=1 builds and records the card but sends nothing. Flip to "0" to post.
+# DRY_RUN=1 builds and records the card but sends nothing. DRY_RUN=0 posts to @uaejobsss.
+# Set to "0" on the parent's instruction of 10 Dec 2026: the Worker's own 13:00 Riyadh fire is the
+# proof, and no extra card is posted to the channel for the sake of a test.
 [vars]
-DRY_RUN = "1"
+DRY_RUN = "0"
 
 [triggers]
 # 13:00, 13:20 and 13:45 Riyadh (Riyadh is UTC+3 all year). The first fire is the one expected to

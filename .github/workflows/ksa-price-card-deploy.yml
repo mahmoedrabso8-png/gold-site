@@ -10,6 +10,9 @@ name: KSA price card Worker deploy
 #
 # The local tests run first and gate the deploy: if the Worker's card text stops matching
 # ksa-price-card.mjs, or a guard stops refusing, nothing is deployed.
+#
+# Order matters: the secret can only be created once the script exists, so the deploy comes first.
+# Run 1 (48529193783) failed on exactly that, before the script had ever been uploaded.
 
 on:
   workflow_dispatch:
@@ -29,6 +32,13 @@ jobs:
       - name: Local tests (card text vs ksa-price-card.mjs, guards, retries, status)
         run: node worker/ksa-price-card/test-local.mjs
 
+      - name: Deploy (creates the script, its crons and the Durable Object)
+        working-directory: worker/ksa-price-card
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@latest deploy
+
       - name: Put the bot token in as a Worker secret
         working-directory: worker/ksa-price-card
         env:
@@ -38,11 +48,33 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${BOT_TOKEN:-}" ]; then echo "::error::neither KSA_DEALS_BOT_TOKEN nor TELEGRAM_BOT_TOKEN is set"; exit 1; fi
-          printf '%s' "$BOT_TOKEN" | npx --yes wrangler@3.114.0 secret put KSA_DEALS_BOT_TOKEN
+          printf '%s' "$BOT_TOKEN" | npx --yes wrangler@latest secret put KSA_DEALS_BOT_TOKEN
+          echo "== the token is a live bot =="
+          curl -s "https://api.telegram.org/bot$BOT_TOKEN/getMe" | jq -c '{ok, username: .result.username, id: .result.id}'
 
-      - name: Deploy
-        working-directory: worker/ksa-price-card
+      - name: Prove it (crons as Cloudflare lists them, then /status)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@3.114.0 deploy
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          echo "== cron triggers as Cloudflare lists them =="
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/workers/scripts/ksa-price-card/schedules" \
+            | tee /tmp/sched.json | jq -c '{success, crons: [.result.schedules[]?.cron]}'
+          echo "== workers.dev subdomain =="
+          SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/workers/subdomain" | jq -r '.result.subdomain // empty')
+          echo "subdomain: ${SUB:-<none>}"
+          if [ -n "$SUB" ]; then
+            echo "== /status =="
+            for i in 1 2 3 4 5 6; do
+              code=$(curl -s -o /tmp/status.json -w '%{http_code}' "https://ksa-price-card.$SUB.workers.dev/status" || true)
+              echo "attempt $i: http $code"
+              if [ "$code" = "200" ]; then head -c 3000 /tmp/status.json; echo; break; fi
+              sleep 10
+            done
+            echo "== /preview (builds the card, sends nothing) =="
+            curl -s "https://ksa-price-card.$SUB.workers.dev/preview" | head -c 2000; echo
+          else
+            echo "::warning::this account has no workers.dev subdomain, so /status is not reachable over HTTP"
+          fi
