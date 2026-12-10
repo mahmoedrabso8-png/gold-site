@@ -1,3 +1,4 @@
+import { retailBand } from './retail-source.mjs';
 import { travelPages, TRAVEL_CATALOG } from './travel-content.mjs';
 import { seoPages, SEO_CATALOG } from './seo-content.mjs';
 import { historyPages } from './history-content.mjs';
@@ -105,6 +106,38 @@ export function pages(ctx) {
   <div class="k-price">${P(k)}</div>
   <div class="k-usd">$${P(k, 1, { cur: 'usd' })}</div>
   <div class="k-unit">${L === 'en' ? 'AED per gram' : 'درهم / غرام'}</div></a>`).join('')}</div>`;
+  // ── سعر التجزئة المقترح (DGJG) — سطر منفصل عن سعر الذهب الخام ──
+  const RK = [24, 22, 21, 18, 14];
+  const pad2 = n => String(n).padStart(2, '0');
+  const dubaiStamp = iso => {
+    const t = Date.parse(iso);
+    if (!Number.isFinite(t)) return '—';
+    const d = new Date(t + 4 * 3600000);
+    return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+  };
+  const retailLine = L => {
+    if (L !== 'ar' && L !== 'en') return '';
+    const r = ctx.retail;
+    if (!r || !r.karats || !(r.karats[24] > 0)) return '';
+    const en = L === 'en';
+    const band = retailBand(r.karats[24], Number(ctx.g24) || 0);
+    const state = r.stale ? 'stale' : (band.inBand ? 'live' : 'delayed');
+    const chips = RK.filter(k => r.karats[k] > 0).map(k => `<div class="retail-chip"><span class="rc-k">${en ? k + 'K' : 'عيار ' + k}</span><span class="rc-v"><bdi data-retail-k="${k}">${Number(r.karats[k]).toFixed(2)}</bdi> <span class="rc-u">${en ? 'AED/g' : 'د.إ/غرام'}</span></span></div>`).join('');
+    const stamp = dubaiStamp(r.readAt);
+    const stateText = state === 'live'
+      ? (en ? `State: current · read ${stamp} (Dubai)` : `الحالة: حديثة · قُرئت ${stamp} (دبي)`)
+      : state === 'delayed'
+        ? (en ? `State: delayed · last read ${stamp} (Dubai)` : `الحالة: متأخرة · آخر قراءة ${stamp} (دبي)`)
+        : (en ? `State: last saved read · ${stamp} (Dubai)` : `الحالة: آخر قراءة محفوظة · ${stamp} (دبي)`);
+    const bandText = band.ratio == null ? '' : (en ? `Retail 24K vs raw spot: ${((band.ratio - 1) * 100).toFixed(2)}% (expected 1.5%–3.5%)` : `فارق التجزئة عن سعر الذهب الخام: ${((band.ratio - 1) * 100).toFixed(2)}% (المتوقع 1.5%–3.5%)`);
+    return `<section class="card-section retail-block" data-retail data-state="${state}" data-read-at="${r.readAt}">
+<h2>${en ? 'Suggested retail price — Dubai Jewellery Group' : 'سعر التجزئة المقترح — مجموعة دبي للذهب والمجوهرات'}</h2>
+<div class="retail-chips">${chips}</div>
+<p class="note" data-retail-note>${en ? 'Suggested retail price published by DGJG (dubaicityofgold.com). It is not the spot price and it is a separate line: the raw gold figures on this page are not derived from it.' : 'سعر تجزئة مقترح منشور من DGJG (dubaicityofgold.com)، وليس سعر السوق الفوري، وهو سطر منفصل تماماً: أرقام الذهب الخام في هذه الصفحة لا تُحسب منه.'}</p>
+<p class="note" data-retail-state>${stateText}</p>
+<p class="note" data-retail-band>${bandText}</p>
+</section>`;
+  };
   const metaRow = L => `<div class="meta-row">
   <span>${L === 'en' ? 'Updated' : 'آخر تحديث'}: <strong>${updated(L)}</strong> ${L === 'en' ? '(Dubai)' : '(بتوقيت دبي)'}</span>
   <span>${L === 'en' ? 'Ounce' : 'الأونصة'}: <strong>${P(24, ctx.TROY)} AED</strong> · <strong>$${P(24, ctx.TROY, { cur: 'usd' })}</strong></span>
@@ -173,7 +206,7 @@ export function pages(ctx) {
     title: px(21) && px(24) ? `سعر الذهب اليوم في الإمارات: عيار 21 (${px(21)} د.إ) وعيار 24 (${px(24)} د.إ)` : 'سعر الذهب اليوم في الإمارات بالدرهم | عيار 24 و22 و21 و18',
     desc: px(21) && px(24) ? `سعر الذهب اليوم في الإمارات ودبي: عيار 21 بـ ${px(21)} درهم، عيار 24 بـ ${px(24)} درهم، عيار 22 بـ ${px(22)} درهم، عيار 18 بـ ${px(18)} درهم للغرام. تحديث مباشر مع الأونصة والسبائك والحاسبة.` : 'سعر الذهب اليوم في الإمارات ودبي بالدرهم لعيار 24 و22 و21 و18 للغرام. وقت المصدر وحالة السعر، مع الأونصة والسبائك والحاسبة.',
     body: `${hero('سعر الذهب اليوم في الإمارات بالدرهم', 'سعر غرام الذهب الخام لعيار 24 و22 و21 و18 بالدرهم الإماراتي والدولار', 'ar')}
-${errBox}${karatCards('ar')}${metaRow('ar')}
+${errBox}${karatCards('ar')}${retailLine('ar')}${metaRow('ar')}
 ${bullionStrip('ar',ctx)}
 ${homeTools('ar',ctx)}
 <section class="card-section"><h2>جدول أسعار الذهب في الإمارات اليوم</h2><div class="table-wrap"><table class="data-table">
@@ -213,7 +246,7 @@ ${sources('ar')}`,
     title: px(24) && px(22) ? `UAE Gold Rate Today: 24K (${px(24)} AED) · 22K (${px(22)} AED) · 21K & 18K` : 'Gold Rate in UAE Today (AED): 24K, 22K, 21K, 18K per Gram',
     desc: px(24) && px(22) ? `Live UAE & Dubai gold rate today: 24K is ${px(24)} AED, 22K is ${px(22)} AED, 21K is ${px(21)} AED, and 18K is ${px(18)} AED per gram, plus tola, ounce, bars and making-charge calculator.` : 'Today\'s gold rate in the UAE and Dubai in AED, with source time: 24K, 22K, 21K and 18K per gram, tola and ounce, plus gold bar prices and a gold calculator.',
     body: `${hero('Gold Rate in UAE Today', '24K, 22K, 21K and 18K gold price per gram in UAE dirhams (AED) and US dollars', 'en')}
-${errBox}${karatCards('en')}${metaRow('en')}
+${errBox}${karatCards('en')}${retailLine('en')}${metaRow('en')}
 ${bullionStrip('en',ctx)}
 ${homeTools('en',ctx)}
 <section class="card-section"><h2>UAE gold price table today</h2><div class="table-wrap"><table class="data-table">
@@ -263,6 +296,7 @@ ${errBox}
 <div class="big-price"><div class="u">${en ? `${k}K — price per gram` : `سعر غرام عيار ${k}`}</div><div class="v">${P(k)} <span style="font-size:.45em">AED</span></div><div class="s">≈ $${P(k, 1, { cur: 'usd' })} USD</div><div class="s">${en ? 'Global gold price converted to AED, not a shop price' : 'سعر الذهب العالمي محوّلًا للدرهم، وليس سعر المحل'}</div>${chg}
 <div class="note">${en ? 'Updated' : 'آخر تحديث'}: ${updated(L)} · <button class="btn-sm" id="refresh" type="button">↻ ${en ? 'Refresh' : 'تحديث'}</button></div></div>
 
+${retailLine(L)}
 <section class="card-section"><h2>${en ? `${k}K gold price by weight` : `سعر الذهب عيار ${k} حسب الوزن`}</h2><div class="table-wrap"><table class="data-table">${table}</table></div>
 <p class="note">${en ? 'Making-charge columns are estimates; actual charges depend on the shop and design. VAT (5% on jewellery) not included.' : 'أعمدة المصنعية تقديرية، والمصنعية الفعلية تختلف حسب المحل والتصميم. لا تشمل ضريبة القيمة المضافة (5% على المشغولات).'}</p></section>
 <section class="card-section"><h2>${en ? `About ${k}K gold` : `عن الذهب عيار ${k}`}</h2><div class="prose">${d.about}

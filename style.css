@@ -395,3 +395,15 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
 :root[data-theme=light] .share-btn.tg{color:#0b6a9c}
 
 .ad-unit{margin:18px 0}
+
+/* ── DGJG suggested retail line (separate from spot) ── */
+.retail-block{border-style:dashed}
+.retail-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+@media(min-width:600px){.retail-chips{grid-template-columns:repeat(5,1fr)}}
+.retail-chip{background:var(--bc2);border:1px solid var(--bb);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rc-k{font-size:.8rem;opacity:.85}
+.rc-v{font-weight:700;font-size:1.02rem;white-space:nowrap}
+.rc-u{font-size:.68rem;font-weight:400;opacity:.7}
+.retail-block[data-state="delayed"]{border-color:rgba(249,168,37,.55)}
+.retail-block[data-state="stale"]{border-color:rgba(160,152,128,.6)}
+.retail-block[data-state="stale"] .rc-v{opacity:.8}

@@ -204,6 +204,31 @@ function render(p){
   nisab();labels();
   calc();zakat();if(window.GoldAlerts)window.GoldAlerts.check();
 }
+async function loadRetail(){
+  const block=document.querySelector('[data-retail]');if(!block)return;
+  const stamp=iso=>{const t=Date.parse(iso);if(!isFinite(t))return '—';const d=new Date(t+4*3600000),p=n=>String(n).padStart(2,'0');return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes());};
+  const label=(state,iso)=>state==='live'?(EN?'State: current · read '+stamp(iso)+' (Dubai)':'الحالة: حديثة · قُرئت '+stamp(iso)+' (دبي)'):state==='delayed'?(EN?'State: delayed · last read '+stamp(iso)+' (Dubai)':'الحالة: متأخرة · آخر قراءة '+stamp(iso)+' (دبي)'):(EN?'State: last saved read · '+stamp(iso)+' (Dubai)':'الحالة: آخر قراءة محفوظة · '+stamp(iso)+' (دبي)');
+  const apply=(karats,readAt,forceDelayed)=>{
+    Object.keys(karats).forEach(k=>{const el=block.querySelector('[data-retail-k="'+k+'"]');if(el)el.textContent=Number(karats[k]).toFixed(2);});
+    if(readAt)block.dataset.readAt=readAt;
+    const spot=G.g24>0?G.g24:0,ratio=spot?karats[24]/spot:null;
+    const inBand=ratio!=null&&ratio>=1.015&&ratio<=1.035;
+    const state=(forceDelayed||!inBand)?'delayed':'live';
+    block.dataset.state=state;
+    const st=block.querySelector('[data-retail-state]');if(st)st.textContent=label(state,block.dataset.readAt);
+    const bd=block.querySelector('[data-retail-band]');if(bd&&ratio!=null)bd.textContent=(EN?'Retail 24K vs raw spot: ':'فارق التجزئة عن سعر الذهب الخام: ')+((ratio-1)*100).toFixed(2)+'% '+(EN?'(expected 1.5%–3.5%)':'(المتوقع 1.5%–3.5%)');
+  };
+  try{
+    const r=await fetch('/api/retail',{cache:'no-store'});
+    if(!r.ok)throw Error('retail '+r.status);
+    const d=await r.json();
+    if(!d||!d.karats||!(d.karats[24]>0))throw Error('retail bad');
+    apply(d.karats,d.readAt,d.stale===true);
+  }catch(e){
+    if(block.dataset.readAt){const st=block.querySelector('[data-retail-state]');if(st)st.textContent=label('stale',block.dataset.readAt);block.dataset.state='stale';}
+    else block.hidden=true;
+  }
+}
 async function loadSilver(){
   if(!$('[data-m="ag"]')) return;
   try{
@@ -405,7 +430,7 @@ const rb=$('#refresh');if(rb) rb.addEventListener('click',load);
 
 // نعرض الأسعار المكتوبة في الصفحة بعملة الدولة المختارة فوراً، قبل ما السعر المباشر يوصل
 paint();labels();nisab();
-load();spark();loadSilver();loadFX();
+load();spark();loadSilver();loadRetail();loadFX();
 setInterval(()=>{load();loadSilver();if(window.GoldAlerts?.hasActive()&&Date.now()-(G.fxFetchedAt||0)>6*3600000)loadFX(true);},CACHE_MS);
 
 /* Weight conversion loads only on its own pages. */

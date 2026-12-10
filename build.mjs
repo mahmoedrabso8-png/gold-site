@@ -11,6 +11,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { MARKET_CONFIG, marketTime } from './market-config.mjs';
 import { fetchXAU, fetchXAG } from './price-source.mjs';
+import { fetchDgjg } from './retail-source.mjs';
 // Name shown beside the update stamp on a market home page. The stamp must name the market's own
 // clock: on 8 Dec the UAE home page printed Cairo time with "بتوقيت القاهرة".
 const ZONE_LABEL={'Asia/Dubai':{ar:'الإمارات',en:'UAE'},'Asia/Riyadh':{ar:'السعودية',en:'Saudi Arabia'},'Africa/Cairo':{ar:'القاهرة',en:'Cairo'}};
@@ -479,6 +480,21 @@ let ag = await loadSilver(), fx = await loadFX();
 if (process.env.FAKE_PRICE) { price.g24 = +process.env.FAKE_PRICE; price.at = new Date().toISOString(); price.sourceAt=price.at; ag = 49.25 * AED / TROY; fx = { INR: 95.0, PKR: 281.5, AED: 3.6725, KWD: 0.3065 }; }
 const ctx = makeCtx(price, daily, { ag, fx });
 ctx.agSourceAt=agSourceAt;ctx.fxSourceAt=fxSourceAt;
+// DGJG suggested retail price: fetched once per build, cached in data/dgjg-last.json as the last good read.
+let retail=null, retailStale=false;
+try {
+  const d = await fetchDgjg();
+  retail = { karats: d.karats, readAt: d.readAt, source: d.source, sourceNote: d.sourceNote };
+  await fs.writeFile('data/dgjg-last.json', JSON.stringify(retail, null, 1) + '\n');
+} catch (e) {
+  console.warn('retail failed:', e.message);
+  try {
+    const last = JSON.parse(await fs.readFile('data/dgjg-last.json', 'utf8'));
+    if (last && last.karats && last.karats[24] > 0) { retail = last; retailStale = true; }
+  } catch (e2) { console.warn('retail: no last good read'); }
+}
+ctx.retail = retail ? { ...retail, stale: retailStale } : null;
+if (retail) console.log('retail DGJG 24K:', retail.karats[24], retailStale ? '(last good read)' : '(fresh)');
 ctx.countryHistory = await loadCountryHistory(TODAY);
 fillArticleTokens(ARTICLES, ctx.countryHistory, TODAY);
 console.log('price 24k:', price.g24 ? price.g24.toFixed(2) : 'n/a', '| days in archive:', daily.length);
