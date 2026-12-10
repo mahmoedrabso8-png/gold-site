@@ -2572,5 +2572,12 @@ Promise.all([fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'}).then
       p.body=p.body.replace('</section>','</section>'+guide);
     }
   }
-  return linkDeEsAlternates(out);
+  const finalOut = linkDeEsAlternates(out);
+  // Static language switch on the two English market pages that now have a de/es sibling.
+  for (const p of finalOut) {
+    if (p.lang !== 'en') continue;
+    if (p.slug === 'germany') p.langSwitch = ['de', '/de/goldpreis/', 'Deutsch: Goldpreis heute'];
+    else if (p.slug === 'spain') p.langSwitch = ['es', '/es/precio-del-oro/', 'Español: precio del oro hoy'];
+  }
+  return finalOut;
 }

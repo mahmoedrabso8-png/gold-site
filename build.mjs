@@ -515,7 +515,7 @@ function layout(p, ctx) {
   <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('mael-theme')==='light'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=optional" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V.css}" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1982414703735990" crossorigin="anonymous"></script>
+  ${p.noAds ? '' : '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1982414703735990" crossorigin="anonymous"></script>'}
   ${schema.map(s => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('\n  ')}
 </head>
 <body data-silver-country="${p.silverMarket||''}" data-ctry="${p.ctry || ctry}" data-market-zone="${MARKET_CONFIG[p.ctry || p.silverMarket || ctry]?.timezone||'Asia/Dubai'}" data-display-zone="" data-sub="${sub}"${p.fixed ? ' data-fixed="1"' : ''}${p.dollar ? ' data-dollar="1"' : ''} data-av-weight="${ASSET_V.weight}" data-av-resale="${ASSET_V.resale}" data-av-alerts="${ASSET_V.alerts}" data-av-assist="${ASSET_V.assist}" data-av-kb="${ASSET_V.kb}">
@@ -530,7 +530,7 @@ ${crumbHtml}
 ${body}
 ${p.faq ? `<section class="card-section" id="faq"><h2>${en ? 'Frequently asked questions' : 'أسئلة شائعة'}</h2>${p.faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>` : ''}
 </div></main>
-<footer class="site-footer"><div class="container">${footer}</div></footer>
+<footer class="site-footer"><div class="container">${p.langSwitch ? `<div class="footer-links"><a href="${p.langSwitch[1]}" hreflang="${p.langSwitch[0]}" lang="${p.langSwitch[0]}">${p.langSwitch[2]}</a></div>` : ''}${footer}</div></footer>
 <script>window.__AG_AT=${JSON.stringify(ctx.agSourceAt)};window.__FX_AT=${JSON.stringify(ctx.fxSourceAt)};window.__QUOTE=${JSON.stringify(ctx.price)};window.__G=${ctx.g24 ? ctx.g24.toFixed(4) : 'null'};window.__LANGURLS=${JSON.stringify(langUrls)};${p.usesAg ? `window.__AG=${ctx.ag ? ctx.ag.toFixed(4) : 'null'};` : ''}${p.usesFx ? `window.__FX=${JSON.stringify({ INR: ctx.fx.INR, PKR: ctx.fx.PKR, KWD: ctx.fx.KWD, EGP: ctx.fx.EGP, BDT: ctx.fx.BDT, TRY: ctx.fx.TRY, GBP: ctx.fx.GBP, CAD: ctx.fx.CAD, AUD: ctx.fx.AUD, PHP: ctx.fx.PHP, MYR: ctx.fx.MYR, NPR: ctx.fx.NPR, ZAR: ctx.fx.ZAR, IQD: ctx.fx.IQD, MAD: ctx.fx.MAD, DZD: ctx.fx.DZD, IDR: ctx.fx.IDR, THB: ctx.fx.THB, VND: ctx.fx.VND, SGD: ctx.fx.SGD, LKR: ctx.fx.LKR, EUR: ctx.fx.EUR, JPY: ctx.fx.JPY, CHF: ctx.fx.CHF, NGN: ctx.fx.NGN, GHS: ctx.fx.GHS, KES: ctx.fx.KES, MXN: ctx.fx.MXN, BRL: ctx.fx.BRL, CNY: ctx.fx.CNY, LBP: ctx.fx.LBP, TND: ctx.fx.TND, LYD: ctx.fx.LYD, YER: ctx.fx.YER })};` : ''}</script>
 <a class="tg-float" href="https://t.me/emaratijob" target="_blank" rel="noopener" aria-label="${L === 'ar' ? 'أسعار الذهب يومياً على تيليجرام' : 'Daily prices on Telegram'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M9.04 15.9l-.38 5.36c.55 0 .79-.24 1.08-.52l2.6-2.48 5.38 3.94c.99.55 1.69.26 1.96-.9l3.55-16.64c.32-1.45-.52-2.02-1.47-1.66L1.7 10.8c-1.42.55-1.4 1.34-.24 1.7l5.3 1.65L18.98 5.7c.58-.38 1.1-.17.67.21L9.04 15.9z"/></svg><span>${L === 'ar' ? 'أسعار الذهب يومياً' : 'Daily prices on Telegram'}</span></a>
 <div id="chat-widget">
@@ -750,7 +750,7 @@ const list = pages(ctx);
 const sitemap = [];
 for (const p of list) {
   let html = p.raw ? p.body : layout(p, ctx);
-  html = placeAds(html, !p.slug || p.slug === '' ? true : false);
+  if (!p.noAds) html = placeAds(html, !p.slug || p.slug === '' ? true : false);
   await write(p.file || path.join(url(p.lang, p.slug), 'index.html'), html);
   if (!p.noindex && !p.file) sitemap.push(p);
 }
