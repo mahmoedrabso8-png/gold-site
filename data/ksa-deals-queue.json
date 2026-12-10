@@ -720,5 +720,17 @@
   "send_at": "2026-12-14T19:00:00+03:00",
   "expire_at": "2026-12-14T23:59:00+03:00",
   "status": "queued"
+ },
+ {
+  "id": "amazon-iphone17pro-2026-12-10",
+  "store": "amazon",
+  "template": "T1",
+  "text": "🟡 أمازون السعودية | آيفون 17 برو 512 جيجا\nآيفون 17 برو 512 جيجا (فضي) معروض بـ 5,499 ريال بدل 6,199 ريال على أمازون السعودية، كما ظهر في صفحة النتائج عند التحقق اليوم 10 ديسمبر. الرابط يفتح صفحة النتائج التي ظهر فيها السعر.\n🔗 https://www.amazon.sa/-/en/s?k=iphone+17+pro&i=electronics\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "link": "https://www.amazon.sa/-/en/s?k=iphone+17+pro&i=electronics",
+  "send_at": "2026-12-10T17:00:00Z",
+  "expire_at": "2026-12-10T19:00:00Z",
+  "status": "queued",
+  "created_at": "2026-12-10T07:11:01Z",
+  "note": "price checked on amazon.sa search results 2026-12-10 07:10Z: 5,499 vs list 6,199 for the 512GB silver listing; link is the results page, not the ASIN page"
  }
 ]
