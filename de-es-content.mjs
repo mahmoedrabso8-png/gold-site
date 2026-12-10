@@ -68,6 +68,12 @@ ${DE_ROWS.map(([k, label]) => `<tr><td>${label}</td><td class="n">${eur(k)}</td>
 <p class="note">Referenzpreis für Feingold, kein Händlerpreis. Barren und Münzen werden mit Aufgeld gehandelt, bei kleinen Barren zweistellig in Prozent. Anlagegold in Barren- und Münzform ist in der EU mehrwertsteuerfrei.</p>
 </section>
 <p class="note">Stand: <span data-upd>${stamp(at, 'de')}</span></p>
+<section class="card-section"><h2>Goldpreis nach Feingehalt</h2><div class="links-grid">
+<a class="link-card" href="/de/goldpreis/gold-999/">999 (24 Karat)<span>Feingold, Barren und M&#252;nzen</span></a>
+<a class="link-card" href="/de/goldpreis/gold-750/">750 (18 Karat)<span>H&#246;herwertiger Schmuck</span></a>
+<a class="link-card" href="/de/goldpreis/gold-585/">585 (14 Karat)<span>Der deutsche Schmuckstandard</span></a>
+<a class="link-card" href="/de/goldpreis/gold-333/">333 (8 Karat)<span>Leichter Schmuck, g&#252;nstige Legierung</span></a>
+</div></section>
 <section class="card-section"><h2>Mehr zum Goldpreis in Deutschland</h2><div class="links-grid">
 <a class="link-card" href="/en/germany/">Gold price in Germany (English)<span>24K, 22K, 21K, 18K</span></a>
 <a class="link-card" href="/en/germany-gold-vat-tax-cash-rules/">Mehrwertsteuer, Steuer und Bargeldregeln<span>Gesetzestexte, Stand 23.11.2026</span></a>
@@ -111,6 +117,12 @@ ${ES_ROWS.map(([k, label]) => `<tr><td>${label}</td><td class="n">${eur(k)}</td>
 <p class="note">Valor orientativo del metal, no el precio que paga una joyería ni una tienda de compraventa. El oro de inversión en lingotes y monedas está exento de IVA; la reventa tributa.</p>
 </section>
 <p class="note">Actualizado: <span data-upd>${stamp(at, 'es')}</span></p>
+<section class="card-section"><h2>Precio del oro por quilates</h2><div class="links-grid">
+<a class="link-card" href="/es/precio-del-oro/quilates-18/">18 quilates<span>El est&#225;ndar de la joyer&#237;a espa&#241;ola</span></a>
+<a class="link-card" href="/es/precio-del-oro/quilates-24/">24 quilates<span>Oro puro, referencia</span></a>
+<a class="link-card" href="/es/precio-del-oro/quilates-22/">22 quilates<span>Joyer&#237;a de importaci&#243;n</span></a>
+<a class="link-card" href="/es/precio-del-oro/quilates-14/">14 quilates<span>Joyer&#237;a de uso diario</span></a>
+</div></section>
 <section class="card-section"><h2>Más sobre el precio del oro en España</h2><div class="links-grid">
 <a class="link-card" href="/en/spain/">Gold price in Spain (English)<span>24K, 22K, 21K, 18K</span></a>
 <a class="link-card" href="/en/gold-melt-value-calculator-eur/">Calculadora de valor de fundición (EUR)<span>750, 585, 333</span></a>
@@ -133,5 +145,146 @@ export function linkDeEsAlternates(out) {
   const g = find('en', 'germany'), s = find('en', 'spain');
   if (de && g) g.alts = [['en', '/en/germany/'], ['de', '/de/goldpreis/'], ['x-default', '/en/germany/']];
   if (es && s) s.alts = [['en', '/en/spain/'], ['es', '/es/precio-del-oro/'], ['x-default', '/en/spain/']];
+  return out;
+}
+
+// ── de/es karat pages ────────────────────────────────────────────────────────
+const DE_KARAT = [
+  { slug: 'gold-999', k: 23.976, short: '999 (24 Karat)',
+    h1: 'Goldpreis 999 (24 Karat) heute in Euro',
+    sub: '999 ‰ Feingoldanteil · Feingold für Barren und Anlagemünzen',
+    title: 'Goldpreis 999 (24 Karat) heute: Preis pro Gramm in Euro',
+    desc: 'Preis für 999er Gold (24 Karat, 999 ‰) pro Gramm, Unze und Kilogramm in Euro und US-Dollar, umgerechnet aus dem Weltgoldpreis (XAU/USD) und dem Euro-Kurs.',
+    h2: 'Was ist 999er Gold?',
+    about: '<p><strong>999er Gold</strong> ist Feingold: 999 von 1000 Teilen sind Gold, also 99,9 %. Es ist das Metall für Barren und Anlagemünzen. Für Schmuck ist es zu weich, weil es sich leicht verbiegt und verkratzt.</p><p>Händler und Banken verkaufen Barren mit einem Aufgeld über dem Materialwert, das bei kleineren Gewichten anteilig größer ist. Beim Verkauf ziehen Händler einen Abschlag ab.</p>',
+    faq: [['Was kostet ein Gramm 999er Gold heute?', 'Der Preis steht oben in Euro pro Gramm und wird aus dem Weltgoldpreis und dem aktuellen Euro-Kurs berechnet.'],
+          ['Ist 999er Gold für Schmuck geeignet?', 'Kaum. Feingold ist zu weich für Ringe und Ketten; dafür werden 750er, 585er und 333er Legierungen verwendet.']] },
+  { slug: 'gold-750', k: 18, short: '750 (18 Karat)',
+    h1: 'Goldpreis 750 (18 Karat) heute in Euro',
+    sub: '750 ‰ Feingoldanteil · 18 von 24 Teilen Gold',
+    title: 'Goldpreis 750 (18 Karat) heute: Preis pro Gramm in Euro',
+    desc: 'Preis für 750er Gold (18 Karat, 750 ‰) pro Gramm, Unze und Kilogramm in Euro und US-Dollar, umgerechnet aus dem Weltgoldpreis (XAU/USD) und dem Euro-Kurs.',
+    h2: 'Was ist 750er Gold?',
+    about: '<p><strong>750er Gold</strong> enthält 750 von 1000 Teilen Feingold, also 75 %, entsprechend 18 Karat. Es ist härter als Feingold und wird für höherwertigen Schmuck verwendet: Ringe, Ketten und Fassungen mit Steinen.</p><p>Gepunktet wird es mit <strong>750</strong> oder <strong>18K</strong>. Der Rest der Legierung sind Silber, Kupfer und andere Metalle, die Farbe und Härte bestimmen.</p>',
+    faq: [['Was kostet ein Gramm 750er Gold heute?', 'Der Preis steht oben in Euro pro Gramm und wird aus dem Weltgoldpreis und dem aktuellen Euro-Kurs berechnet.'],
+          ['Wie erkenne ich 750er Gold?', 'An der Punze 750 oder 18K an Ring, Verschluss oder Plakette. Ohne Punze hilft nur eine Prüfung beim Fachhändler.']] },
+  { slug: 'gold-585', k: 14.04, short: '585 (14 Karat)',
+    h1: 'Goldpreis 585 (14 Karat) heute in Euro',
+    sub: '585 ‰ Feingoldanteil · 14 von 24 Teilen Gold',
+    title: 'Goldpreis 585 (14 Karat) heute: Preis pro Gramm in Euro',
+    desc: 'Preis für 585er Gold (14 Karat, 585 ‰) pro Gramm, Unze und Kilogramm in Euro und US-Dollar, umgerechnet aus dem Weltgoldpreis (XAU/USD) und dem Euro-Kurs.',
+    h2: 'Was ist 585er Gold?',
+    about: '<p><strong>585er Gold</strong> enthält 585 von 1000 Teilen Feingold, also 58,5 %, entsprechend 14 Karat. Es ist in Deutschland die gebräuchlichste Legierung für Schmuck, weil es härter und abriebfester ist als 750er und 999er Gold.</p><p>Gepunktet wird es mit <strong>585</strong> oder <strong>14K</strong>. Ringe, Ketten und Armbänder aus 585er Gold halten den täglichen Gebrauch besser aus als höhere Feingehalte.</p>',
+    faq: [['Was kostet ein Gramm 585er Gold heute?', 'Der Preis steht oben in Euro pro Gramm und wird aus dem Weltgoldpreis und dem aktuellen Euro-Kurs berechnet.'],
+          ['Ist 585er Gold gut für einen Ehering?', 'Ja. 585er Gold ist in Deutschland der übliche Ehering-Werkstoff, weil es härter ist als 750er Gold und den täglichen Gebrauch besser aushält.']] },
+  { slug: 'gold-333', k: 7.992, short: '333 (8 Karat)',
+    h1: 'Goldpreis 333 (8 Karat) heute in Euro',
+    sub: '333 ‰ Feingoldanteil · 8 von 24 Teilen Gold',
+    title: 'Goldpreis 333 (8 Karat) heute: Preis pro Gramm in Euro',
+    desc: 'Preis für 333er Gold (8 Karat, 333 ‰) pro Gramm, Unze und Kilogramm in Euro und US-Dollar, umgerechnet aus dem Weltgoldpreis (XAU/USD) und dem Euro-Kurs.',
+    h2: 'Was ist 333er Gold?',
+    about: '<p><strong>333er Gold</strong> enthält 333 von 1000 Teilen Feingold, also 33,3 %, entsprechend 8 Karat. Es ist die günstigste Goldlegierung im deutschen Handel und wird vor allem für leichte Ketten, Armbänder und Anhänger verwendet.</p><p>Gepunktet wird es mit <strong>333</strong> oder <strong>8K</strong>. Wegen des hohen Anteils anderer Metalle kann es bei empfindlicher Haut Reaktionen auslösen.</p>',
+    faq: [['Was kostet ein Gramm 333er Gold heute?', 'Der Preis steht oben in Euro pro Gramm und wird aus dem Weltgoldpreis und dem aktuellen Euro-Kurs berechnet.'],
+          ['Warum ist 333er Gold billiger als 585er?', 'Weil nur 33,3 % des Gewichts Gold ist statt 58,5 %. Der Preis richtet sich nach dem Feingoldanteil, nicht nach dem Gewicht allein.']] },
+];
+const ES_KARAT = [
+  { slug: 'quilates-18', k: 18, short: '18 quilates',
+    h1: 'Precio del oro de 18 quilates hoy en España',
+    sub: '750 milésimas · 18 de 24 partes de oro',
+    title: 'Precio del oro de 18 quilates hoy en España (€ por gramo)',
+    desc: 'Precio del oro de 18 quilates (750 milésimas) por gramo, onza y kilo en euros y dólares, calculado desde el precio internacional (XAU/USD) y el tipo de cambio del euro.',
+    h2: '¿Qué es el oro de 18 quilates?',
+    about: '<p>El <strong>oro de 18 quilates</strong> contiene 750 de 1000 partes de oro puro, es decir, un 75 %. Es la ley más habitual en la joyería española: aguanta mejor el uso diario que el oro puro y conserva un color amarillo intenso.</p><p>Se marca con <strong>750</strong> o <strong>18K</strong>. El resto de la aleación son plata y cobre, que fijan el tono y la dureza.</p>',
+    faq: [['¿Cuánto cuesta un gramo de oro de 18 quilates hoy?', 'El precio aparece arriba en euros por gramo, calculado desde el precio internacional del oro y el tipo de cambio del euro.'],
+          ['¿Es buena ley para joyería de uso diario?', 'Sí. En España la joyería se cotiza habitualmente en 18 quilates por su dureza y su color.']] },
+  { slug: 'quilates-24', k: 23.976, short: '24 quilates',
+    h1: 'Precio del oro de 24 quilates hoy en España',
+    sub: '999 milésimas · oro puro, referencia del mercado',
+    title: 'Precio del oro de 24 quilates hoy en España (€ por gramo)',
+    desc: 'Precio del oro de 24 quilates (999 milésimas) por gramo, onza y kilo en euros y dólares, calculado desde el precio internacional (XAU/USD) y el tipo de cambio del euro.',
+    h2: '¿Qué es el oro de 24 quilates?',
+    about: '<p>El <strong>oro de 24 quilates</strong> es oro puro: 999 de 1000 partes. Se usa en lingotes y monedas de inversión. Para joyería es demasiado blando y se deforma con el uso.</p><p>Los lingotes se venden con una prima sobre el valor del metal que sube en las piezas pequeñas. Al revender, el comprador aplica un descuento.</p>',
+    faq: [['¿Cuánto cuesta un gramo de oro de 24 quilates hoy?', 'El precio aparece arriba en euros por gramo, calculado desde el precio internacional del oro y el tipo de cambio del euro.'],
+          ['¿Sirve el oro de 24 quilates para joyería?', 'No es lo habitual: es demasiado blando. Para joyería se usa 18 quilates, y en piezas de importación 22 y 14.']] },
+  { slug: 'quilates-22', k: 21.984, short: '22 quilates',
+    h1: 'Precio del oro de 22 quilates hoy en España',
+    sub: '916 milésimas · 22 de 24 partes de oro',
+    title: 'Precio del oro de 22 quilates hoy en España (€ por gramo)',
+    desc: 'Precio del oro de 22 quilates (916 milésimas) por gramo, onza y kilo en euros y dólares, calculado desde el precio internacional (XAU/USD) y el tipo de cambio del euro.',
+    h2: '¿Qué es el oro de 22 quilates?',
+    about: '<p>El <strong>oro de 22 quilates</strong> contiene 916 de 1000 partes de oro, un 91,6 %. Es habitual en joyería de importación, sobre todo india y del Golfo, y en piezas de boda.</p><p>Se marca con <strong>916</strong> o <strong>22K</strong>. Es más blando que el de 18 quilates y se raya con facilidad.</p>',
+    faq: [['¿Cuánto cuesta un gramo de oro de 22 quilates hoy?', 'El precio aparece arriba en euros por gramo, calculado desde el precio internacional del oro y el tipo de cambio del euro.'],
+          ['¿Se vende mucho en España?', 'Menos que el de 18 quilates. Aparece sobre todo en joyería importada y en piezas tradicionales.']] },
+  { slug: 'quilates-14', k: 14.04, short: '14 quilates',
+    h1: 'Precio del oro de 14 quilates hoy en España',
+    sub: '585 milésimas · 14 de 24 partes de oro',
+    title: 'Precio del oro de 14 quilates hoy en España (€ por gramo)',
+    desc: 'Precio del oro de 14 quilates (585 milésimas) por gramo, onza y kilo en euros y dólares, calculado desde el precio internacional (XAU/USD) y el tipo de cambio del euro.',
+    h2: '¿Qué es el oro de 14 quilates?',
+    about: '<p>El <strong>oro de 14 quilates</strong> contiene 585 de 1000 partes de oro, un 58,5 %. Es una ley frecuente en joyería de uso diario por su dureza, y habitual en piezas de importación y en relojes.</p><p>Se marca con <strong>585</strong> o <strong>14K</strong>. Al llevar más metal de aleación, su color es algo más pálido que el de 18 quilates.</p>',
+    faq: [['¿Cuánto cuesta un gramo de oro de 14 quilates hoy?', 'El precio aparece arriba en euros por gramo, calculado desde el precio internacional del oro y el tipo de cambio del euro.'],
+          ['¿Es oro de menor calidad?', 'Tiene menos oro por gramo que el de 18 quilates, pero es más duro. El precio por gramo es menor porque el contenido de oro es del 58,5 %.']] },
+];
+
+export function deEsKaratPages(ctx) {
+  const { P, price, TODAY } = ctx;
+  const at = price && price.sourceAt ? price.sourceAt : '';
+  const out = [];
+  const DE_ROWS = [['1 g', 1], ['5 g', 5], ['10 g', 10], ['31,1 g (1 Unze)', 31.1035], ['100 g', 100], ['1 kg', 1000]];
+  const ES_ROWS = [['1 g', 1], ['5 g', 5], ['10 g', 10], ['31,1 g (1 onza)', 31.1035], ['100 g', 100], ['1 kg', 1000]];
+  const deFormula = '<p>Formel: Preis je Gramm = (Unzenpreis in USD × USD/EUR ÷ 31,1035) × Feingehalt.</p>';
+  const esFormula = '<p>Fórmula: precio por gramo = (precio de la onza en USD × USD/EUR ÷ 31,1035) × ley.</p>';
+  const deHonest = 'Der Preis oben ist der Materialwert, berechnet aus dem Weltgoldpreis und dem Euro-Kurs. Er ist kein Händlerpreis: Aufschläge für Verarbeitung und Handel kommen beim Kauf dazu, beim Verkauf ziehen Händler einen Abschlag ab.';
+  const esHonest = 'El precio de arriba es el valor del metal, calculado desde el precio internacional y el tipo de cambio del euro. No es el precio de una joyería: la mano de obra y el margen se suman al comprar, y al vender se aplica un descuento.';
+  for (const g of DE_KARAT) {
+    out.push({
+      lang: 'de', slug: 'goldpreis/' + g.slug, ctry: 'germany', noAds: true, alt: true, usesFx: true, lastmod: TODAY,
+      alts: [['de', '/de/goldpreis/' + g.slug + '/'], ['x-default', '/de/goldpreis/' + g.slug + '/']],
+      crumbs: [['Goldpreis in Deutschland', '/de/goldpreis/'], [g.short, '/de/goldpreis/' + g.slug + '/']],
+      title: g.title,
+      desc: g.desc,
+      body: `<div class="hero"><h1>${g.h1}</h1><p class="hero-sub">${g.sub}</p></div>
+<p id="price-error" class="error-box" hidden></p>
+<section class="card-section"><h2>Preis nach Gewicht</h2><div class="table-wrap"><table class="data-table">
+<thead><tr><th>Gewicht</th><th>Preis (EUR)</th><th>Preis (USD)</th></tr></thead>
+<tbody>
+${DE_ROWS.map(([label, w]) => `<tr><td>${label}</td><td class="n">${P(g.k, w, { cur: 'eur' })}</td><td class="n">$${P(g.k, w, { cur: 'usd' })}</td></tr>`).join('\n')}
+</tbody></table></div>
+<p class="note">Unze (31,1 g): ${P(g.k, 31.1035, { cur: 'eur' })} EUR · Kilogramm: ${P(g.k, 1000, { cur: 'eur' })} EUR</p>
+</section>
+<p class="note">Stand: <span data-upd>${stamp(at, 'de')}</span></p>
+<section class="card-section"><h2>${g.h2}</h2><div class="prose">${g.about}${deFormula}<p class="note">${deHonest}</p></div></section>
+<section class="card-section"><h2>Weitere Feingehalte</h2><div class="links-grid">
+<a class="link-card" href="/de/goldpreis/">Goldpreis in Deutschland<span>Alle Feingehalte auf einer Seite</span></a>
+${DE_KARAT.filter(o => o.slug !== g.slug).map(o => `<a class="link-card" href="/de/goldpreis/${o.slug}/">${o.short}<span>Preis pro Gramm in Euro</span></a>`).join('\n')}
+</div></section>`,
+      faq: g.faq,
+    });
+  }
+  for (const g of ES_KARAT) {
+    out.push({
+      lang: 'es', slug: 'precio-del-oro/' + g.slug, ctry: 'spain', noAds: true, alt: true, usesFx: true, lastmod: TODAY,
+      alts: [['es', '/es/precio-del-oro/' + g.slug + '/'], ['x-default', '/es/precio-del-oro/' + g.slug + '/']],
+      crumbs: [['Precio del oro en España', '/es/precio-del-oro/'], [g.short, '/es/precio-del-oro/' + g.slug + '/']],
+      title: g.title,
+      desc: g.desc,
+      body: `<div class="hero"><h1>${g.h1}</h1><p class="hero-sub">${g.sub}</p></div>
+<p id="price-error" class="error-box" hidden></p>
+<section class="card-section"><h2>Precio por peso</h2><div class="table-wrap"><table class="data-table">
+<thead><tr><th>Peso</th><th>Precio (EUR)</th><th>Precio (USD)</th></tr></thead>
+<tbody>
+${ES_ROWS.map(([label, w]) => `<tr><td>${label}</td><td class="n">${P(g.k, w, { cur: 'eur' })}</td><td class="n">$${P(g.k, w, { cur: 'usd' })}</td></tr>`).join('\n')}
+</tbody></table></div>
+<p class="note">Onza (31,1 g): ${P(g.k, 31.1035, { cur: 'eur' })} EUR · Kilogramo: ${P(g.k, 1000, { cur: 'eur' })} EUR</p>
+</section>
+<p class="note">Actualizado: <span data-upd>${stamp(at, 'es')}</span></p>
+<section class="card-section"><h2>${g.h2}</h2><div class="prose">${g.about}${esFormula}<p class="note">${esHonest}</p></div></section>
+<section class="card-section"><h2>Otros quilates</h2><div class="links-grid">
+<a class="link-card" href="/es/precio-del-oro/">Precio del oro en España<span>Todos los quilates en una página</span></a>
+${ES_KARAT.filter(o => o.slug !== g.slug).map(o => `<a class="link-card" href="/es/precio-del-oro/${o.slug}/">${o.short}<span>Precio por gramo en euros</span></a>`).join('\n')}
+</div></section>`,
+      faq: g.faq,
+    });
+  }
   return out;
 }
