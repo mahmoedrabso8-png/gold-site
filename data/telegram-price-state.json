@@ -1,0 +1,28 @@
+{
+ "posts": [
+  {
+   "key": "2026-12-11:04:03",
+   "day": "2026-12-11",
+   "slot": "2026-12-11T04:03:00.000Z",
+   "at": "2026-12-11T07:22:08.000Z",
+   "message_id": null,
+   "note": "run 48735715775, message id not logged by the poster at the time"
+  },
+  {
+   "key": "2026-12-11:10:03",
+   "day": "2026-12-11",
+   "slot": "2026-12-11T10:03:00.000Z",
+   "at": "2026-12-11T14:30:41.000Z",
+   "message_id": null,
+   "note": "run 48803053078, hand dispatch, message id not logged"
+  },
+  {
+   "key": "2026-12-11:16:03",
+   "day": "2026-12-11",
+   "slot": "2026-12-11T16:03:00.000Z",
+   "at": "2026-12-11T20:33:08.000Z",
+   "message_id": null,
+   "note": "run 48870779677 scheduled and late; a hand dispatch at 20:47:53Z (run 48872550844) posted a second card the same slot because there was no guard yet"
+  }
+ ]
+}

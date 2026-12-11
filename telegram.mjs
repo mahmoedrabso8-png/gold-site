@@ -4,6 +4,7 @@
 //  بيشتغل من GitHub Actions (ملف .github/workflows/telegram.yml)
 //  محتاج: TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID (اسم القناة زي @mychannel)
 // ══════════════════════════════════════════════════════════════
+import fs from 'node:fs';
 import { fetchXAU } from './price-source.mjs';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
@@ -36,6 +37,38 @@ async function send(text) {
   });
   const out = await r.json();
   if (!out.ok) throw new Error('Telegram: ' + out.description);
+  return out.result;
+}
+
+// ── منع التكرار: لكل فتحة يوم منشور واحد ──────────────────────────────
+// المواعيد المجدولة 04:03 و10:03 و16:03 UTC. أي تشغيل (مجدول متأخر أو تشغيل يدوي)
+// يُنسب إلى آخر فتحة مرّت، فتشغيلان لنفس الفتحة لا ينشران مرتين مهما كان التوقيت.
+// السجل في data/telegram-price-state.json ويُرفع مع كل نشر.
+const STATE_FILE = 'data/telegram-price-state.json';
+const SLOTS = ['04:03', '10:03', '16:03'];
+function dueSlot(now) {
+  const y = now.getUTCFullYear(), m = now.getUTCMonth(), d = now.getUTCDate();
+  const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  let picked = null;
+  for (const slot of SLOTS) {
+    const [h, mi] = slot.split(':').map(Number);
+    const at = new Date(Date.UTC(y, m, d, h, mi));
+    if (at.getTime() <= now.getTime()) picked = { slot, at };
+  }
+  if (!picked) {
+    const [h, mi] = SLOTS[SLOTS.length - 1].split(':').map(Number);
+    picked = { slot: SLOTS[SLOTS.length - 1], at: new Date(Date.UTC(y, m, d - 1, h, mi)) };
+  }
+  const dayKey = picked.at.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+  const part = picked.slot === '04:03' ? 'تحديث الصبح' : picked.slot === '10:03' ? 'تحديث الظهر' : 'تحديث المساء';
+  return { key: dayKey + ':' + picked.slot, dayKey, part, at: picked.at };
+}
+function loadState() {
+  try { return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { return { posts: [] }; }
+}
+function saveState(state) {
+  fs.mkdirSync('data', { recursive: true });
+  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
 }
 
 async function main() {
@@ -65,9 +98,16 @@ async function main() {
   const only = process.env.ONLY;   // للتجربة: ONLY=EGP ينشر مصر بس
   const list = COUNTRIES.filter(c => !only || only === c.code);
   const now = new Date();
-  const day = now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dubai' });
-  const hour = +now.toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'Asia/Dubai' });
-  const part = hour < 12 ? 'تحديث الصبح' : hour < 17 ? 'تحديث الظهر' : 'تحديث المساء';
+  // الفتحة المستحقة تحدّد العنوان والسجل، لا ساعة التشغيل: تشغيل متأخر لا يغيّر الفتحة ولا ينشر مرتين
+  const slot = dueSlot(now);
+  const day = slot.at.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' });
+  const part = slot.part;
+  const state = loadState();
+  const already = (state.posts || []).find(x => x.key === slot.key);
+  if (already) {
+    console.log('already posted for ' + slot.key + ' (message ' + (already.message_id || 'unknown') + ' at ' + already.at + '), nothing to do');
+    return;
+  }
 
   const lines = [
     `🟡 <b>أسعار الذهب اليوم — ${day}</b>`,
@@ -88,7 +128,12 @@ async function main() {
     ``,
     `<i>الأسعار للذهب الخام بدون مصنعية أو ضريبة.</i>`
   );
-  await send(lines.join('\n'));
-  console.log('done');
+  const sent = await send(lines.join('\n'));
+  const messageId = sent && sent.message_id ? sent.message_id : null;
+  state.posts = (state.posts || []).filter(x => x.key !== slot.key);
+  state.posts.push({ key: slot.key, day: slot.dayKey, slot: slot.at.toISOString(), at: new Date().toISOString(), message_id: messageId });
+  state.posts = state.posts.slice(-60);
+  if (!process.env.DRY_RUN) saveState(state);
+  console.log('posted ' + slot.key + ' as message ' + (messageId || 'unknown') + ' to ' + CHAT);
 }
 main().catch(e => { console.error(e.message); process.exit(1); });
