@@ -25,5 +25,12 @@
   "source": "dispatch",
   "repaired": true,
   "note": "no scheduled run of the post workflow fired today (last run 9 Dec 18:49Z); digest.json was already fresh for 2026-12-10 from the 03:47Z refresh run, so only the post step needed repairing; the 08:08 guard dispatched it and 7911 went out at 06:13Z"
+ },
+ {
+  "date": "2026-12-11",
+  "post_id": 7921,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no scheduled run of the post workflow fired today at all (last run 27 was a 10 Dec 23:08Z no-op that left state on 2026-12-10), despite the new 28-slot cron 03:07-09:52Z; digest.json was already fresh for 2026-12-11 from the 03:30Z refresh run, so only the post step needed repairing; the 08:08 guard dispatched run 28 at 06:13Z and 7921 posted within 20 seconds"
  }
 ]
