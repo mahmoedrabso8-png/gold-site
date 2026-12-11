@@ -1,6 +1,7 @@
 // KSA deals channel poster (Phase 1: plain store links, no affiliate). Separate from telegram.mjs, telegram-articles.mjs and the X workflow.
 // Sends at most one due post per run. Skips pending-link posts, expired posts, and does nothing until the bot is channel admin.
 import fs from 'node:fs';
+import { workerPostedCard } from './ksa-card-worker-check.mjs';
 const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
 const CHAT=process.env.KSA_DEALS_CHAT||'@uaejobsss';
 const FILE='data/ksa-deals-queue.json';
@@ -20,7 +21,12 @@ const riyadhHour=()=>Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riya
 const CARD_START='2026-12-07'; // ON from 2026-12-07: ladder + XAU guard in ksa-price-card.mjs and tests/reconcile.mjs
 const cardDay=riyadhDay(), cardId='price-'+cardDay;
 const cardAlready=(q)=>q.some(x=>x.id===cardId);
-if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)){
+// The Cloudflare Worker posts the same card at 10:00Z. Ask it first, and only stand down on a
+// clear "posted today"; anything else (no URL configured, timeout, error, dry run) posts here.
+const cardWorkerUrl=process.env.KSA_CARD_WORKER_STATUS_URL||'';
+const workerHasCard=await workerPostedCard(cardDay,{url:cardWorkerUrl});
+if(workerHasCard)console.log('Worker already posted the '+cardDay+' card, GitHub poster stands down.');
+if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)&&!workerHasCard){
   // Never post a card with a missing number or source time: buildCard throws instead.
   // A failed build is logged and the run falls through to the queue, so tips still go out and
   // the next hourly run retries the card.

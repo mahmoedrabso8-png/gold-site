@@ -39,3 +39,4 @@ jobs:
           node tests/melt.mjs
           node tests/travel.mjs
           node tests/seo-articles.mjs
+          node tests/ksa-card-worker-check.mjs

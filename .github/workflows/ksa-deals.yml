@@ -26,6 +26,9 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           KSA_DEALS_BOT_TOKEN: ${{ secrets.KSA_DEALS_BOT_TOKEN }}
+          # Empty until the Cloudflare Worker is live and proven: with no URL the card check is
+          # skipped and this workflow posts the daily card exactly as it always did.
+          KSA_CARD_WORKER_STATUS_URL: ${{ vars.KSA_CARD_WORKER_STATUS_URL }}
       - name: Save queue state
         run: |
           if git diff --quiet data/ksa-deals-queue.json; then exit 0; fi
