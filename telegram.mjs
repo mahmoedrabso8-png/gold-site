@@ -6,6 +6,7 @@
 // ══════════════════════════════════════════════════════════════
 import fs from 'node:fs';
 import { fetchXAU } from './price-source.mjs';
+import { recentGoldCard } from './telegram-channel.mjs';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
 const SITE = 'https://www.maelumatii.com';
@@ -195,7 +196,58 @@ async function main() {
     return;
   }
   const slot = step.slot;
-  const stamp = step.stamp;
+  let publicCard;
+  try {
+    // A configured numeric chat ID is allowed only if Telegram maps it to the verified public channel.
+    let chat = CHAT;
+    if (/^-\d+$/.test(chat)) {
+      if (process.env.DRY_RUN) throw Error('use the public handle for a dry run');
+      const response = await fetch(`https://api.telegram.org/bot${TOKEN}/getChat`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: chat }), signal: AbortSignal.timeout(10000),
+      });
+      const info = await response.json();
+      if (!response.ok || !info.ok || info.result?.type !== 'channel' || String(info.result.id) !== chat) {
+        throw Error('send destination could not be verified');
+      }
+      chat = '@' + (info.result.username || '');
+    }
+    publicCard = await recentGoldCard({ chat, now: Date.now(), cutoff: Math.min(+slot.at, Date.now() - GAP_MS) });
+  } catch (error) {
+    const reason = 'channel check: ' + String(error.message).replaceAll(TOKEN, '[redacted]');
+    const heldAt = new Date().toISOString();
+    const existing = (state.channelHolds || []).find(x => x.key === slot.key);
+    if (!existing) {
+      state.channelHolds = [...(state.channelHolds || []), { key: slot.key, at: heldAt, reason }].slice(-80);
+    }
+    recordDecision(state, { key: slot.key, day: slot.dayKey, slot: slot.at.toISOString(), at: heldAt, status: 'held', reason });
+    if (!process.env.DRY_RUN) saveState(state);
+    console.log(`${existing ? 'still held' : 'held'} ${slot.key}: ${reason}`);
+    return;
+  }
+  const sendAt = new Date();
+  if (dueSlot(sendAt).key !== slot.key) {
+    console.log('Slot changed during the channel check; the next run will decide the new slot.');
+    return;
+  }
+  if (publicCard && publicCard.at >= +slot.at) {
+    // Reconcile a visible card whose original state commit may have failed.
+    state.posts = (state.posts || []).filter(x => x.key !== slot.key);
+    state.posts.push({ key: slot.key, day: slot.dayKey, slot: slot.at.toISOString(),
+      at: new Date(publicCard.at).toISOString(), message_id: publicCard.id, note: 'verified in public channel' });
+    state.posts = state.posts.slice(-80);
+    if (!process.env.DRY_RUN) saveState(state);
+    console.log(`already posted for ${slot.key} (public channel message ${publicCard.id}), nothing to do`);
+    return;
+  }
+  if (publicCard && +sendAt - publicCard.at < GAP_MS) {
+    const reason = `two-hour gap: public channel message ${publicCard.id}`;
+    recordDecision(state, { key: slot.key, day: slot.dayKey, slot: slot.at.toISOString(), at: sendAt.toISOString(), status: 'deferred', reason });
+    if (!process.env.DRY_RUN) saveState(state);
+    console.log(`deferred ${slot.key}: ${reason}`);
+    return;
+  }
+  const stamp = sendStamp(sendAt);
 
   const lines = [
     `🟡 <b>أسعار الذهب اليوم — ${stamp.dayAr}</b>`,

@@ -18,9 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # Read current state after acquiring the workflow concurrency lock.
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check the Telegram send guard without sending
+        run: |
+          node tests/telegram-channel.mjs
+          node tests/telegram-held.mjs
       - name: Post to Telegram
         run: node telegram.mjs
         env:

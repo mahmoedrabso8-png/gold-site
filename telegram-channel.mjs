@@ -1,0 +1,49 @@
+// The public preview is the independent delivery record. The Bot API does not provide channel history.
+const CHANNEL = 'emaratijob';
+const PREVIEW = `https://t.me/s/${CHANNEL}`;
+const MARKER = /\bdata-post="([\w]+)\/(\d+)"/g;
+const plain = html => html.replace(/<br\s*\/?\s*>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
+
+export function readPreview(html, now) {
+  if (!html.includes('tgme_channel_history')) throw Error('channel history is missing');
+  const marks = [...html.matchAll(MARKER)];
+  if (!marks.length) throw Error('channel messages are missing');
+  const posts = marks.map((m, idx) => {
+    const chunk = html.slice(m.index, marks[idx + 1]?.index);
+    const id = Number(m[2]);
+    const date = chunk.match(/<a\b[^>]*class="[^"]*\btgme_widget_message_date\b[^"]*"[^>]*>\s*<time\b[^>]*datetime="([^"]+)"/);
+    const at = Date.parse(date?.[1]);
+    if (m[1].toLowerCase() !== CHANNEL || !Number.isSafeInteger(id) || !Number.isFinite(at) || at > now + 30000) {
+      throw Error('unverifiable channel message identity or timestamp');
+    }
+    const text = chunk.match(/<div\b[^>]*class="[^"]*\btgme_widget_message_text\b[^"]*"[^>]*>([\s\S]*?)<\/div>/);
+    if (!text) throw Error('channel message text is missing or unsupported');
+    const body = plain(text[1]);
+    const gold = /^(?:🟡\s*)?أسعار الذهب اليوم(?:\s|$)/u.test(body);
+    if (!gold && body.includes('الأونصة العالمية:') && body.includes('utm_source=telegram')) throw Error('unrecognized gold card heading');
+    return { id, at, gold };
+  });
+  if (posts.some((p, i) => i && (p.id <= posts[i-1].id || p.at < posts[i-1].at))) throw Error('channel messages are out of order');
+  return posts;
+}
+
+export async function recentGoldCard({ chat, now, cutoff, fetchPage = fetch }) {
+  if (chat?.toLowerCase() !== `@${CHANNEL}`) throw Error('send destination is not the verified public channel');
+  let before;
+  for (let page = 0; page < 5; page++) {
+    const url = new URL(PREVIEW);
+    url.searchParams.set('_', String(Date.now()));
+    if (before) url.searchParams.set('before', String(before));
+    const response = await fetchPage(url, { signal: AbortSignal.timeout(10000), cache: 'no-store', redirect: 'error' });
+    if (!response.ok) throw Error(`channel preview HTTP ${response.status}`);
+    const servedAt = Date.parse(response.headers.get('date'));
+    if (!Number.isFinite(servedAt) || Math.abs(Date.now() - servedAt) > 120000) throw Error('channel preview response time cannot be verified');
+    const posts = readPreview(await response.text(), now);
+    if (before && posts.at(-1).id >= before) throw Error('channel pagination did not move backward');
+    const gold = posts.findLast(p => p.gold);
+    if (gold) return gold;
+    if (posts[0].at < cutoff) return null;
+    before = posts[0].id;
+  }
+  throw Error('channel history did not cover the required time window');
+}
