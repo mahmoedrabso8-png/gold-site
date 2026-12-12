@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const OUT = 'dist';
-const CUR = /(\d[\d,.]*\s*(?:ريال|درهم|جنيه|دولار|ر\.س|ج\.م|د\.إ|SAR|AED|EGP|USD))|((?:ريال|درهم|جنيه|دولار)\s*\d)/;
+const CUR = /سعر|أسعار|(\d[\d,.]*\s*(?:ريال|درهم|جنيه|دولار|ر\.س|ج\.م|د\.إ|SAR|AED|EGP|USD))/;
 const TAG = /<(p|li|td)(\s[^>]*)?>([\s\S]*?)<\/\1>/g;
 
 function walk(dir) {
