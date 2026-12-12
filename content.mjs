@@ -1903,6 +1903,11 @@ ${ALL.map(([s, cur, d, an, enn, curS, vat]) => `<tr><td><a href="${url(L, s)}"><
 <a class="link-card" href="/articles/why-dollar-rises-egypt/">ليه سعر الدولار بيزيد في مصر؟<span>الأسباب الحقيقية وراء ارتفاعه</span></a>
 <a class="link-card" href="/articles/official-vs-parallel-dollar-rate/">السعر الرسمي وسعر السوق الموازية<span>الفرق بينهما ببساطة</span></a>
 <a class="link-card" href="/articles/dollar-forecast-egypt/">توقعات سعر الدولار في مصر<span>العوامل والسيناريوهات</span></a></div></section>`;
+  // English dollar article links for the English dollar hub
+  const EART = `<section class="card-section"><h2>Articles about the dollar</h2><div class="links-grid">
+<a class="link-card" href="/en/best-way-exchange-usd-local-currency/">Best Way to Exchange USD to Local Currency<span>Compare the total price, skip airport cash</span></a>
+<a class="link-card" href="/en/dollar-strength/">Strong Dollar vs Weak Dollar<span>Who wins and who loses</span></a>
+<a class="link-card" href="/en/us-dollar-index-dxy-explained/">The US Dollar Index (DXY) Explained<span>What it measures and what it misses</span></a></div></section>`;
   // محول دولار تفاعلي (من وإلى): c = عملة صفحة دولة، وبدونه = نسخة المركز مع اختيار عملة
   const dcvConv = (L, c) => {
     const en = L === 'en';
@@ -1943,7 +1948,7 @@ ${dcvConv(L)}
 <section class="card-section"><h2>${en ? 'About these exchange rates' : 'عن أسعار الصرف هذه'}</h2><div class="prose">
 <p>${en ? 'These are mid-market rates from the open.er-api.com feed — the same rates used to convert the global gold price into each local currency on this site. Banks and exchange offices add a margin, so the counter rate you get will differ slightly.' : 'هذه أسعار السوق المتوسطة من مصدر open.er-api.com، وهي نفسها المستخدمة لتحويل السعر العالمي للذهب إلى كل عملة محلية في هذا الموقع. البنوك ومكاتب الصرافة تضيف هامشاً، لذلك يختلف السعر الذي تحصل عليه قليلاً.'}</p>
 <p>${en ? 'For currencies not pegged to the dollar — like the Egyptian pound, Indian rupee and Turkish lira — the rate moves daily, and the local gold price moves with it. Pegged currencies stay fixed by official policy.' : 'العملات غير المربوطة بالدولار — مثل الجنيه المصري والروبية الهندية والليرة التركية — يتغير سعرها يومياً، ويتغير معها سعر الذهب المحلي. أما العملات المربوطة فتظل ثابتة بقرار رسمي.'}</p>
-<p>${en ? `Related: <a href="${url(L, 'gold-price-usd')}">gold price in USD</a> · <a href="${url(L, 'gold-calculator')}">gold calculator</a> · <a href="${url(L, 'gcc')}">Gulf gold prices</a>.` : `مواضيع ذات صلة: <a href="${url(L, 'gold-price-usd')}">سعر الذهب بالدولار</a> · <a href="${url(L, 'gold-calculator')}">حاسبة الذهب</a> · <a href="${url(L, 'gcc')}">أسعار الذهب في الخليج</a>.`}</p></div></section>${en ? '' : DART}`,
+<p>${en ? `Related: <a href="${url(L, 'gold-price-usd')}">gold price in USD</a> · <a href="${url(L, 'gold-calculator')}">gold calculator</a> · <a href="${url(L, 'gcc')}">Gulf gold prices</a>.` : `مواضيع ذات صلة: <a href="${url(L, 'gold-price-usd')}">سعر الذهب بالدولار</a> · <a href="${url(L, 'gold-calculator')}">حاسبة الذهب</a> · <a href="${url(L, 'gcc')}">أسعار الذهب في الخليج</a>.`}</p></div></section>${en ? EART : DART}`,
       faq: en ? [
         ['What is the US dollar rate today?', 'The live mid-market rate for 1 USD against each currency appears in the table above and shows its source time and freshness status.'],
         ['Why is my bank\'s dollar rate different from this rate?', 'Banks and exchange offices add a margin to the mid-market rate, and cash rates differ from transfer rates. The rate here is the mid-market reference.']
