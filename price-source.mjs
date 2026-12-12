@@ -32,7 +32,15 @@ export async function fetchMetal(sym = 'XAU', opts = {}) {
     const ask = +((p && p.ask) || 0);
     if (!(bid > MIN && ask > MIN && ask >= bid)) throw new Error('bad quote ' + bid + '/' + ask);
     const mid = +(((bid + ask) / 2).toFixed(3));
-    return { usd: mid, bid, ask, source: 'swissquote', sourceAt: new Date().toISOString() };
+    // responseAt: ساعة المصدر كما وردت في ترويسة الرد — دليل أن الرد نفسه طازج لا من ذاكرة وسيطة.
+    // quoteAt: ختم الاقتباس في حمولة المصدر (قد يكون ختم جلسة/يوم، لا سعر لحظي).
+    const hdr = r.headers.get('date');
+    return {
+      usd: mid, bid, ask, source: 'swissquote',
+      sourceAt: new Date().toISOString(),
+      responseAt: hdr ? new Date(hdr).toISOString() : new Date().toISOString(),
+      quoteAt: row && row.ts ? new Date(+row.ts).toISOString() : null,
+    };
   } catch (e) {
     errors.push('swissquote: ' + e.message);
   }
@@ -43,7 +51,13 @@ export async function fetchMetal(sym = 'XAU', opts = {}) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
     if (!(d.price > MIN)) throw new Error('bad price ' + d.price);
-    return { usd: +d.price, source: 'gold-api', sourceAt: d.updatedAt || new Date().toISOString() };
+    const hdr2 = r.headers.get('date');
+    return {
+      usd: +d.price, source: 'gold-api',
+      sourceAt: d.updatedAt || new Date().toISOString(),
+      responseAt: hdr2 ? new Date(hdr2).toISOString() : new Date().toISOString(),
+      quoteAt: d.updatedAt || null,
+    };
   } catch (e) {
     errors.push('gold-api: ' + e.message);
   }

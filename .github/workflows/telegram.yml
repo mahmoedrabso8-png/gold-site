@@ -1,8 +1,9 @@
 name: Telegram post
 on:
   schedule:
-    # 3 مرات يومياً: 8 صباحاً و2 ظهراً و8 مساءً بتوقيت دبي (بدل 5 مرات × 6 منشورات)
-    - cron: '3 4,10,16 * * *'
+    # كل ساعة عند الدقيقة 3. الفتحات نفسها (04:03 و10:03 و16:03 UTC) يقررها telegram.mjs،
+    # والتشغيل الساعي يغطي فتحة أُسقطت أو تأخرت، ويمنح الفتحة المؤجلة فرصة ثانية بعد فاصل الساعتين.
+    - cron: '3 * * * *'
   workflow_dispatch:
 permissions:
   contents: write   # the posted-today record is committed with each post

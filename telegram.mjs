@@ -72,6 +72,18 @@ function sendStamp(now) {
 }
 const slotMins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const GAP_MS = 2 * 3600 * 1000;   // لا منشورين أقرب من ساعتين، حتى لو وصلت فتحة متأخرة بعد تشغيل يدوي
+const MAX_PRICE_AGE_MIN = 240;    // أقصى عمر مقبول لردّ مصدر السعر
+
+// عمر السعر من بيانات المصدر نفسها: responseMin من ترويسة الرد، quoteMin من ختم الاقتباس إن وُجد.
+function priceAge(quote, now) {
+  const mins = at => {
+    if (!at) return null;
+    const t = new Date(at);
+    if (isNaN(t)) return null;
+    return Math.round((now - t) / 60000);
+  };
+  return { responseMin: mins(quote.responseAt) ?? 0, quoteMin: mins(quote.quoteAt) };
+}
 
 // كل قرار يُكتب في السجل: نشر، أو تجاوز بسبب فتحة أحدث، أو تأجيل بسبب الفاصل الزمني.
 function recordDecision(state, entry) {
@@ -118,8 +130,28 @@ function plan(state, now) {
 async function main() {
   if (!TOKEN || !CHAT) throw new Error('TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID missing');
   const fake = process.env.FAKE_USD;
-  const ounceUSD = fake ? +fake : (await fetchXAU()).usd;
+  const quote = fake
+    ? { usd: +fake, source: 'fake', sourceAt: new Date().toISOString(), responseAt: new Date().toISOString(), quoteAt: null }
+    : await fetchXAU();
+  const ounceUSD = quote.usd;
   if (!(ounceUSD > 500)) throw new Error('bad gold price');
+
+  // حارس عمر السعر: العمر يُقاس على ساعة المصدر في ترويسة رده، لا على ساعة بناء المنشور.
+  const age = priceAge(quote, new Date());
+  console.log('price source=' + quote.source + ' response=' + age.responseMin + 'm ago quote=' +
+    (age.quoteMin === null ? 'n/a' : age.quoteMin + 'm ago'));
+  if (age.responseMin >= MAX_PRICE_AGE_MIN) {
+    const refusedAt = new Date();
+    const s0 = dueSlot(refusedAt);
+    const state0 = loadState();
+    recordDecision(state0, {
+      key: s0.key, day: s0.dayKey, slot: s0.at.toISOString(), at: refusedAt.toISOString(),
+      status: 'refused', reason: 'price response ' + age.responseMin + 'm old (limit ' + MAX_PRICE_AGE_MIN + 'm), source ' + quote.source,
+    });
+    if (!process.env.DRY_RUN) saveState(state0);
+    console.log('refused ' + s0.key + ': price response is ' + age.responseMin + ' minutes old, limit is ' + MAX_PRICE_AGE_MIN);
+    return;
+  }
   // عملات غير مربوطة بالدولار (الدينار الكويتي والجنيه المصري) من سعر الصرف اليومي
   const fx = { ...FX_FALLBACK };
   try {
@@ -193,4 +225,4 @@ async function main() {
   console.log('posted ' + slot.key + ' as message ' + (messageId || 'unknown') + ' to ' + CHAT);
 }
 if (!process.env.TG_LIB) main().catch(e => { console.error(e.message); process.exit(1); });
-export { plan, dueSlot, sendStamp, GAP_MS };
+export { plan, dueSlot, sendStamp, priceAge, GAP_MS, MAX_PRICE_AGE_MIN };
