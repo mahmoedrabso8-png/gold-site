@@ -7,6 +7,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: write   # the posted-today record is committed with each post
+# تشغيل واحد في المرة: الحارس يقرأ السجل من نسخة التشغيل عند بدايته، فلو بدأ تشغيلان معًا
+# (إرسال يدوي 16:03 وتشغيل GitHub 16:05) قرأ كلاهما سجلًا قديمًا ونشرا مرتين. بالطابور هنا
+# يبدأ الثاني بعد انتهاء الأول (بما فيها خطوة حفظ السجل) فيرى الفتحة منشورة ولا ينشر.
+concurrency:
+  group: telegram-post
+  cancel-in-progress: false
 jobs:
   post:
     runs-on: ubuntu-latest
