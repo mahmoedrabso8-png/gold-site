@@ -270,7 +270,7 @@ ${homeTools('ar',ctx)}
 <thead><tr><th>العيار</th><th>الغرام (درهم)</th><th>الغرام (دولار)</th><th>10 غرام (درهم)</th><th>التولة (درهم)</th><th>الأونصة (درهم)</th></tr></thead><tbody>
 ${KS.map(k => `<tr><td><a href="${url('ar', 'gold-' + k + 'k')}"><strong>عيار ${k}</strong></a> <span class="sub"><bdi>${K[k].purity}</bdi></span></td><td class="n">${P(k)}</td><td class="n">$${P(k, 1, { cur: 'usd' })}</td><td class="n">${P(k, 10)}</td><td class="n">${P(k, TOLA)}</td><td class="n">${P(k, ctx.TROY)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">السعر للذهب الخام بدون مصنعية أو ضريبة. التولة = 11.664 غرام · الأونصة = 31.1035 غرام.</p></section>
-<section class="card-section"><h2>سعر الذهب عيار 21 بالدولار وبالمصنعية</h2><div class="prose">
+<section class="card-section google-anno-skip"><h2>سعر الذهب عيار 21 بالدولار وبالمصنعية</h2><div class="prose">
 <p><strong>سعر غرام عيار 21 بالدولار</strong> اليوم نحو <bdi>$${P(21, 1, { cur: 'usd' })}</bdi>، وسعر غرام عيار 24 نحو <bdi>$${P(24, 1, { cur: 'usd' })}</bdi>، وسعر الأونصة العالمي <bdi>$${P(24, ctx.TROY, { cur: 'usd' })}</bdi>.</p>
 <p><strong>سعر الذهب في الإمارات بالمصنعية:</strong> إذا كانت المصنعية 5 دراهم للغرام يصبح غرام عيار 21 نحو <bdi>${P(21, 1, { mc: 5 })} درهم</bdi>، وبمصنعية 10 دراهم نحو <bdi>${P(21, 1, { mc: 10 })} درهم</bdi>، وبمصنعية 15 درهماً نحو <bdi>${P(21, 1, { mc: 15 })} درهم</bdi> (قبل ضريبة 5% على المشغولات). لحساب وزنك ومصنعيتك بدقة استخدم <a href="/gold-calculator/">حاسبة الذهب بالمصنعية</a>.</p></div></section>
 <section class="card-section"><h2>سعر الذهب في الإمارات اليوم عيار 18 و22 و24</h2><div class="prose">
@@ -310,7 +310,7 @@ ${homeTools('en',ctx)}
 <thead><tr><th>Karat</th><th>1 gram (AED)</th><th>1 gram (USD)</th><th>10 grams (AED)</th><th>1 tola (AED)</th><th>1 ounce (AED)</th></tr></thead><tbody>
 ${KS.map(k => `<tr><td><a href="${url('en', 'gold-' + k + 'k')}"><strong>${k}K</strong></a> <span class="sub"><bdi>${K[k].purity}</bdi></span></td><td class="n">${P(k)}</td><td class="n">$${P(k, 1, { cur: 'usd' })}</td><td class="n">${P(k, 10)}</td><td class="n">${P(k, TOLA)}</td><td class="n">${P(k, ctx.TROY)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">Raw gold price excluding making charges and VAT. 1 tola = 11.664 g · 1 troy ounce = 31.1035 g.</p></section>
-<section class="card-section"><h2>21K gold price in US dollars, with making charges</h2><div class="prose">
+<section class="card-section google-anno-skip"><h2>21K gold price in US dollars, with making charges</h2><div class="prose">
 <p class="google-anno-skip">The <strong>21K gold price in US dollars</strong> today is about <bdi>$${P(21, 1, { cur: 'usd' })}</bdi> per gram, 24K is about <bdi>$${P(24, 1, { cur: 'usd' })}</bdi>, and the global ounce price is <bdi>$${P(24, ctx.TROY, { cur: 'usd' })}</bdi>.</p>
 <p><strong>Gold price in the UAE with making charges:</strong> at 5 AED per gram of making charge, 21K comes to about <bdi>${P(21, 1, { mc: 5 })} AED</bdi> per gram, at 10 AED about <bdi>${P(21, 1, { mc: 10 })} AED</bdi>, and at 15 AED about <bdi>${P(21, 1, { mc: 15 })} AED</bdi> (before the 5% VAT on jewellery). To work out your own weight and making charge, use the <a href="/en/gold-calculator/">gold calculator</a>.</p></div></section>
 <section class="card-section"><h2>Gold rate today in UAE: 18K, 21K, 22K and 24K</h2><div class="prose">
