@@ -6,7 +6,7 @@
 // ══════════════════════════════════════════════════════════════
 import fs from 'node:fs';
 import { fetchXAU } from './price-source.mjs';
-import { recentGoldCard } from './telegram-channel.mjs';
+import { recentGoldCard, confirmGoldVisibility } from './telegram-channel.mjs';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
 const SITE = 'https://www.maelumatii.com';
@@ -185,8 +185,18 @@ async function main() {
   }
 
   if (step.action === 'posted-already') {
+    // An API-accepted send is never retried just because the preview still cannot show it.
+    let changed = step.superseded.length > 0;
+    if (!process.env.DRY_RUN && step.already.visibility?.status === 'unconfirmed') {
+      const visibility = await confirmGoldVisibility({ id: step.already.message_id, at: Date.parse(step.already.at), budgetMs: 12000 });
+      if (visibility.status === 'confirmed') {
+        step.already.visibility = visibility;
+        changed = true;
+        console.log(`preview confirmed message ${step.already.message_id} on follow-up`);
+      }
+    }
     console.log('already posted for ' + step.slot.key + ' (message ' + (step.already.message_id || 'unknown') + ' at ' + step.already.at + '), nothing to do');
-    if (step.superseded.length && !process.env.DRY_RUN) saveState(state);
+    if (changed && !process.env.DRY_RUN) saveState(state);
     return;
   }
   if (step.action === 'deferred') {
@@ -269,11 +279,19 @@ async function main() {
     `<i>الأسعار للذهب الخام بدون مصنعية أو ضريبة.</i>`
   );
   const sent = await send(lines.join('\n'));
-  const messageId = sent && sent.message_id ? sent.message_id : null;
-  state.posts = (state.posts || []).filter(x => !(x.key === slot.key && x.status));
-  state.posts.push({ key: slot.key, day: slot.dayKey, slot: slot.at.toISOString(), at: new Date().toISOString(), message_id: messageId, label: 'تحديث ' + stamp.timeAr });
+  if (process.env.DRY_RUN) return;
+  const messageId = sent?.message_id ?? null;
+  const sentAt = Number.isSafeInteger(sent?.date) ? new Date(sent.date * 1000) : new Date();
+  const entry = { key: slot.key, day: slot.dayKey, slot: slot.at.toISOString(), at: sentAt.toISOString(),
+    message_id: messageId, label: 'تحديث ' + stamp.timeAr,
+    visibility: { status: 'unconfirmed', reason: 'accepted by Telegram, public preview not yet checked' } };
+  state.posts = (state.posts || []).filter(x => x.key !== slot.key);
+  state.posts.push(entry);
   state.posts = state.posts.slice(-80);
-  if (!process.env.DRY_RUN) saveState(state);
+  saveState(state);
+  entry.visibility = await confirmGoldVisibility({ id: messageId, at: +sentAt });
+  saveState(state);
+  console.log(`preview ${entry.visibility.status} for message ${messageId ?? 'unknown'}${entry.visibility.reason ? ': ' + entry.visibility.reason : ''}`);
   console.log('posted ' + slot.key + ' as message ' + (messageId || 'unknown') + ' to ' + CHAT);
 }
 if (!process.env.TG_LIB) main().catch(e => { console.error(e.message); process.exit(1); });

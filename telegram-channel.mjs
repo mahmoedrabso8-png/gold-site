@@ -47,3 +47,33 @@ export async function recentGoldCard({ chat, now, cutoff, fetchPage = fetch }) {
   }
   throw Error('channel history did not cover the required time window');
 }
+
+// Check the exact message rather than treating a recent channel response as delivery proof.
+export async function confirmGoldVisibility({ id, at, fetchPage = fetch, budgetMs = 45000,
+  clock = Date.now, wait = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
+  if (!Number.isSafeInteger(id) || id < 1 || !Number.isFinite(at)) {
+    return { status: 'unconfirmed', reason: 'invalid Telegram message ID or send timestamp' };
+  }
+  const deadline = clock() + budgetMs;
+  let reason = 'message not yet visible in the public preview';
+  while (clock() < deadline) {
+    const url = new URL(`${PREVIEW}/${id}`);
+    url.searchParams.set('_', String(clock()));
+    try {
+      const response = await fetchPage(url, { cache: 'no-store', redirect: 'error',
+        signal: AbortSignal.timeout(Math.max(1, Math.min(7000, deadline - clock()))) });
+      if (response.status === 429) return { status: 'unconfirmed', reason: 'public preview HTTP 429' };
+      if (!response.ok) throw Error(`public preview HTTP ${response.status}`);
+      const servedAt = Date.parse(response.headers.get('date'));
+      if (!Number.isFinite(servedAt) || Math.abs(clock() - servedAt) > 120000) throw Error('public preview response time cannot be verified');
+      const match = readPreview(await response.text(), clock()).find(p => p.id === id);
+      if (match?.gold && Math.abs(match.at - at) < 1000) {
+        return { status: 'confirmed', checked_at: new Date(clock()).toISOString() };
+      }
+      reason = match ? 'public message does not match gold heading and send time' : 'message not yet visible in the public preview';
+    } catch (e) { reason = e.message; }
+    const remaining = deadline - clock();
+    if (remaining > 0) await wait(Math.min(5000, remaining));
+  }
+  return { status: 'unconfirmed', reason };
+}

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readPreview, recentGoldCard } from '../telegram-channel.mjs';
+import { readPreview, recentGoldCard, confirmGoldVisibility } from '../telegram-channel.mjs';
 process.env.TG_LIB = '1';
 const { dueSlot } = await import('../telegram.mjs');
 const now = Date.parse('2026-12-12T18:07:40Z');
@@ -33,3 +33,25 @@ assert.throws(() => readPreview(preview(card.replace('datetime=','unavailable=')
 assert.throws(() => readPreview(preview(card.replace('tgme_widget_message_text','new_layout')),now), /unsupported/);
 assert.throws(() => readPreview(preview(card.replace('emaratijob','someone_else')),now), /identity/);
 console.log('Telegram channel guard: 13 assertions passed, no sends.');
+let ms = now;
+const timer = {clock: () => ms, wait: async delay => { ms += delay; }};
+let reads = 0;
+const exact = await confirmGoldVisibility({ id:7932, at:now-1000, ...timer, fetchPage: async url => {
+  assert.equal(url.pathname, '/s/emaratijob/7932');
+  reads++;
+  return new Response(preview(...(reads === 1 ? [digest] : [card,digest])), {headers:{date:new Date(ms).toUTCString()}});
+}});
+assert.equal(exact.status,'confirmed');
+assert.equal(reads,2);
+ms = now;
+const hidden = await confirmGoldVisibility({ id:7932, at:now-1000, ...timer, fetchPage: async () =>
+  new Response(preview(digest), {headers:{date:new Date(ms).toUTCString()}})
+});
+assert.equal(hidden.status,'unconfirmed');
+assert.equal(ms-now,45000);
+ms = now;
+assert.deepEqual(await confirmGoldVisibility({ id:7932, at:now-1000, ...timer, fetchPage: async () =>
+  new Response('', {status:429})
+}), {status:'unconfirmed',reason:'public preview HTTP 429'});
+assert.equal(ms,now);
+console.log('Telegram public visibility: exact ID confirmation, 45s timeout, stop on throttling, zero sends.');
