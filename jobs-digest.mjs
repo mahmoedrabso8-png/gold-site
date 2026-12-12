@@ -31,7 +31,10 @@ const order=['🇦🇪 الإمارات','🇸🇦 السعودية','🇶🇦 �
 const groups=new Map();
 for(const it of items.slice(0,MAXITEMS)){const k=CN[it.country]||'🌍 دول الخليج';(groups.get(k)||groups.set(k,[]).get(k)).push(it);}
 const keys=[...groups.keys()].sort((a,b)=>(order.indexOf(a)+99)%99-(order.indexOf(b)+99)%99);
-const blocks=[`📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>items.length?`${d.total_new} وظيفة جديدة، وهذه أبرز ${items.length}`:`${items.length} وظيفة جديدة`)];
+// "New" means new to the site in the last 24 hours, not posted today: digest.mjs counts ads whose
+// first_seen is inside 24h and whose posted date is inside the week, so some were published days ago.
+// Say what is true instead of letting the reader hear "posted today".
+const blocks=[`📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>items.length?`${d.total_new} وظيفة أضفناها خلال آخر 24 ساعة، وهذه أبرز ${items.length}`:`${items.length} وظيفة أضفناها خلال آخر 24 ساعة`)];
 for(const k of keys){const g=groups.get(k);blocks.push(`${k} (${g.length})\n`+g.map(x=>`▫️ ${x.title}${x.en&&x.en!==x.title?` (${x.en})`:''}\n${x.link}`).join('\n\n'));}
 if(items.length>MAXITEMS)blocks.push(`+${items.length-MAXITEMS} وظيفة أخرى على الموقع:\n${SITE}`);
 else blocks.push(`كل الوظائف على الموقع:\n${SITE}`);
