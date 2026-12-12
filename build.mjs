@@ -479,7 +479,7 @@ function layout(p, ctx) {
   if (ctry && !p.slug.endsWith('gold-calculator')) body = body.replace(/href="(\/(?:en\/)?gold-calculator\/)"/g, (_, href) => `href="${href}?country=${ctry}"`);
   if(((ctry && !sub) || (sub && /^gold-(?:24|22|21|18)k$/.test(sub))) && !p.slug.startsWith('dollar-') && (L==='ar'||en)){const market=ctx.markets.find(m=>m.slug===ctry);if(market){const alertLink=sub?'':`<p class="country-alert-link"><a href="${url(L,'price-alerts')}?country=${ctry}">${en?'Save a gold price target for this country':'احفظ سعراً مستهدفاً للذهب في هذه الدولة'}</a> <small>${en?'Free device alert while the site is open':'تنبيه مجاني على الجهاز أثناء فتح الموقع'}</small></p>`;const _k=sub?+sub.match(/\d+/)[0]:24,_live=(()=>{const r=ctx.rateOf(market.currency);return ctx.g24&&r?{v:ctx.g24/ctx.AED*r,at:ctx.price.sourceAt}:null;})();const chart=alertLink+commentaryFor(ctx.countryHistory,market,L,TODAY,_k,_live)+historySection(ctx.countryHistory,market,L,TODAY,_k).replace('data-as-of=',`data-version="${ASSET_V.historydata}" data-as-of=`).replace(/<p class="note">(?:Data source|مصدر البيانات)/,m=>historyTable30(ctx.countryHistory,market,L,TODAY,_k,_live,true)+m);body=body.replace('</section>','</section>'+chart);}}
   if(body.includes('id="gold-history"')&&(L==='ar'||en)){body=body.replace(/(<div class="update-badge"[^>]*>[^<]*<\/div>)/,'$1<p class="badge-diff note">'+(en?'The price above is the latest Swissquote quote converted at the current FX rate. The 30-day table further down uses one daily snapshot per date, so the latest row can differ slightly. <a href="#gold-history">See the history</a>.':'السعر أعلاه آخر سعر من Swissquote محوّلاً بسعر الصرف الحالي. أما جدول الـ30 يوماً أسفل الصفحة فيعتمد لقطة يومية واحدة لكل تاريخ، لذلك قد يختلف آخر صف قليلاً. <a href="#gold-history">راجع التاريخ</a>.')+'</p>');}
-  if(ctry&&!p.dollar){body=body.replace(/<table class="data-table">([\s\S]*?)<\/table>/g,(whole,inside)=>{const heads=[...inside.matchAll(/<th(?:\s[^>]*)?>([\s\S]*?)<\/th>/g)].map(m=>m[1].replace(/<[^>]*>/g,'').trim());if(!heads.length)return whole;return '<table class="data-table responsive-prices">'+inside.replace(/<tr>([\s\S]*?)<\/tr>/g,(row,cells)=>{if(!cells.includes('<td'))return row;let i=0;return '<tr>'+cells.replace(/<td([^>]*)>/g,(_,attrs)=>`<td${attrs} data-label="${esc(heads[i++]||'')}">`)+'</tr>';})+'</table>';});}
+  if(ctry&&!p.dollar){body=body.replace(/<table class="data-table">([\s\S]*?)<\/table>/g,(whole,inside)=>{const heads=[...inside.matchAll(/<th(?:\s[^>]*)?>([\s\S]*?)<\/th>/g)].map(m=>m[1].replace(/<[^>]*>/g,'').trim());if(!heads.length)return whole;return '<table class="data-table responsive-prices google-anno-skip">'+inside.replace(/<tr>([\s\S]*?)<\/tr>/g,(row,cells)=>{if(!cells.includes('<td'))return row;let i=0;return '<tr>'+cells.replace(/<td([^>]*)>/g,(_,attrs)=>`<td${attrs} data-label="${esc(heads[i++]||'')}">`)+'</tr>';})+'</table>';});}
   // The header country list stays short on purpose: Egypt and the Gulf inline, every other market
   // behind «كل الدول» which opens the full country index (owner decision, 7 Dec 2026). The page's
   // own market is kept in the list even when it sits outside it, so the selector is never blank or
@@ -879,9 +879,9 @@ function placeAds(html, isHome) {
     }
     { const st = m.index + m[0].indexOf(main); return html.slice(0, st) + out + html.slice(st + main.length); }
   }
-  if (/<table class="data-table responsive-prices"/.test(main)) {
+  if (/<table class="data-table responsive-prices google-anno-skip"/.test(main)) {
     // price page: one unit directly under the price table, one before the related links at the end
-    const t = main.indexOf('</table>', main.indexOf('<table class="data-table responsive-prices"'));
+    const t = main.indexOf('</table>', main.indexOf('<table class="data-table responsive-prices google-anno-skip"'));
     if (t < 0) return html;
     let out = main.slice(0, t + 8) + AD_UNIT + main.slice(t + 8);
     const rel = out.lastIndexOf('<section class="card-section"');
