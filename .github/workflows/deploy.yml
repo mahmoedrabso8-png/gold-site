@@ -24,6 +24,8 @@ jobs:
           WRITE_DB: '1'
       - name: Reconcile every karat page with its 24K value and with XAU
         run: node tests/reconcile.mjs
+      - name: Keep ad intent chips off price copy
+        run: node scripts/skip-price-notes.mjs
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
