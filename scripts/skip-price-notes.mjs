@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const OUT = 'dist';
-const CUR = /سعر|أسعار|\bpric(?:e|es|ed|ing)\b|[$€£]\s?\d|\b(?:USD|SAR|AED|EGP|EUR|GBP|KWD|QAR|BHD|OMR|JOD|IQD)\b\s?\d|(\d[\d,.]*\s*(?:ريال|درهم|جنيه|دولار|ر\.س|ج\.م|د\.إ|SAR|AED|EGP|USD|KWD|QAR|BHD|OMR|JOD|IQD|EUR|GBP|CHF|JPY|CNY))/i;
+const CUR = /سعر|أسعار|مصنعية|رسوم|تكلفة|\bpric(?:e|es|ed|ing)\b|\brates?\b|\bcharg(?:e|es|ed|ing)\b|\bcosts?\b|\bfees?\b|[$€£]\s?\d|\b(?:USD|SAR|AED|EGP|EUR|GBP|KWD|QAR|BHD|OMR|JOD|IQD)\b\s?\d|(\d[\d,.]*\s*(?:ريال|درهم|جنيه|دولار|ر\.س|ج\.م|د\.إ|SAR|AED|EGP|USD|KWD|QAR|BHD|OMR|JOD|IQD|EUR|GBP|CHF|JPY|CNY))/i;
 const TAG = /<(p|li|td)(\s[^>]*)?>([\s\S]*?)<\/\1>/g;
 
 function walk(dir) {
