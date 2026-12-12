@@ -60,8 +60,24 @@ function dueSlot(now) {
     picked = { slot: SLOTS[SLOTS.length - 1], at: new Date(Date.UTC(y, m, d - 1, h, mi)) };
   }
   const dayKey = picked.at.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
-  const part = picked.slot === '04:03' ? 'تحديث الصبح' : picked.slot === '10:03' ? 'تحديث الظهر' : 'تحديث المساء';
-  return { key: dayKey + ':' + picked.slot, dayKey, part, at: picked.at };
+  return { key: dayKey + ':' + picked.slot, dayKey, slot: picked.slot, at: picked.at };
+}
+
+// ختم المنشور يحمل وقت النشر الفعلي: منشور فتحة 10:03 يصل السادسة مساءً لا يصح أن يقول «تحديث الظهر».
+function sendStamp(now) {
+  return {
+    timeAr: now.toLocaleString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Riyadh' }),
+    dayAr: now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' }),
+  };
+}
+const slotMins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const GAP_MS = 2 * 3600 * 1000;   // لا منشورين أقرب من ساعتين، حتى لو وصلت فتحة متأخرة بعد تشغيل يدوي
+
+// كل قرار يُكتب في السجل: نشر، أو تجاوز بسبب فتحة أحدث، أو تأجيل بسبب الفاصل الزمني.
+function recordDecision(state, entry) {
+  state.posts = (state.posts || []).filter(x => !(x.key === entry.key && x.status));
+  state.posts.push(entry);
+  state.posts = state.posts.slice(-80);
 }
 function loadState() {
   try { return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { return { posts: [] }; }
@@ -69,6 +85,34 @@ function loadState() {
 function saveState(state) {
   fs.mkdirSync('data', { recursive: true });
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
+}
+
+// القرار كله في دالة نقية: ماذا نفعل الآن، وأي فتحة تُسجَّل متجاوَزة، ولماذا.
+function plan(state, now) {
+  const slot = dueSlot(now);
+  const stamp = sendStamp(now);
+  const posts = state.posts || [];
+  const superseded = [];
+  const cur = slotMins(slot.slot);
+  for (const s of SLOTS) {
+    if (slotMins(s) >= cur) break;
+    const key = slot.dayKey + ':' + s;
+    if (posts.some(x => x.key === key)) continue;
+    superseded.push({
+      key, day: slot.dayKey,
+      slot: new Date(slot.at.getTime() - (cur - slotMins(s)) * 60000).toISOString(),
+      status: 'skipped', reason: 'superseded by ' + slot.slot,
+    });
+  }
+  const already = posts.find(x => x.key === slot.key && !x.status);
+  if (already) return { action: 'posted-already', slot, stamp, superseded, already };
+  // فاصل ساعتين بين أي منشورين. التأجيل ليس إلغاءً: التشغيل التالي بعد انقضاء الفاصل ينشر الفتحة نفسها
+  const lastPost = posts.filter(x => !x.status).sort((a, b) => new Date(b.at) - new Date(a.at))[0];
+  if (lastPost && (now - new Date(lastPost.at)) < GAP_MS) {
+    const mins = Math.round((now - new Date(lastPost.at)) / 60000);
+    return { action: 'deferred', slot, stamp, superseded, reason: 'gap: card ' + lastPost.key + ' posted ' + mins + 'm ago' };
+  }
+  return { action: 'post', slot, stamp, superseded };
 }
 
 async function main() {
@@ -98,20 +142,32 @@ async function main() {
   const only = process.env.ONLY;   // للتجربة: ONLY=EGP ينشر مصر بس
   const list = COUNTRIES.filter(c => !only || only === c.code);
   const now = new Date();
-  // الفتحة المستحقة تحدّد العنوان والسجل، لا ساعة التشغيل: تشغيل متأخر لا يغيّر الفتحة ولا ينشر مرتين
-  const slot = dueSlot(now);
-  const day = slot.at.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' });
-  const part = slot.part;
   const state = loadState();
-  const already = (state.posts || []).find(x => x.key === slot.key);
-  if (already) {
-    console.log('already posted for ' + slot.key + ' (message ' + (already.message_id || 'unknown') + ' at ' + already.at + '), nothing to do');
-    return;
+  const step = plan(state, now);
+
+  // كل فتحة أقدم من الفتحة المستحقة ولم تُنشر تُسجَّل «متجاوَزة» بسببها، بدل أن تبقى صامتة
+  for (const rec of step.superseded) {
+    recordDecision(state, { ...rec, at: now.toISOString() });
+    console.log('skipped ' + rec.key + ': ' + rec.reason);
   }
 
+  if (step.action === 'posted-already') {
+    console.log('already posted for ' + step.slot.key + ' (message ' + (step.already.message_id || 'unknown') + ' at ' + step.already.at + '), nothing to do');
+    if (step.superseded.length && !process.env.DRY_RUN) saveState(state);
+    return;
+  }
+  if (step.action === 'deferred') {
+    recordDecision(state, { key: step.slot.key, day: step.slot.dayKey, slot: step.slot.at.toISOString(), at: now.toISOString(), status: 'deferred', reason: step.reason });
+    if (!process.env.DRY_RUN) saveState(state);
+    console.log('deferred ' + step.slot.key + ': ' + step.reason + ', minimum gap is 120 minutes');
+    return;
+  }
+  const slot = step.slot;
+  const stamp = step.stamp;
+
   const lines = [
-    `🟡 <b>أسعار الذهب اليوم — ${day}</b>`,
-    `<i>${part}</i>${chg ? ' · ' + chg : ''}`,
+    `🟡 <b>أسعار الذهب اليوم — ${stamp.dayAr}</b>`,
+    `<i>تحديث ${stamp.timeAr} بتوقيت الخليج</i>${chg ? ' · ' + chg : ''}`,
     ``
   ];
   for (const c of list) {
@@ -130,10 +186,11 @@ async function main() {
   );
   const sent = await send(lines.join('\n'));
   const messageId = sent && sent.message_id ? sent.message_id : null;
-  state.posts = (state.posts || []).filter(x => x.key !== slot.key);
-  state.posts.push({ key: slot.key, day: slot.dayKey, slot: slot.at.toISOString(), at: new Date().toISOString(), message_id: messageId });
-  state.posts = state.posts.slice(-60);
+  state.posts = (state.posts || []).filter(x => !(x.key === slot.key && x.status));
+  state.posts.push({ key: slot.key, day: slot.dayKey, slot: slot.at.toISOString(), at: new Date().toISOString(), message_id: messageId, label: 'تحديث ' + stamp.timeAr });
+  state.posts = state.posts.slice(-80);
   if (!process.env.DRY_RUN) saveState(state);
   console.log('posted ' + slot.key + ' as message ' + (messageId || 'unknown') + ' to ' + CHAT);
 }
-main().catch(e => { console.error(e.message); process.exit(1); });
+if (!process.env.TG_LIB) main().catch(e => { console.error(e.message); process.exit(1); });
+export { plan, dueSlot, sendStamp, GAP_MS };
