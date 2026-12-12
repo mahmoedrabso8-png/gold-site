@@ -27,6 +27,7 @@ jobs:
         run: |
           node tests/telegram-channel.mjs
           node tests/telegram-held.mjs
+          node tests/telegram-quote.mjs
       - name: Post to Telegram
         run: node telegram.mjs
         env:

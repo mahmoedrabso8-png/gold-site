@@ -13,6 +13,11 @@
 const SQ = sym => 'https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/' + sym + '/USD';
 const GOLD_API = sym => 'https://api.gold-api.com/price/' + sym;
 
+function timestamp(value) {
+  const ms = typeof value === 'number' ? value : typeof value === 'string' ? Date.parse(value) : NaN;
+  return Number.isFinite(ms) && ms > 0 && ms <= 8.64e15 ? new Date(ms).toISOString() : null;
+}
+
 export async function fetchMetal(sym = 'XAU', opts = {}) {
   const MIN = sym === 'XAG' ? 5 : 500;
   const timeout = opts.timeout || 12000;
@@ -38,8 +43,8 @@ export async function fetchMetal(sym = 'XAU', opts = {}) {
     return {
       usd: mid, bid, ask, source: 'swissquote',
       sourceAt: new Date().toISOString(),
-      responseAt: hdr ? new Date(hdr).toISOString() : new Date().toISOString(),
-      quoteAt: row && row.ts ? new Date(+row.ts).toISOString() : null,
+      responseAt: timestamp(hdr),
+      quoteAt: timestamp(row?.ts),
     };
   } catch (e) {
     errors.push('swissquote: ' + e.message);
@@ -55,8 +60,8 @@ export async function fetchMetal(sym = 'XAU', opts = {}) {
     return {
       usd: +d.price, source: 'gold-api',
       sourceAt: d.updatedAt || new Date().toISOString(),
-      responseAt: hdr2 ? new Date(hdr2).toISOString() : new Date().toISOString(),
-      quoteAt: d.updatedAt || null,
+      responseAt: timestamp(hdr2),
+      quoteAt: timestamp(d.updatedAt),
     };
   } catch (e) {
     errors.push('gold-api: ' + e.message);

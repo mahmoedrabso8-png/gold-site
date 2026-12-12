@@ -6,6 +6,7 @@
 // ══════════════════════════════════════════════════════════════
 import fs from 'node:fs';
 import { fetchXAU } from './price-source.mjs';
+import { epoch, marketClosed, priceState, PRICE_WINDOWS } from './price-state.mjs';
 import { recentGoldCard, confirmGoldVisibility } from './telegram-channel.mjs';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
@@ -83,7 +84,29 @@ function priceAge(quote, now) {
     if (isNaN(t)) return null;
     return Math.round((now - t) / 60000);
   };
-  return { responseMin: mins(quote.responseAt) ?? 0, quoteMin: mins(quote.quoteAt) };
+  return { responseMin: mins(quote.responseAt), quoteMin: mins(quote.quoteAt) };
+}
+
+// HTTP Date is evidence about the response only; it cannot date the quote.
+function quoteCaption(quote, now) {
+  const at = epoch(quote.quoteAt);
+  const closed = marketClosed(now);
+  const closure = 'السوق العالمي مغلق في عطلة الأسبوع';
+  const responseAt = epoch(quote.responseAt);
+  const responseKnown = responseAt > 0 && responseAt <= now + PRICE_WINDOWS.futureToleranceMs;
+  if (!at || at > now + PRICE_WINDOWS.futureToleranceMs) {
+    return { label: `${closed ? closure + ' · ' : ''}وقت السعر غير متاح، ولا يمكن تأكيد حداثته`, time: null };
+  }
+  const state = priceState({ g24: quote.usd, sourceAt: at }, now).state;
+  const label = state === 'CLOSED' ? 'آخر إغلاق · ' + closure
+    : closed ? closure + ' · سعر مرجعي سابق، ليس مباشراً'
+    : !responseKnown ? 'لا يمكن تأكيد حداثة السعر: وقت استجابة المصدر غير متاح'
+    : state === 'LIVE' ? 'سعر مرجعي حديث'
+    : state === 'DELAYED' ? 'سعر مرجعي متأخر' : 'سعر مرجعي سابق، ليس مباشراً';
+  const time = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+    timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short',
+  }).format(new Date(at));
+  return { label, time: 'وقت السعر لدى المصدر: ' + time + ' بتوقيت الخليج' };
 }
 
 // كل قرار يُكتب في السجل: نشر، أو تجاوز بسبب فتحة أحدث، أو تأجيل بسبب الفاصل الزمني.
@@ -139,9 +162,9 @@ async function main() {
 
   // حارس عمر السعر: العمر يُقاس على ساعة المصدر في ترويسة رده، لا على ساعة بناء المنشور.
   const age = priceAge(quote, new Date());
-  console.log('price source=' + quote.source + ' response=' + age.responseMin + 'm ago quote=' +
+  console.log('price source=' + quote.source + ' response=' + (age.responseMin === null ? 'n/a' : age.responseMin + 'm ago') + ' quote=' +
     (age.quoteMin === null ? 'n/a' : age.quoteMin + 'm ago'));
-  if (age.responseMin >= MAX_PRICE_AGE_MIN) {
+  if (age.responseMin !== null && age.responseMin >= MAX_PRICE_AGE_MIN) {
     const refusedAt = new Date();
     const s0 = dueSlot(refusedAt);
     const state0 = loadState();
@@ -258,10 +281,14 @@ async function main() {
     return;
   }
   const stamp = sendStamp(sendAt);
+  const caption = quoteCaption(quote, +sendAt);
 
   const lines = [
     `🟡 <b>أسعار الذهب اليوم — ${stamp.dayAr}</b>`,
-    `<i>تحديث ${stamp.timeAr} بتوقيت الخليج</i>${chg ? ' · ' + chg : ''}`,
+    `<i>وقت النشر: ${stamp.timeAr} بتوقيت الخليج</i>`,
+    caption.label,
+    ...(caption.time ? [caption.time] : []),
+    ...(chg ? [chg] : []),
     ``
   ];
   for (const c of list) {
@@ -283,7 +310,9 @@ async function main() {
   const messageId = sent?.message_id ?? null;
   const sentAt = Number.isSafeInteger(sent?.date) ? new Date(sent.date * 1000) : new Date();
   const entry = { key: slot.key, day: slot.dayKey, slot: slot.at.toISOString(), at: sentAt.toISOString(),
-    message_id: messageId, label: 'تحديث ' + stamp.timeAr,
+    message_id: messageId, label: 'وقت النشر: ' + stamp.timeAr,
+    quote_at: epoch(quote.quoteAt) && epoch(quote.quoteAt) <= +sendAt + PRICE_WINDOWS.futureToleranceMs ? new Date(epoch(quote.quoteAt)).toISOString() : null,
+    quote_label: caption.label,
     visibility: { status: 'unconfirmed', reason: 'accepted by Telegram, public preview not yet checked' } };
   state.posts = (state.posts || []).filter(x => x.key !== slot.key);
   state.posts.push(entry);
@@ -295,4 +324,4 @@ async function main() {
   console.log('posted ' + slot.key + ' as message ' + (messageId || 'unknown') + ' to ' + CHAT);
 }
 if (!process.env.TG_LIB) main().catch(e => { console.error(e.message); process.exit(1); });
-export { plan, dueSlot, sendStamp, priceAge, GAP_MS, MAX_PRICE_AGE_MIN };
+export { plan, dueSlot, sendStamp, priceAge, quoteCaption, GAP_MS, MAX_PRICE_AGE_MIN };
