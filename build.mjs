@@ -833,7 +833,9 @@ ASSET_V.transfer=await hashOf('transfer.js');
 // Auto ads already loads from the head on every page. These are the hand-placed responsive units:
 // no data-page-url, no fixed size, no reserved height. A unit is added only where the placement rules
 // allow it, never under a heading, never inside a table and never above the fold on the home page.
-const AD_UNIT = `<div class="ad-unit"><!-- malumati --><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1982414703735990" data-ad-slot="2267043327" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>`;
+// Manual in-page ad unit removed at the owner's request (2026-12-12).
+// Auto ads stay on: the adsbygoogle.js loader in the head is untouched.
+const AD_UNIT = '';
 const mainText = html => { const m = html.match(/<main[^>]*>([\s\S]*?)<\/main>/); if (!m) return ''; return m[1].replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' '); };
 const wordCount = html => mainText(html).split(/\s+/).filter(Boolean).length;
 // Insert after the nth closing paragraph of the article body, skipping the date/note lines and the table of contents.
