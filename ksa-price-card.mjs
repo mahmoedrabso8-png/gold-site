@@ -23,10 +23,12 @@ function firstPerKarat(html) {
 }
 
 // Spot gold, to prove the page's 24K still tracks XAU before anything reaches the channel.
+// Returns the quote with its own timestamp: a 200 response is not freshness, and the date on the
+// quote is what decides whether this card may call itself today's card.
 async function spotUSD() {
   const q = await fetchXAU({ timeout: 15000 });
   if (!(q.usd > 500)) throw new Error('XAU price looks wrong: ' + q.usd);
-  return q.usd;
+  return { usd: q.usd, quoteAt: q.quoteAt };
 }
 
 // A country's karat ladder must be 24K x k/24, and 24K must track XAU x 3.75 / 31.1035.
@@ -58,6 +60,13 @@ function snapshotLabels(html) {
   ];
 }
 
+// Calendar date in Riyadh, as YYYY-MM-DD. Used only to compare dates, never to print a time.
+const riyadhDate = v => {
+  const t = Date.parse(v);
+  if (!Number.isFinite(t)) return '';
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+};
+
 function riyadh(iso) {
   const d = new Date(iso);
   if (!Number.isFinite(d.getTime())) return '';
@@ -78,7 +87,22 @@ export async function buildCard() {
   const at = sourceTime(html);
   for (const k of KARATS) if (!Number.isFinite(p[k])) throw new Error(`missing ${k}K price on the Saudi page`);
   if (!at) throw new Error('missing source time on the Saudi page');
-  const bad = reconcile(p, await spotUSD());
+
+  // Today's card may only carry today's numbers. Two dates decide that: the day the page snapshot
+  // was built, and the day stamped on the quote itself. A day-old price in a post headed "today" is
+  // the one way a stale number reaches a reader as if it were current: on Sunday 13 Dec 2026 the
+  // market had been shut since Friday 22:00Z, the newest quote was dated 12 Dec in Riyadh, and the
+  // page still carried a fresh build stamp. Refuse with the date instead of posting it.
+  const today = riyadhDate(new Date().toISOString());
+  const pageDay = riyadhDate(at);
+  if (pageDay !== today) throw new Error(`Saudi page snapshot is dated ${pageDay || at} (Riyadh), not today (${today}) - refusing to post a day-old card`);
+  const quote = await spotUSD();
+  if (!quote.quoteAt) throw new Error('the XAU quote carries no timestamp, so it cannot be shown to be today\'s quote - refusing to post');
+  const quoteT = Date.parse(quote.quoteAt);
+  if (quoteT > Date.now() + 120000) throw new Error(`XAU quote timestamp ${quote.quoteAt} is in the future - refusing to post`);
+  const quoteDay = riyadhDate(quote.quoteAt);
+  if (quoteDay !== today) throw new Error(`newest Saudi quote is dated ${quoteDay} (Riyadh), not today (${today}) - refusing to post a day-old price`);
+  const bad = reconcile(p, quote.usd);
   if (bad.length) throw new Error('Saudi page does not reconcile, refusing to build a card: ' + bad.join('; '));
 
   const lines = [

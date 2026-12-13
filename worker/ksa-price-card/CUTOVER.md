@@ -38,6 +38,10 @@ This is not hypothetical. The GitHub path is delayed most days. On 11 Dec 2026 t
   a quote time only if it is explicitly tied to the same four prices in that snapshot. A reconciliation
   fetch does not establish their quote time. Without that evidence, say freshness cannot be confirmed.
   Assert these labels in dry run, with no Telegram send, before enabling the Worker.
+  The GitHub card now also refuses a quote whose own Riyadh date is not today (13 Dec 2026: the
+  market shut since Friday 22:00Z, newest quote dated 12 Dec, card refused instead of posting
+  yesterday's numbers under a "today" heading). The Worker has no such guard; it must gain the
+  same one, on the quote's own timestamp, before it may send.
 - The GitHub poster is still the only sender. Nothing in `ksa-deals.mjs` is disabled yet.
 
 Do not continue on a dry run you have not read. The point of the dry run is the `/status` read.

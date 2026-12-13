@@ -28,7 +28,10 @@ function page(p = SAR, at = SOURCE_AT) {
 <span data-provenance="sourceAt">${at}</span></body></html>`;
 }
 
-const quote = (bid, ask) => JSON.stringify([{ spreadProfilePrices: [{ bid, ask }] }]);
+// The quote carries its own stamp: the card refuses a quote whose Riyadh date is not today.
+// 00:30 Riyadh today is always in the past and always today (Riyadh is a fixed UTC+3).
+const QUOTE_TS = Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date()) + 'T00:30:00+03:00');
+const quote = (bid, ask) => JSON.stringify([{ ts: QUOTE_TS, spreadProfilePrices: [{ bid, ask }] }]);
 const bidAsk = usd => [usd - 0.2, usd + 0.2];
 
 let calls = [];
