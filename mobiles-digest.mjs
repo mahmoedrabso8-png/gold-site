@@ -29,6 +29,18 @@ if (process.env.EDIT_MESSAGE_ID) {
 
 if (!TOKEN && !DRY) throw new Error('TELEGRAM_BOT_TOKEN missing');
 
+// The digest belongs to a Cairo day whose window opens at 12:00Z on that date. Nothing but this
+// script's own cron should reach it inside the window, but a dispatch from anywhere else (a guard,
+// a hand run, a stray workflow) lands here too, and until 14 Dec the only check was the Cairo date.
+// That let a 00:42 Cairo dispatch look legitimate: it would have posted the day's digest 14 hours
+// early and the real window run would then have skipped as already posted. Refuse outside the
+// window so a wrong dispatch costs a run instead of a public post. FORCE=1 still overrides, for
+// corrections.
+if (process.env.FORCE !== '1' && new Date() < new Date(`${today}T12:00:00Z`)) {
+  console.log(`before the ${today} digest window (opens ${today}T12:00:00Z): skipping`);
+  process.exit(0);
+}
+
 let lastDate = '';
 try { lastDate = String(JSON.parse(fs.readFileSync(STATE, 'utf8')).date || ''); } catch {}
 if (lastDate === today && process.env.FORCE !== '1') {
