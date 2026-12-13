@@ -45,6 +45,7 @@
   "post_id": 7936,
   "source": "dispatch",
   "repaired": true,
-  "note": "no scheduled run of the post workflow produced today's digest: the last scheduled run was 12 Dec 17:58Z and left state on 2026-12-12; digest.json was already fresh for 2026-12-13 (generated 03:00Z), so only the post step needed repairing. The 08:08 guard dispatched 433556799 at 06:14Z and 7936 went out within two minutes."
+  "note": "no scheduled run of the post workflow produced today's digest: the last scheduled run was 12 Dec 17:58Z and left state on 2026-12-12; digest.json was already fresh for 2026-12-13 (generated 03:00Z), so only the post step needed repairing. The 08:08 guard dispatched 433556799 at 06:14Z and 7936 went out within two minutes.",
+  "scheduler_note": "Read this before assuming a flaky scheduler and reaching for retries. GitHub's cron for workflow 433556799 does not miss; it fires at the wrong end of the day. Every scheduled fire in the five days to 13 Dec landed in the evening - 17:58Z, 19:21Z, 23:08Z, 18:49Z, 19:36Z - hours after the morning post is due, and every morning post in that stretch (06:13-06:14Z) came from a dispatch, never from a scheduled run. So no amount of retrying or threshold tuning would ever have made the digest post itself in the morning. Since 13 Dec the primary trigger is our own 08:08 Cairo wake, which reads the channel first and dispatches only when today's digest is absent; the GitHub cron stays as a second trigger, not the only one."
  }
 ]
