@@ -30,6 +30,14 @@ This is not hypothetical. The GitHub path is delayed most days. On 11 Dec 2026 t
 - You have read `GET /status` after at least one 13:00 Riyadh fire and seen the recorded fire
   with no `message_id`.
 - `GET /preview` returns the card text and numbers you expect.
+- Before cutover, update the Worker renderer and rerun `node worker/ksa-price-card/test-local.mjs`.
+  The active GitHub card no longer calls the page's `sourceAt` the quote time. The Worker still does,
+  so the existing text-parity test should block Worker deployment until this is fixed. Preserve its
+  seven-hour page freshness guard and arithmetic checks. With a `CLOSED` /saudi/ snapshot, the card
+  must use the page's weekend-close wording; `fetchedAt` is only the site snapshot refresh time. Show
+  a quote time only if it is explicitly tied to the same four prices in that snapshot. A reconciliation
+  fetch does not establish their quote time. Without that evidence, say freshness cannot be confirmed.
+  Assert these labels in dry run, with no Telegram send, before enabling the Worker.
 - The GitHub poster is still the only sender. Nothing in `ksa-deals.mjs` is disabled yet.
 
 Do not continue on a dry run you have not read. The point of the dry run is the `/status` read.

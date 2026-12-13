@@ -1,6 +1,6 @@
 // Saudi gold price card for the KSA channel.
 // Reads the numbers from our own published Saudi page, so the card and the site can never disagree.
-// Every figure is stamped with the source time the page itself reports. No estimates, no ranges.
+// Site snapshot refresh time is not the quote time. The separate XAU fetch only checks arithmetic.
 // Dry run: prints the card. Posting is wired separately once the first card is approved.
 
 const SITE = process.env.MAELUMATII_SITE || 'https://www.maelumatii.com';
@@ -46,6 +46,18 @@ function sourceTime(html) {
   return m ? m[1].trim() : '';
 }
 
+const CLOSED_LABEL = 'آخر إغلاق · السوق العالمي مغلق في عطلة الأسبوع، وهذا آخر سعر مرجعي';
+
+function snapshotLabels(html) {
+  const updatedAt = html.match(/data-provenance="fetchedAt">([^<]*)</)?.[1].trim();
+  const closed = /<div\b[^>]*\bdata-price-state="CLOSED"[^>]*>([^<]*)<\/div>/.exec(html)?.[1].trim().startsWith(CLOSED_LABEL);
+  return [
+    ...(closed ? [CLOSED_LABEL] : []),
+    ...(updatedAt && Number.isFinite(Date.parse(updatedAt)) ? [`🕒 وقت تحديث بيانات الموقع: ${riyadh(updatedAt)}`] : []),
+    'وقت السعر لدى المصدر غير موثق لهذه اللقطة، ولا يمكن تأكيد حداثته.',
+  ];
+}
+
 function riyadh(iso) {
   const d = new Date(iso);
   if (!Number.isFinite(d.getTime())) return '';
@@ -76,7 +88,7 @@ export async function buildCard() {
     `عيار 21: ${arNum(p[21])} ريال للغرام`,
     `عيار 18: ${arNum(p[18])} ريال للغرام`,
     '',
-    `🕒 وقت المصدر: ${riyadh(at)}`,
+    ...snapshotLabels(html),
     'ℹ️ أسعار الذهب الخام بالريال للغرام، بدون مصنعية ولا ضريبة. المصدر: Swissquote عبر معلوماتي.'
   ];
   return { text: lines.join('\n'), prices: p, sourceAt: at };
