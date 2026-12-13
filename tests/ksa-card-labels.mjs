@@ -17,13 +17,14 @@ assert.equal(lastSessionClose(Date.parse('2026-12-12T12:00:00Z')), FRI_CLOSE); /
 assert.equal(lastSessionClose(Date.parse('2026-12-11T23:00:00Z')), FRI_CLOSE); // Friday night
 assert.equal(lastSessionClose(MON_NIGHT), Date.parse('2026-12-14T22:00:00Z')); // Monday's close has landed
 
-function stub({status='CLOSED', fetchedAt='2026-12-13T04:15:01.994Z', omit=0, source='2026-12-13T04:15:01.039Z', ladder=prices, xau=3729.28, quoteTs=FRI_CLOSE}={}) {
+function stub({status='CLOSED', fetchedAt='2026-12-13T04:15:01.994Z', omit=0, source='2026-12-13T04:15:01.039Z', ladder=prices, xau=3729.28, quoteTs=FRI_CLOSE, pageQuote=null}={}) {
   globalThis.fetch = async url => {
     const u = String(url);
     if (u.endsWith('/saudi/')) return new Response(
       Object.entries(ladder).filter(([k])=>+k!==omit).map(([k,v])=>`<div data-p data-k="${k}" data-cur="sar">${v}</div>`).join('') +
       `<div data-price-state="${status}" role="status">${status==='CLOSED' ? closed+' · 13/12/2026' : 'recent'}</div>` +
-      `<span data-provenance="sourceAt">${source}</span><span data-provenance="fetchedAt">${fetchedAt}</span>`);
+      `<span data-provenance="sourceAt">${source}</span><span data-provenance="fetchedAt">${fetchedAt}</span>` +
+      `<dd data-quote-at="${pageQuote||''}">${pageQuote||'—'}</dd>`);
     if (u.includes('swissquote')) return Response.json([{ts:quoteTs,spreadProfilePrices:[{bid:xau-0.1,ask:xau+0.1}]}]);
     throw Error('unexpected request');
   };
@@ -62,7 +63,7 @@ await assert.rejects(buildCard({ now: SUN }), /older than the last completed ses
 stub({quoteTs: FRI_CLOSE, source:'2026-12-14T21:00:00.000Z'}); // Friday's close is stale once Monday's session closes
 await assert.rejects(buildCard({ now: MON_NIGHT }), /older than the last completed session/);
 stub({quoteTs: null});
-await assert.rejects(buildCard({ now: SUN }), /carries no timestamp/);
+await assert.rejects(buildCard({ now: SUN }), /carries a timestamp|cannot be shown to belong/);
 stub({quoteTs: SUN + 3600e3});
 await assert.rejects(buildCard({ now: SUN }), /in the future/);
 stub({source: '2026-12-12T04:15:01.039Z'});        // page not rebuilt today
@@ -74,4 +75,31 @@ stub({source:''}); await assert.rejects(buildCard({ now: SUN }),/missing source 
 stub({ladder:{...prices,22:425}}); await assert.rejects(buildCard({ now: SUN }),/does not reconcile.*22K/);
 stub({xau:4000}); await assert.rejects(buildCard({ now: SUN }),/does not reconcile.*24K/);
 
-console.log('KSA card: session/close labels, session gate and original price guards passed; no sends.');
+// ---- the snapshot's own quote stamp: used when it is there, never invented when it is not ----
+const FRI_CLOSE_ISO = new Date(FRI_CLOSE).toISOString();
+stub({quoteTs: FRI_CLOSE, pageQuote: FRI_CLOSE_ISO});
+const withStamp = await buildCard({ now: SUN });
+assert.match(withStamp.text, /⏱ وقت السعر لدى المصدر: 12 ديسمبر 2026، 1:00 ص بتوقيت السعودية/);
+assert.doesNotMatch(withStamp.text, /لا يمكن تأكيد حداثته/);
+assert.ok(withStamp.text.includes(closed));
+assert.doesNotMatch(withStamp.text, /آخر جلسة مغلقة/); // the quote line carries that time; no duplicate
+
+// a weekday snapshot with its own stamp prints that stamp, and the site refresh stays separate
+stub({status:'LIVE', source:'2026-12-15T09:15:00.000Z', fetchedAt:'2026-12-15T09:15:00.500Z', quoteTs: TUE-60000, pageQuote: new Date(TUE-10*60000).toISOString()});
+const weekday = await buildCard({ now: TUE });
+assert.match(weekday.text, /⏱ وقت السعر لدى المصدر: 15 ديسمبر 2026/);
+assert.match(weekday.text, /🕒 وقت تحديث بيانات الموقع: 15 ديسمبر 2026/);
+assert.doesNotMatch(weekday.text, /لا يمكن تأكيد حداثته|آخر إغلاق/);
+
+// the stamp on the snapshot is what the session gate judges, not the fresher fetch we do for arithmetic
+stub({quoteTs: FRI_CLOSE, pageQuote: new Date(FRI_CLOSE - 30*3600e3).toISOString()});
+await assert.rejects(buildCard({ now: SUN }), /older than the last completed session/);
+
+// no stamp on the snapshot: the unknown-freshness wording stays, and the live quote still gates
+stub({quoteTs: FRI_CLOSE, pageQuote: null});
+const noStamp = await buildCard({ now: SUN });
+assert.match(noStamp.text, /آخر جلسة مغلقة: 12 ديسمبر 2026، 1:00 ص بتوقيت السعودية/);
+assert.match(noStamp.text, /لا يمكن تأكيد حداثته/);
+assert.doesNotMatch(noStamp.text, /⏱ وقت السعر لدى المصدر/);
+
+console.log('KSA card: session/close labels, snapshot quote stamp, session gate and original price guards passed; no sends.');

@@ -66,14 +66,23 @@ export function lastSessionClose(now) {
   return null;
 }
 
+// The snapshot's own quote timestamp, published by build.mjs next to the four prices it produced.
+// Empty when the snapshot predates that field, and then the card keeps saying the quote time is unknown.
+const snapshotQuote = html => html.match(/data-quote-at="([^"]*)"/)?.[1].trim() || '';
+
 function snapshotLabels(html, shut, lastClose) {
   const updatedAt = html.match(/data-provenance="fetchedAt">([^<]*)</)?.[1].trim();
+  const quoteAt = snapshotQuote(html);
   const closed = /<div\b[^>]*\bdata-price-state="CLOSED"[^>]*>([^<]*)<\/div>/.exec(html)?.[1].trim().startsWith(CLOSED_LABEL);
   return [
     ...(closed ? [CLOSED_LABEL] : []),
-    ...(shut && lastClose ? [`🗓 آخر جلسة مغلقة: ${riyadh(new Date(lastClose).toISOString())}`] : []),
+    // The session close, as a calendar fact, only when the snapshot cannot date its own quote: with a stamp
+    // the quote line below already carries that exact time, and printing both would say the same thing twice.
+    ...(shut && lastClose && !Number.isFinite(Date.parse(quoteAt)) ? [`🗓 آخر جلسة مغلقة: ${riyadh(new Date(lastClose).toISOString())}`] : []),
+    // Only when the timestamp belongs to this snapshot's prices; never the fetch time, never a later live quote.
+    ...(Number.isFinite(Date.parse(quoteAt)) ? [`⏱ وقت السعر لدى المصدر: ${riyadh(quoteAt)}`] : []),
     ...(updatedAt && Number.isFinite(Date.parse(updatedAt)) ? [`🕒 وقت تحديث بيانات الموقع: ${riyadh(updatedAt)}`] : []),
-    'وقت السعر لدى المصدر غير موثق لهذه اللقطة، ولا يمكن تأكيد حداثته.',
+    ...(Number.isFinite(Date.parse(quoteAt)) ? [] : ['وقت السعر لدى المصدر غير موثق لهذه اللقطة، ولا يمكن تأكيد حداثته.']),
   ];
 }
 
@@ -113,12 +122,18 @@ export async function buildCard({ now = Date.now() } = {}) {
   const pageDay = riyadhDate(at);
   if (pageDay !== today) throw new Error(`Saudi page snapshot is dated ${pageDay || at} (Riyadh), not today (${today}) - refusing to post a page that was not rebuilt today`);
   const quote = await spotUSD();
-  if (!quote.quoteAt) throw new Error('the XAU quote carries no timestamp, so it cannot be shown to belong to the last completed session - refusing to post');
-  const quoteT = Date.parse(quote.quoteAt);
-  if (quoteT > now + 120000) throw new Error(`XAU quote timestamp ${quote.quoteAt} is in the future - refusing to post`);
+  // The session is decided by the timestamp of the quote behind these four numbers. When the snapshot
+  // publishes its own, that is the one; the fetch we do here is only arithmetic and cannot date it.
+  const linkedAt = snapshotQuote(html);
+  const linkedT = Date.parse(linkedAt);
+  const liveT = Date.parse(quote.quoteAt || '');
+  const quoteT = Number.isFinite(linkedT) ? linkedT : liveT;
+  const quoteSrc = Number.isFinite(linkedT) ? `the snapshot's quote stamp ${linkedAt}` : 'the XAU quote';
+  if (!Number.isFinite(quoteT)) throw new Error('neither the snapshot nor the XAU quote carries a timestamp, so the price cannot be shown to belong to the last completed session - refusing to post');
+  if (quoteT > now + 120000) throw new Error(`${quoteSrc} is in the future - refusing to post`);
   if (lastClose && quoteT < lastClose - SESSION_MAX_MS) {
     const closeDay = riyadhDate(new Date(lastClose).toISOString());
-    throw new Error(`newest Saudi quote is dated ${riyadhDate(quote.quoteAt)} (Riyadh) and is older than the last completed session, which closed ${closeDay} (Riyadh) - refusing to post a stale price`);
+    throw new Error(`newest Saudi quote is dated ${riyadhDate(new Date(quoteT).toISOString())} (Riyadh) and is older than the last completed session, which closed ${closeDay} (Riyadh) - refusing to post a stale price`);
   }
   const bad = reconcile(p, quote.usd);
   if (bad.length) throw new Error('Saudi page does not reconcile, refusing to build a card: ' + bad.join('; '));

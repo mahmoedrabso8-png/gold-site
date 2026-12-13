@@ -45,7 +45,9 @@ const sbHeaders = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-
 async function loadPrice() {
   try {
     const q = await fetchXAU();
-    const d = { price: q.usd, updatedAt: q.sourceAt, source: q.source };
+    // quoteAt: the timestamp the source itself stamps on this quote (Swissquote payload `ts`), i.e. the time of
+    // the price these karat numbers come from. sourceAt is the moment we fetched it; they are not the same thing.
+    const d = { price: q.usd, updatedAt: q.sourceAt, source: q.source, quoteAt: q.quoteAt || null };
     if (!(d.price > 500)) throw new Error('bad price');
     const g24 = d.price * AED / TROY;
     if (process.env.WRITE_DB === '1') {
@@ -53,11 +55,11 @@ async function loadPrice() {
         method: 'POST', headers: { ...sbHeaders, Prefer: 'return=minimal' },
         body: JSON.stringify({ currency: 'AED', price_24k: +g24.toFixed(4), price_22k: +(g24 * 22 / 24).toFixed(4),
           price_21k: +(g24 * 21 / 24).toFixed(4), price_18k: +(g24 * 18 / 24).toFixed(4), price_troy: +(g24 * TROY).toFixed(4),
-          raw_json: { priceUSD: d.price, usdToAed: AED, source: 'build', sourceAt: d.updatedAt || null } })
+          raw_json: { priceUSD: d.price, usdToAed: AED, source: 'build', sourceAt: d.updatedAt || null, quoteAt: d.quoteAt || null } })
       }).catch(e=>{console.warn('Price history write failed:',e.message);return null;});
       if(saved&&!saved.ok)console.warn('Price history write returned HTTP',saved.status);
     }
-    return { g24, usd: d.price, at: d.updatedAt || null, sourceAt: d.updatedAt || null, fetchedAt: new Date().toISOString(), storedAt: null };
+    return { g24, usd: d.price, at: d.updatedAt || null, sourceAt: d.updatedAt || null, quoteAt: d.quoteAt || null, fetchedAt: new Date().toISOString(), storedAt: null };
   } catch (e) {
     console.warn('live price failed:', e.message);
     try {
@@ -67,7 +69,7 @@ async function loadPrice() {
         const at = row.raw_json?.sourceAt || row.fetched_at;
         const age = Date.now() - Date.parse(at);
         if (!Number.isFinite(age) || age > 72 * 3600000) { console.warn('stored price too old to publish:', at); return { g24: null, usd: null, at: null }; }
-        return { g24: +row.price_24k, usd: row.raw_json?.priceUSD ?? null, at, sourceAt: row.raw_json?.sourceAt || null, storedAt: row.fetched_at, fetchedAt: new Date().toISOString() };
+        return { g24: +row.price_24k, usd: row.raw_json?.priceUSD ?? null, at, sourceAt: row.raw_json?.sourceAt || null, quoteAt: row.raw_json?.quoteAt || null, storedAt: row.fetched_at, fetchedAt: new Date().toISOString() };
       }
     } catch (e2) { console.warn('db fallback failed:', e2.message); }
     return { g24: null, at: null };
@@ -465,7 +467,7 @@ function layout(p, ctx) {
   else if (p.slug === '' && !p.file) ctry = 'uae';
   else if (/^gold-(?:24|22|21|18)k$/.test(p.slug)) { ctry = 'uae'; sub = p.slug; }
   let body = !ctry && !p.fixed ? markCur(p.body) : p.body;
-  body=body.replace(/<div class="update-badge"><span class="update-dot"><\/span>[^<]*<\/div>/g,`<div class="update-badge" data-price-state="${ctx.priceState.state}" role="status">${priceLabel(ctx.priceState.state,L,ctx.priceState.sourceAt,MARKET_CONFIG[ctry]?.timezone||'Africa/Cairo')}</div><details class="quote-provenance"><summary>${L==='ar'?'مصدر السعر وأوقات البيانات':'Price source and data times'}</summary><p>${L==='ar'?'مرجع الذهب: Swissquote XAU/USD. تحديث تلقائي كل&nbsp;5&nbsp;دقائق أثناء فتح الصفحة واستجابة المصدر. التحويل إلى عملة الدولة يحتاج سعر صرف صالحاً، وهذه ليست أسعار محلات. حديث: حتى 5 دقائق؛ متأخر: حتى 15 دقيقة؛ ثم قديم. عطلات السوق قد تجعل آخر سعر قديماً.':'Gold reference: Swissquote XAU/USD. Automatic refresh every 5 minutes while the page is open and the source responds. Local conversion also needs usable FX and is not a shop quote. Recent: up to 5 minutes; delayed: up to 15 minutes; then stale. Market closures may leave the latest quote stale.'}</p><dl><dt>${L==='ar'?'وقت سعر الذهب (Swissquote XAU/USD)':'Gold price time (Swissquote XAU/USD)'}</dt><dd data-provenance="sourceAt">${esc(ctx.price.sourceAt||'—')}</dd><dt>${L==='ar'?'وقت بناء الصفحة':'Page built'}</dt><dd data-provenance="fetchedAt">${esc(ctx.price.fetchedAt||'—')}</dd><dt>${L==='ar'?'وقت آخر سعر محفوظ':'Last saved quote'}</dt><dd data-provenance="storedAt">${esc(ctx.price.storedAt||'—')}</dd><dt>${L==='ar'?'آخر تحديث على جهازك':'Last refreshed on your device'}</dt><dd data-provenance="displayedAt">—</dd><dt>${L==='ar'?'وقت سعر الصرف (open.er-api.com)':'FX rate time (open.er-api.com)'}</dt><dd data-provenance="fxAt">${esc(ctx.fxSourceAt||'—')}</dd></dl></details>`);
+  body=body.replace(/<div class="update-badge"><span class="update-dot"><\/span>[^<]*<\/div>/g,`<div class="update-badge" data-price-state="${ctx.priceState.state}" role="status">${priceLabel(ctx.priceState.state,L,ctx.priceState.sourceAt,MARKET_CONFIG[ctry]?.timezone||'Africa/Cairo')}</div><details class="quote-provenance"><summary>${L==='ar'?'مصدر السعر وأوقات البيانات':'Price source and data times'}</summary><p>${L==='ar'?'مرجع الذهب: Swissquote XAU/USD. تحديث تلقائي كل&nbsp;5&nbsp;دقائق أثناء فتح الصفحة واستجابة المصدر. التحويل إلى عملة الدولة يحتاج سعر صرف صالحاً، وهذه ليست أسعار محلات. حديث: حتى 5 دقائق؛ متأخر: حتى 15 دقيقة؛ ثم قديم. عطلات السوق قد تجعل آخر سعر قديماً.':'Gold reference: Swissquote XAU/USD. Automatic refresh every 5 minutes while the page is open and the source responds. Local conversion also needs usable FX and is not a shop quote. Recent: up to 5 minutes; delayed: up to 15 minutes; then stale. Market closures may leave the latest quote stale.'}</p><dl><dt>${L==='ar'?'وقت سعر الذهب (Swissquote XAU/USD)':'Gold price time (Swissquote XAU/USD)'}</dt><dd data-provenance="sourceAt">${esc(ctx.price.sourceAt||'—')}</dd><dt>${L==='ar'?'وقت الاقتباس في المصدر':'Source quote time'}</dt><dd data-quote-at="${esc(ctx.price.quoteAt||'')}">${esc(ctx.price.quoteAt||'—')}</dd><dt>${L==='ar'?'وقت بناء الصفحة':'Page built'}</dt><dd data-provenance="fetchedAt">${esc(ctx.price.fetchedAt||'—')}</dd><dt>${L==='ar'?'وقت آخر سعر محفوظ':'Last saved quote'}</dt><dd data-provenance="storedAt">${esc(ctx.price.storedAt||'—')}</dd><dt>${L==='ar'?'آخر تحديث على جهازك':'Last refreshed on your device'}</dt><dd data-provenance="displayedAt">—</dd><dt>${L==='ar'?'وقت سعر الصرف (open.er-api.com)':'FX rate time (open.er-api.com)'}</dt><dd data-provenance="fxAt">${esc(ctx.fxSourceAt||'—')}</dd></dl></details>`);
   body=body.replace(/(<a class="link-card"[^>]*>[^<]*[^<\s])<span>/g,"$1 <span>");
   if(body.includes('@@CALCEX@@')){const g21=ctx.g24*21/24,gv=+(g21*10).toFixed(2),mk=100,sub0=+(gv+mk).toFixed(2),tx=+(sub0*0.05).toFixed(2),tot=+(sub0+tx).toFixed(2),f=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),day=String(ctx.price.sourceAt||'').slice(0,10);body=body.replace('@@CALCEX@@',en?`Worked example from the site's own data (UAE, 21K, ${day}): raw gold reference ${f(g21)} AED per gram, so 10 g = ${f(gv)} AED. Making and tax are assumed for the example only, ask your shop for its real figures: making 10 AED per gram = 100.00; tax 5% on gold and making = ${f(tx)}. Total = ${f(tot)} AED, or ${f(tot/10)} per gram. The gold price is our raw-gold reference at build time, not a shop quote, and our own arithmetic.`:`مثال محسوب من بيانات الموقع (الإمارات، عيار 21، ${day}): السعر المرجعي للذهب الخام ${f(g21)} درهم للغرام، فـ10 غرام = ${f(gv)} درهم. المصنعية والضريبة افتراضيتان للمثال فقط، اسأل محلك عن أرقامه الفعلية: مصنعية 10 دراهم للغرام = 100.00؛ ضريبة 5% على الذهب والمصنعية = ${f(tx)}. الإجمالي = ${f(tot)} درهم، أي ${f(tot/10)} للغرام. سعر الذهب مرجعنا الخام وقت بناء الصفحة وليس عرض محل، والحساب حسابنا نحن.`);}
   if(p.usesAg){const silverState=priceState({g24:ctx.ag,sourceAt:ctx.agSourceAt});body=body.replace(/data-price-state="[^"]*"[^>]*>[^<]*/g,`data-asset-state="silver" role="status">${priceLabel(silverState.state,L)}`).replace('Gold reference: Swissquote XAU/USD.','Silver reference: Swissquote XAG/USD.').replace('مرجع الذهب: Swissquote XAU/USD.','مرجع الفضة: Swissquote XAG/USD.').replaceAll('Gold source time','Silver source time').replaceAll('وقت مصدر الذهب','وقت مصدر الفضة').replace('data-provenance="sourceAt"','data-provenance="agAt"');}
@@ -962,6 +964,7 @@ await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapinde
   await write('assets/price-facts.json', JSON.stringify({
     builtAt: new Date().toISOString(),
     sourceAt: ctx.price.sourceAt || null,
+    quoteAt: ctx.price.quoteAt || null,
     fetchedAt: ctx.price.fetchedAt || null,
     xauUsd: ctx.price.usd ?? null,
     priceIsStored: !!ctx.price.storedAt,
