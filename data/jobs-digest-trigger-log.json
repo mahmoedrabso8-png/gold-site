@@ -39,5 +39,12 @@
   "source": "dispatch",
   "repaired": true,
   "note": "GitHub delivered zero scheduled fires to the post workflow today (last scheduled run 11 Dec 19:21Z, none of the 28 configured slots between 03:07Z and 04:07Z); digest.json was fresh for 2026-12-12 from the 03:36Z refresh dispatch, so only the post step needed repairing. Dispatched by hand at 04:33Z rather than waiting for the 08:08 guard; 7927 went out at 04:33:38Z with the corrected first line (jobs added in the last 24h, not posted today)."
+ },
+ {
+  "date": "2026-12-13",
+  "post_id": 7936,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no scheduled run of the post workflow produced today's digest: the last scheduled run was 12 Dec 17:58Z and left state on 2026-12-12; digest.json was already fresh for 2026-12-13 (generated 03:00Z), so only the post step needed repairing. The 08:08 guard dispatched 433556799 at 06:14Z and 7936 went out within two minutes."
  }
 ]
