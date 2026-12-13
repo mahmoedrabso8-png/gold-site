@@ -38,6 +38,10 @@ This is not hypothetical. The GitHub path is delayed most days. On 11 Dec 2026 t
   a quote time only if it is explicitly tied to the same four prices in that snapshot. A reconciliation
   fetch does not establish their quote time. Without that evidence, say freshness cannot be confirmed.
   Assert these labels in dry run, with no Telegram send, before enabling the Worker.
+  The page now publishes the snapshot's own quote stamp as data-quote-at, and the GitHub card prints
+  «⏱ وقت السعر لدى المصدر» from it and session-gates on it. The Worker still reads data-provenance
+  "sourceAt", which is the fetch time, and has no data-quote-at handling: it must read the stamp
+  instead, and keep the cannot-confirm wording when the attribute is absent, before it may send.
   The GitHub card now also refuses a quote whose own Riyadh date is not today (13 Dec 2026: the
   market shut since Friday 22:00Z, newest quote dated 12 Dec, card refused instead of posting
   yesterday's numbers under a "today" heading). The Worker has no such guard; it must gain the
