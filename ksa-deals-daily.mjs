@@ -99,10 +99,15 @@ fs.writeFileSync(FILE, JSON.stringify(out, null, 1) + '\n');
 console.log(`appended ${added.length} card(s) for ${day}, expiry ${expire}`);
 for (const a of added) console.log(` ${a.send_at}  ${a.id}`);
 
-// Prove the tap worked rather than assume it: the file must now carry both slots for the target day.
-const check = JSON.parse(fs.readFileSync(FILE, 'utf8')).filter((p) => p.id.startsWith(`tip-${day}-`));
-if (check.length < SLOTS.length) {
-  console.error(`FAILED: queue holds ${check.length} of ${SLOTS.length} cards for ${day} after writing`);
+// Prove the tap worked rather than assume it: every slot for the target day must now hold a card,
+// whether this script wrote it or a hand-written card already occupied the slot.
+const after = JSON.parse(fs.readFileSync(FILE, 'utf8')).filter((p) => p.send_at && p.status !== 'expired');
+const covered = SLOTS.filter((time) => {
+  const slotMs = Date.parse(`${day}T${time}:00${RIYADH}`);
+  return after.some((p) => Math.abs(Date.parse(p.send_at) - slotMs) < 40 * 60000);
+});
+if (covered.length < SLOTS.length) {
+  console.error(`FAILED: ${day} has ${covered.length} of ${SLOTS.length} slots covered after writing`);
   process.exit(1);
 }
-console.log(`verified: ${check.length} cards queued for ${day}`);
+console.log(`verified: ${covered.length} of ${SLOTS.length} slots covered for ${day}`);
