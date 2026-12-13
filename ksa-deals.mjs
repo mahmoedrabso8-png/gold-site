@@ -5,7 +5,7 @@ import { workerPostedCard } from './ksa-card-worker-check.mjs';
 const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
 const CHAT=process.env.KSA_DEALS_CHAT||'@uaejobsss';
 const FILE='data/ksa-deals-queue.json';
-const MIN_GAP_MIN=50, MAX_LATE_H=12;
+const MIN_GAP_MIN=50, MAX_LATE_H=12, MAX_LATE_TIP_H=26;
 if(!TOKEN)throw new Error('bot token missing');
 const api=(m,b)=>fetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
 const me=await api('getMe');
@@ -52,7 +52,10 @@ let changed=false;
 for(const p of q){
   if(p.status!=='queued')continue;
   if(now>Date.parse(p.expire_at)){p.status='expired';changed=true;console.log('Expired',p.id);continue;}
-  if(now-Date.parse(p.send_at)>MAX_LATE_H*3600e3){p.status='missed';changed=true;console.log('Missed',p.id);continue;}
+  // Tips are evergreen and now expire on the following day's last slot, so they may post late.
+  // Store cards keep the 12h rule: they carry prices and campaign dates and must not go out stale.
+  const lateH=p.template==='T4'?MAX_LATE_TIP_H:MAX_LATE_H;
+  if(now-Date.parse(p.send_at)>lateH*3600e3){p.status='missed';changed=true;console.log('Missed',p.id);continue;}
 }
 const due=q.filter(p=>p.status==='queued'&&p.text&&(p.link||p.template==='T4')&&Date.parse(p.send_at)<=now).sort((a,b)=>Date.parse(a.send_at)-Date.parse(b.send_at))[0];
 // Affiliate: Amazon.sa links get the Associates tag plus a disclosure line. Other stores stay plain until real affiliate links exist.

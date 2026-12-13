@@ -1,0 +1,35 @@
+name: KSA deals daily producer
+on:
+  schedule:
+    # 02:20Z = 05:20 Riyadh, early enough that the day's cards are queued well before the 13:00 slot.
+    # The producer is idempotent by date, so an extra fire later in the day appends nothing.
+    - cron: '20 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ksa-deals-daily
+  cancel-in-progress: false
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Append today's tip cards
+        # The script exits non-zero when the queue still lacks the day's cards after writing, so a
+        # producer that silently appends nothing fails the run instead of going quiet.
+        run: node ksa-deals-daily.mjs
+      - name: Commit queue
+        run: |
+          git config user.name "gold-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/ksa-deals-queue.json
+          git diff --cached --quiet && echo "queue unchanged" && exit 0
+          git commit -m "chore: ksa deals queue for the day [skip ci]"
+          for i in 1 2 3; do git pull --rebase --autostash origin main && git push && exit 0; sleep 5; done
+          exit 1
