@@ -21,7 +21,10 @@ import fs from 'node:fs';
 const FILE = 'data/ksa-deals-queue.json';
 const DRY = process.argv.includes('--dry');
 const NOTE = 'ℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.';
-const SLOTS = ['13:00', '19:00'];
+// 13:00 Riyadh belongs to the gold price card (telegram.mjs posts it to the same channel at that
+// slot), and a tip queued for 13:00 collided with it: the 50-minute anti-flood gap then blocked the
+// tip, which is how six tips expired unposted between 7 and 12 December. Tips take 11:00 and 19:00.
+const SLOTS = ['11:00', '19:00'];
 const RIYADH = '+03:00';
 
 const q = JSON.parse(fs.readFileSync(FILE, 'utf8'));
