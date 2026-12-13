@@ -5,6 +5,7 @@
 
 const SITE = process.env.MAELUMATII_SITE || 'https://www.maelumatii.com';
 import { fetchXAU } from './price-source.mjs';
+import { marketClosed } from './price-state.mjs';
 const KARATS = [24, 22, 21, 18];
 
 const arNum = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -50,11 +51,27 @@ function sourceTime(html) {
 
 const CLOSED_LABEL = 'آخر إغلاق · السوق العالمي مغلق في عطلة الأسبوع، وهذا آخر سعر مرجعي';
 
-function snapshotLabels(html) {
+// The spot gold week, in UTC: opens Sunday 23:00, closes Friday 22:00, with a daily break between
+// 22:00 and 23:00. The most recent completed session is therefore the last Monday-to-Friday 22:00
+// close: Friday's close all weekend, and it stops being current when Monday's session closes.
+// A quote may carry the last completed session's close; it may not be older than that session.
+const SESSION_MAX_MS = 26 * 3600e3; // a full session plus slack
+export function lastSessionClose(now) {
+  const d = new Date(now);
+  for (let i = 0; i <= 5; i++) {
+    const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - i, 22, 0, 0);
+    const wd = new Date(t).getUTCDay();
+    if (t <= now && wd >= 1 && wd <= 5) return t;
+  }
+  return null;
+}
+
+function snapshotLabels(html, shut, lastClose) {
   const updatedAt = html.match(/data-provenance="fetchedAt">([^<]*)</)?.[1].trim();
   const closed = /<div\b[^>]*\bdata-price-state="CLOSED"[^>]*>([^<]*)<\/div>/.exec(html)?.[1].trim().startsWith(CLOSED_LABEL);
   return [
     ...(closed ? [CLOSED_LABEL] : []),
+    ...(shut && lastClose ? [`🗓 آخر جلسة مغلقة: ${riyadh(new Date(lastClose).toISOString())}`] : []),
     ...(updatedAt && Number.isFinite(Date.parse(updatedAt)) ? [`🕒 وقت تحديث بيانات الموقع: ${riyadh(updatedAt)}`] : []),
     'وقت السعر لدى المصدر غير موثق لهذه اللقطة، ولا يمكن تأكيد حداثته.',
   ];
@@ -81,38 +98,39 @@ async function fetchPage(url) {
   return res.text();
 }
 
-export async function buildCard() {
+export async function buildCard({ now = Date.now() } = {}) {
   const html = await fetchPage(`${SITE}/saudi/`);
   const p = firstPerKarat(html);
   const at = sourceTime(html);
   for (const k of KARATS) if (!Number.isFinite(p[k])) throw new Error(`missing ${k}K price on the Saudi page`);
   if (!at) throw new Error('missing source time on the Saudi page');
 
-  // Today's card may only carry today's numbers. Two dates decide that: the day the page snapshot
-  // was built, and the day stamped on the quote itself. A day-old price in a post headed "today" is
-  // the one way a stale number reaches a reader as if it were current: on Sunday 13 Dec 2026 the
-  // market had been shut since Friday 22:00Z, the newest quote was dated 12 Dec in Riyadh, and the
-  // page still carried a fresh build stamp. Refuse with the date instead of posting it.
-  const today = riyadhDate(new Date().toISOString());
+  // Which session the card is standing on. A shut market is posted, but only as the last close and
+  // only with that close's date on the card, so nobody reads a Friday number as a live one.
+  const shut = marketClosed(now);
+  const lastClose = lastSessionClose(now);
+  const today = riyadhDate(new Date(now).toISOString());
   const pageDay = riyadhDate(at);
-  if (pageDay !== today) throw new Error(`Saudi page snapshot is dated ${pageDay || at} (Riyadh), not today (${today}) - refusing to post a day-old card`);
+  if (pageDay !== today) throw new Error(`Saudi page snapshot is dated ${pageDay || at} (Riyadh), not today (${today}) - refusing to post a page that was not rebuilt today`);
   const quote = await spotUSD();
-  if (!quote.quoteAt) throw new Error('the XAU quote carries no timestamp, so it cannot be shown to be today\'s quote - refusing to post');
+  if (!quote.quoteAt) throw new Error('the XAU quote carries no timestamp, so it cannot be shown to belong to the last completed session - refusing to post');
   const quoteT = Date.parse(quote.quoteAt);
-  if (quoteT > Date.now() + 120000) throw new Error(`XAU quote timestamp ${quote.quoteAt} is in the future - refusing to post`);
-  const quoteDay = riyadhDate(quote.quoteAt);
-  if (quoteDay !== today) throw new Error(`newest Saudi quote is dated ${quoteDay} (Riyadh), not today (${today}) - refusing to post a day-old price`);
+  if (quoteT > now + 120000) throw new Error(`XAU quote timestamp ${quote.quoteAt} is in the future - refusing to post`);
+  if (lastClose && quoteT < lastClose - SESSION_MAX_MS) {
+    const closeDay = riyadhDate(new Date(lastClose).toISOString());
+    throw new Error(`newest Saudi quote is dated ${riyadhDate(quote.quoteAt)} (Riyadh) and is older than the last completed session, which closed ${closeDay} (Riyadh) - refusing to post a stale price`);
+  }
   const bad = reconcile(p, quote.usd);
   if (bad.length) throw new Error('Saudi page does not reconcile, refusing to build a card: ' + bad.join('; '));
 
   const lines = [
-    '🥇 أسعار الذهب في السعودية اليوم',
+    shut ? '🥇 أسعار الذهب في السعودية — آخر إغلاق' : '🥇 أسعار الذهب في السعودية اليوم',
     `عيار 24: ${arNum(p[24])} ريال للغرام`,
     `عيار 22: ${arNum(p[22])} ريال للغرام`,
     `عيار 21: ${arNum(p[21])} ريال للغرام`,
     `عيار 18: ${arNum(p[18])} ريال للغرام`,
     '',
-    ...snapshotLabels(html),
+    ...snapshotLabels(html, shut, lastClose),
     'ℹ️ أسعار الذهب الخام بالريال للغرام، بدون مصنعية ولا ضريبة. المصدر: Swissquote عبر معلوماتي.'
   ];
   return { text: lines.join('\n'), prices: p, sourceAt: at };
