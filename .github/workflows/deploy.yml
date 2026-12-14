@@ -5,10 +5,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    # Poster workflows commit their own state and queue files after they post. Those files change
-    # nothing a reader sees and nothing the build reads, so a state-only push must not spend a
-    # full rebuild: 5 of the 6 pushes on 14 Dec were these, each triggering a deploy. Ignored only
-    # when every path in the push matches; a push carrying any other change still deploys.
+    # Guard, not a live fix. Poster workflows push their own state and queue files with the
+    # repository's GITHUB_TOKEN, and GitHub creates no workflow run for events raised by
+    # GITHUB_TOKEN, so on 14 Dec 2026 the 18 state commits produced no run at all: all 7
+    # push-triggered deploys that day were code commits. This list changes nothing today. It keeps
+    # a state-only push inert if a poster is ever switched to a PAT or an App token, which would
+    # otherwise rebuild the site for files no reader and no build step reads. Ignored only when
+    # every path in the push matches; a push carrying any other change still deploys.
     paths-ignore:
       - 'data/mobiles-digest-state.json'
       - 'data/jobs-digest-state.json'
