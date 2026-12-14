@@ -707,9 +707,12 @@ ${links(L, 'weekly-gold-report')}`,
     }
   }
 
-  days.forEach((d, i) => {
-    if (d.n < 3 || d.day >= DUBAI_TODAY) return;
-    const prev = days[i - 1]?.n >= 3 ? days[i - 1] : null, next = days[i + 1]?.n >= 3 ? days[i + 1] : null;
+  // The prev/next links come from the set of pages actually built, not from date arithmetic. On 14 Dec the
+  // 14th's forward link pointed at /history/2026-12-15/, a day deliberately not published, and the site
+  // quality check caught it. Same list as the archive index and the 10-day table, so they cannot disagree.
+  const historyDays = days.filter(x => x.n >= 3 && x.day < DUBAI_TODAY);
+  historyDays.forEach((d, i) => {
+    const prev = historyDays[i - 1] || null, next = historyDays[i + 1] || null;
     const c21 = d.close * 21 / 24, p = prev ? pct(d.close, prev.close) : null;
     const word = p == null ? '' : p > 0.005 ? `بارتفاع ${p.toFixed(2)}%` : p < -0.005 ? `بانخفاض ${Math.abs(p).toFixed(2)}%` : 'دون تغيّر يُذكر';
     out.push({ lang: 'ar', fixed: true, slug: `history/${d.day}`, lastmod: d.day, noAds: false,
