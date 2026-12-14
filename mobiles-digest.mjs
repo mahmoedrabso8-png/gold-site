@@ -27,22 +27,6 @@ if (process.env.EDIT_MESSAGE_ID) {
   process.exit(0);
 }
 
-// Deletion path: DELETE_MESSAGE_ID=<id> removes one message this bot posted. Added 14 Dec after a
-// guard dispatch posted the day's digest at 00:42 Cairo, twelve hours before its window, and the
-// cancel request arrived after the post. Runs before the window guard below, because it is a repair
-// rather than a post.
-if (process.env.DELETE_MESSAGE_ID) {
-  const res = await fetch(`https://api.telegram.org/bot${TOKEN}/deleteMessage`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: CHAT, message_id: +process.env.DELETE_MESSAGE_ID }),
-  });
-  const j = await res.json();
-  if (!j.ok) throw new Error('deleteMessage: ' + JSON.stringify(j));
-  console.log('deleted message_id', process.env.DELETE_MESSAGE_ID);
-  process.exit(0);
-}
-
 if (!TOKEN && !DRY) throw new Error('TELEGRAM_BOT_TOKEN missing');
 
 // The digest belongs to a Cairo day whose window opens at 12:00Z on that date. Nothing but this

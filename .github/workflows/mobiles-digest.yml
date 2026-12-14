@@ -16,9 +16,6 @@ on:
       edit_text_file:
         description: 'Optional: repo path of the replacement text (used with edit_message_id)'
         required: false
-      delete_message_id:
-        description: 'Optional: delete this message id (repair path, posts nothing)'
-        required: false
 permissions:
   contents: write
 concurrency:
@@ -40,7 +37,6 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           EDIT_MESSAGE_ID: ${{ inputs.edit_message_id }}
           EDIT_TEXT_FILE: ${{ inputs.edit_text_file }}
-          DELETE_MESSAGE_ID: ${{ inputs.delete_message_id }}
       - name: Commit digest state
         run: |
           git config user.name "gold-site-bot"
