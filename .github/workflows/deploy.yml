@@ -5,6 +5,17 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # Poster workflows commit their own state and queue files after they post. Those files change
+    # nothing a reader sees and nothing the build reads, so a state-only push must not spend a
+    # full rebuild: 5 of the 6 pushes on 14 Dec were these, each triggering a deploy. Ignored only
+    # when every path in the push matches; a push carrying any other change still deploys.
+    paths-ignore:
+      - 'data/mobiles-digest-state.json'
+      - 'data/jobs-digest-state.json'
+      - 'data/telegram-price-state.json'
+      - 'data/telegram-articles-state.json'
+      - 'data/ksa-deals-queue.json'
+      - 'data/youtube-post-state.json'
 permissions:
   contents: read
 concurrency:
