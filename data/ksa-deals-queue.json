@@ -828,5 +828,20 @@
   "produced_by": "ksa-deals-daily",
   "sent_at": "2026-12-14T08:42:38.222Z",
   "message_id": 553
+ },
+ {
+  "id": "price-2026-12-14",
+  "store": "price",
+  "template": "T5",
+  "status": "sent",
+  "sent_at": "2026-12-14T10:32:50.479Z",
+  "message_id": 554,
+  "source_at": "2026-12-14T08:34:01.967Z",
+  "prices": {
+   "18": 333.94,
+   "21": 389.6,
+   "22": 408.15,
+   "24": 445.25
+  }
  }
 ]
