@@ -1,8 +1,15 @@
 name: Cache purge
 # One-off, manual: purge specific URLs from the Cloudflare edge cache for maelumatii.com.
+#
+# REQUIRES A TOKEN THIS REPO DOES NOT HAVE YET. CLOUDFLARE_API_TOKEN below is scoped to Pages only:
+# a zones lookup with it returns an empty result list, so the run fails at "zone lookup failed" with
+# {"result":[],"success":true}. To use this workflow, add a Cloudflare API token with BOTH
+#   Zone -> Zone Read      (to find the zone by name)
+#   Zone -> Cache Purge    (to post purge_cache)
+# as the CLOUDFLARE_API_TOKEN secret, or pass it as a second secret and point this job at that name.
 # Added 15 Dec 2026 to clear /history/2026-12-15/, a page we stopped generating when history pages
-# became completed-day only. Its edge entry was still serving a cached 200 with s-maxage=604800.
-# Uses the same CLOUDFLARE_API_TOKEN the deploy uses, so no new credential.
+# became completed-day only; its edge entry kept serving a cached 200 with s-maxage=604800. That
+# purge was accepted as a seven-day expiry instead of asking for a new credential at midnight.
 on:
   workflow_dispatch:
     inputs:
