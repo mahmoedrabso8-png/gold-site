@@ -668,7 +668,36 @@ function layout(p, ctx) {
   <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V.css}" />
   ${p.noAds ? '' : '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1982414703735990" crossorigin="anonymous"></script>'}
   ${schema.map(s => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('\n  ')}
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('set',{page_location:location.origin+location.pathname});gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});window.maelumatiiAnalyticsGrant=function(){gtag('consent','update',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});gtag('js',new Date());gtag('config','G-Q7K73K3F6R',{page_location:location.origin+location.pathname});var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-Q7K73K3F6R';document.head.appendChild(g);};</script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('set',{page_location:location.origin+location.pathname});gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});window.maelumatiiAnalyticsGrant=function(){gtag('consent','update',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});gtag('js',new Date());gtag('config','G-Q7K73K3F6R',{page_location:location.origin+location.pathname});var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-Q7K73K3F6R';document.head.appendChild(g);};
+(function(){
+var K='maelumatii-consent';
+var L=((document.documentElement.lang||'ar')+'').slice(0,2).toLowerCase();
+var T={
+ar:{t:'نستخدم Google Analytics لنعرف أي الصفحات تفيد القارئ أكثر. لا يُرسل أي شيء قبل موافقتك.',y:'موافق',n:'لا أوافق'},
+en:{t:'We use Google Analytics to see which pages readers use. Nothing is sent before you agree.',y:'Agree',n:'No thanks'},
+de:{t:'Wir nutzen Google Analytics, um zu sehen, welche Seiten gelesen werden. Vor Ihrer Zustimmung wird nichts gesendet.',y:'Zustimmen',n:'Ablehnen'},
+es:{t:'Usamos Google Analytics para ver qué páginas se leen. No se envía nada hasta que aceptes.',y:'Aceptar',n:'Rechazar'}
+};
+var s=T[L]||T.en;
+var stored=null;try{stored=localStorage.getItem(K)}catch(e){}
+if(stored==='granted'){if(typeof window.maelumatiiAnalyticsGrant==='function')window.maelumatiiAnalyticsGrant();return}
+if(stored)return;
+function show(){
+var d=document.createElement('div');
+d.setAttribute('role','dialog');d.setAttribute('aria-label',s.t);
+d.setAttribute('dir',(L==='ar'||L==='ur')?'rtl':'ltr');
+d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#161616;color:#fff;font:14px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,Arial,sans-serif;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 -2px 12px rgba(0,0,0,.28)';
+var p=document.createElement('span');p.style.cssText='max-width:640px';p.textContent=s.t;
+var bs='min-width:104px;padding:8px 16px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;font:inherit;cursor:pointer';
+var b1=document.createElement('button');b1.type='button';b1.style.cssText=bs;b1.textContent=s.y;
+var b2=document.createElement('button');b2.type='button';b2.style.cssText=bs;b2.textContent=s.n;
+b1.onclick=function(){try{localStorage.setItem(K,'granted')}catch(e){}d.remove();if(typeof window.maelumatiiAnalyticsGrant==='function')window.maelumatiiAnalyticsGrant();};
+b2.onclick=function(){try{localStorage.setItem(K,'denied')}catch(e){}d.remove();};
+d.appendChild(p);d.appendChild(b1);d.appendChild(b2);
+document.body.appendChild(d);
+}
+if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
+})();</script>
 </head>
 <body data-silver-country="${p.silverMarket||''}" data-ctry="${p.ctry || ctry}" data-market-zone="${MARKET_CONFIG[p.ctry || p.silverMarket || ctry]?.timezone||'Asia/Dubai'}" data-display-zone="" data-sub="${sub}"${p.fixed ? ' data-fixed="1"' : ''}${p.dollar ? ' data-dollar="1"' : ''} data-av-weight="${ASSET_V.weight}" data-av-resale="${ASSET_V.resale}" data-av-alerts="${ASSET_V.alerts}" data-av-assist="${ASSET_V.assist}" data-av-kb="${ASSET_V.kb}">
 <header class="site-header"><div class="container"><div class="header-inner">
