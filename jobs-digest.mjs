@@ -1,6 +1,7 @@
 // Daily jobs digest for the @emaratijob channel. Separate from the gold, KSA and article posters.
 // Fetches the digest the jobs site publishes and posts it only when the digest is dated today (Cairo).
 // Expected shape: { date:'YYYY-MM-DD', items:[{ title, link, country, lang }] } ("jobs" and "url" also accepted).
+import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
 const TOKEN=process.env.TELEGRAM_BOT_TOKEN;
 const CHAT=process.env.JOBS_DIGEST_CHAT||'@emaratijob';
@@ -9,7 +10,7 @@ const DRY=process.env.DRY_RUN==='1';
 const MAXITEMS=+(process.env.JOBS_DIGEST_MAX||40);
 const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
 if(!TOKEN&&!DRY)throw new Error('TELEGRAM_BOT_TOKEN missing');
-const api=async(m,b)=>{const r=await fetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!j.ok)throw new Error(m+': '+JSON.stringify(j));return j;};
+const api=async(m,b)=>{const r=await telegramFetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!j.ok)throw new Error(m+': '+JSON.stringify(j));return j;};
 if(process.env.DELETE_MESSAGE_ID){const j=await api('deleteMessage',{chat_id:CHAT,message_id:+process.env.DELETE_MESSAGE_ID});console.log('deleted message_id',process.env.DELETE_MESSAGE_ID,j.result);process.exit(0);}
 let d;
 if(process.env.JOBS_DIGEST_FILE)d=JSON.parse(fs.readFileSync(process.env.JOBS_DIGEST_FILE,'utf8'));

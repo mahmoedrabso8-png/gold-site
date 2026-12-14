@@ -4,6 +4,7 @@
 //  بيشتغل من GitHub Actions (ملف .github/workflows/telegram.yml)
 //  محتاج: TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID (اسم القناة زي @mychannel)
 // ══════════════════════════════════════════════════════════════
+import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
 import { fetchXAU } from './price-source.mjs';
 import { epoch, marketClosed, priceState, PRICE_WINDOWS } from './price-state.mjs';
@@ -33,7 +34,7 @@ const f = (v, d = 2) => new Intl.NumberFormat('en-US', { minimumFractionDigits: 
 
 async function send(text) {
   if (process.env.DRY_RUN) { console.log(text + '\n────────────'); return; }
-  const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+  const r = await telegramFetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ chat_id: CHAT, text, parse_mode: 'HTML', disable_web_page_preview: true })
   });
@@ -235,7 +236,7 @@ async function main() {
     let chat = CHAT;
     if (/^-\d+$/.test(chat)) {
       if (process.env.DRY_RUN) throw Error('use the public handle for a dry run');
-      const response = await fetch(`https://api.telegram.org/bot${TOKEN}/getChat`, {
+      const response = await telegramFetch(`https://api.telegram.org/bot${TOKEN}/getChat`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_id: chat }), signal: AbortSignal.timeout(10000),
       });

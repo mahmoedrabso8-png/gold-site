@@ -1,5 +1,6 @@
 // Posts one site article to the Telegram channel. Runs every 2 hours from .github/workflows/telegram-articles.yml.
 // Separate from telegram.mjs (price posts) and the X workflow. Needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.
+import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
 import { TRAVEL_SLUGS } from './travel-content.mjs';
 import { SEO_SLUGS } from './seo-content.mjs';
@@ -20,7 +21,7 @@ while(tries<queue.length){
     const h=await r.text();
     const title=un((h.match(/<title>([^<]*)<\/title>/)||[])[1]||slug),desc=un((h.match(/<meta name="description" content="([^"]*)"/)||[])[1]||'');
     const text=`📘 <b>${esc(title)}</b>\n\n${esc(desc)}\n\n${url}\n\n📘 مقال من موسوعة معلومتي (بالإنجليزية)`;
-    const p=await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:CHAT,text,parse_mode:'HTML',disable_web_page_preview:false})});
+    const p=await telegramFetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:CHAT,text,parse_mode:'HTML',disable_web_page_preview:false})});
     const j=await p.json();
     if(!j.ok)throw new Error('Telegram error: '+j.description);
     st.next=(idx+1)%queue.length;st.lastPostedAt=new Date().toISOString();st.last=slug;

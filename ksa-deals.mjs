@@ -1,5 +1,6 @@
 // KSA deals channel poster (Phase 1: plain store links, no affiliate). Separate from telegram.mjs, telegram-articles.mjs and the X workflow.
 // Sends at most one due post per run. Skips pending-link posts, expired posts, and does nothing until the bot is channel admin.
+import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
 import { workerPostedCard } from './ksa-card-worker-check.mjs';
 const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
@@ -7,7 +8,7 @@ const CHAT=process.env.KSA_DEALS_CHAT||'@uaejobsss';
 const FILE='data/ksa-deals-queue.json';
 const MIN_GAP_MIN=50, MAX_LATE_H=12, MAX_LATE_TIP_H=26;
 if(!TOKEN)throw new Error('bot token missing');
-const api=(m,b)=>fetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
+const api=(m,b)=>telegramFetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
 const me=await api('getMe');
 const mem=await api('getChatMember',{chat_id:CHAT,user_id:me.result.id});
 if(!mem.ok||mem.result.status!=='administrator'||mem.result.can_post_messages===false){console.log('Bot is not a channel admin with post rights yet, nothing sent.',mem.description||'');process.exit(0);}

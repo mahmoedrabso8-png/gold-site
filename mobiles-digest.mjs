@@ -1,5 +1,6 @@
 // Daily cross-site Mobiles & Gulf Tools Telegram digest for @emaratijob.
 // Fetches https://mobiles.maelumatii.com/drops.json and posts top verified daily price drops once per day.
+import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -16,7 +17,7 @@ if (process.env.EDIT_MESSAGE_ID) {
   const file = process.env.EDIT_TEXT_FILE;
   if (!file) throw new Error('EDIT_TEXT_FILE missing');
   const text = fs.readFileSync(file, 'utf8').trim();
-  const res = await fetch(`https://api.telegram.org/bot${TOKEN}/editMessageText`, {
+  const res = await telegramFetch(`https://api.telegram.org/bot${TOKEN}/editMessageText`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ chat_id: CHAT, message_id: +process.env.EDIT_MESSAGE_ID, text, disable_web_page_preview: true }),
@@ -78,7 +79,7 @@ if (DRY) {
   process.exit(0);
 }
 
-const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+const res = await telegramFetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ chat_id: CHAT, text, disable_web_page_preview: true }),
