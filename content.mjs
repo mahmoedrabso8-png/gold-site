@@ -27,6 +27,11 @@ import { pilotGuide } from './local-guides.mjs';
 // محتوى صفحات الموقع (عربي + إنجليزي)
 import { ARTICLES, ARTICLES_EN } from './articles.mjs';
 
+// اليوم في دبي، لا UTC: الصفحات وأرشيف الأسعار يعرضان أياماً بتوقيت دبي (السعر بتوقيت دبي)،
+// فصفحة يوم لم ينته بعد تُنشر بإغلاق هو آخر سعر وليس إغلاق يوم. 14 ديسمبر: صفحة 15 ديسمبر
+// ظهرت والساعة 01:45 بتوقيت دبي، و«أغلق» فيها كان آخر قراءة فقط.
+const DUBAI_TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
+
 export function pages(ctx) {
   const { P, FXD, updated, chg, daily, fmt, url, TODAY } = ctx;
   const out = [...egpPages(ctx), ...fxPairPages(ctx), ...transferPages(ctx), ...usPages(ctx), ...premiumPages(ctx), ...ukPages(ctx), ...dePages(ctx), ...deEsPages(ctx), ...deEsKaratPages(ctx), ...frPages(ctx), ...ptPages(ctx), ...jaPages(ctx), ...koPages(ctx), ...historyPages(ctx), ...travelPages(ctx), ...seoPages(ctx), ...silverCountryPages(ctx), ...quoteToolPages(ctx), ...portfolioPages(ctx), ...priceAlertPages(ctx), ...resalePages(ctx), ...weightPages()];
@@ -573,7 +578,7 @@ ${links(L, 'gold-bars')}`,
     desc.forEach(d => { const m = d.day.slice(0, 7); if (!months.has(m)) months.set(m, []); months.get(m).push(d); });
     histBody = [...months.entries()].map(([m, list]) => `<section class="card-section"><h2>أسعار الذهب في ${arMonth(m + '-01')}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>التاريخ</th><th>عيار 24</th><th>عيار 22</th><th>عيار 21</th><th>عيار 18</th><th>التغير</th></tr></thead><tbody>
-${list.map(d => { const i = days.indexOf(d); return `<tr><td>${d.n >= 3 ? `<a href="/history/${d.day}/">${arDate(d.day)}</a>` : arDate(d.day)}</td>${KS.map(k => `<td class="n">${fmt(d.close * k / 24)}</td>`).join('')}<td>${chgTxt(i > 0 ? pct(d.close, days[i - 1].close) : null)}</td></tr>`; }).join('')}
+${list.map(d => { const i = days.indexOf(d); return `<tr><td>${d.n >= 3 && d.day < DUBAI_TODAY ? `<a href="/history/${d.day}/">${arDate(d.day)}</a>` : arDate(d.day)}</td>${KS.map(k => `<td class="n">${fmt(d.close * k / 24)}</td>`).join('')}<td>${chgTxt(i > 0 ? pct(d.close, days[i - 1].close) : null)}</td></tr>`; }).join('')}
 </tbody></table></div><p class="note">سعر الإغلاق لغرام الذهب بالدرهم بتوقيت دبي.</p></section>`).join('');
   }
   out.push({ lang: 'ar', fixed: true, slug: 'history', noindex: days.length < 7,
@@ -703,7 +708,7 @@ ${links(L, 'weekly-gold-report')}`,
   }
 
   days.forEach((d, i) => {
-    if (d.n < 3) return;
+    if (d.n < 3 || d.day >= DUBAI_TODAY) return;
     const prev = days[i - 1]?.n >= 3 ? days[i - 1] : null, next = days[i + 1]?.n >= 3 ? days[i + 1] : null;
     const c21 = d.close * 21 / 24, p = prev ? pct(d.close, prev.close) : null;
     const word = p == null ? '' : p > 0.005 ? `بارتفاع ${p.toFixed(2)}%` : p < -0.005 ? `بانخفاض ${Math.abs(p).toFixed(2)}%` : 'دون تغيّر يُذكر';
@@ -1087,7 +1092,7 @@ ${KS.map(k => `<tr><td><a href="${url(L, 'gold-' + k + 'k')}"><strong>${en ? k +
 
 <section class="card-section"><h2>${en ? 'Gold rate — last 10 days' : 'سعر الذهب في آخر 10 أيام'}</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>${en ? 'Date' : 'التاريخ'}</th>${KS.map(k => `<th>${en ? k + 'K' : 'عيار ' + k}</th>`).join('')}<th>${en ? 'Change' : 'التغير'}</th></tr></thead><tbody>
-${last10p.map(d => { const i = days.indexOf(d); const link = !en && d.n >= 3 ? `<a href="/history/${d.day}/">${dd(d.day)}</a>` : dd(d.day); return `<tr><td>${link}</td>${KS.map(k => `<td class="n">${fmt(d.close * k / 24)}</td>`).join('')}<td>${chgTxt(i > 0 ? pct(d.close, days[i - 1].close) : null)}</td></tr>`; }).join('')}
+${last10p.map(d => { const i = days.indexOf(d); const link = !en && d.n >= 3 && d.day < DUBAI_TODAY ? `<a href="/history/${d.day}/">${dd(d.day)}</a>` : dd(d.day); return `<tr><td>${link}</td>${KS.map(k => `<td class="n">${fmt(d.close * k / 24)}</td>`).join('')}<td>${chgTxt(i > 0 ? pct(d.close, days[i - 1].close) : null)}</td></tr>`; }).join('')}
 </tbody></table></div><p class="note">${en ? 'Closing price per gram in AED, Dubai time.' : 'سعر الإغلاق للغرام بالدرهم بتوقيت دبي.'} ${en ? '' : '<a href="/history/">الأرشيف الكامل</a>'}</p></section>`
         : `<p class="empty">${en ? 'Daily prices will appear here once the archive has data.' : 'ستظهر الأسعار هنا تلقائياً بعد تسجيل أول أيام في الأرشيف.'}</p>`}
 ${links(L, 'gold-price-yesterday')}` });

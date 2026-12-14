@@ -42,6 +42,14 @@ async function getJSON(url, opts = {}) {
 }
 const sbHeaders = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
 
+// A tick only belongs in the history if the quote it carries is fresh. Two ways a stale price got written
+// under a new fetched_at: the source sometimes serves a cached quote, and the DB fallback serves the last
+// stored one. That is how a 13 December quote (440.6073, sourceAt 2026-12-13T23:22:36Z) landed inside the
+// 15 December row and gave it a high above its own open, and how 13 December itself came out flat all day.
+// A failed or stale fetch must leave a gap in the data, never invent a day.
+const QUOTE_MAX_AGE_MS = 10 * 60 * 1000;
+let priceHistoryWritten = false;
+
 async function loadPrice() {
   try {
     const q = await fetchXAU();
@@ -51,6 +59,14 @@ async function loadPrice() {
     if (!(d.price > 500)) throw new Error('bad price');
     const g24 = d.price * AED / TROY;
     if (process.env.WRITE_DB === '1') {
+      const quoteTs = Date.parse(d.quoteAt || d.updatedAt || '');
+      const quoteAgeMs = Number.isFinite(quoteTs) ? Date.now() - quoteTs : Infinity;
+      if (!Number.isFinite(quoteAgeMs) || quoteAgeMs > QUOTE_MAX_AGE_MS) {
+        console.warn(`price history: write skipped, quote is ${Number.isFinite(quoteAgeMs) ? Math.round(quoteAgeMs / 60000) + ' min' : 'undated'} old (sourceAt ${d.updatedAt || 'none'})`);
+      } else if (priceHistoryWritten) {
+        console.warn('price history: write skipped, one tick per run is enough');
+      } else {
+      priceHistoryWritten = true;
       const saved=await fetch(SB_URL + '/rest/v1/gold_prices', {
         method: 'POST', headers: { ...sbHeaders, Prefer: 'return=minimal' },
         body: JSON.stringify({ currency: 'AED', price_24k: +g24.toFixed(4), price_22k: +(g24 * 22 / 24).toFixed(4),
@@ -58,6 +74,7 @@ async function loadPrice() {
           raw_json: { priceUSD: d.price, usdToAed: AED, source: 'build', sourceAt: d.updatedAt || null, quoteAt: d.quoteAt || null } })
       }).catch(e=>{console.warn('Price history write failed:',e.message);return null;});
       if(saved&&!saved.ok)console.warn('Price history write returned HTTP',saved.status);
+      }
     }
     return { g24, usd: d.price, at: d.updatedAt || null, sourceAt: d.updatedAt || null, quoteAt: d.quoteAt || null, fetchedAt: new Date().toISOString(), storedAt: null };
   } catch (e) {
@@ -69,6 +86,9 @@ async function loadPrice() {
         const at = row.raw_json?.sourceAt || row.fetched_at;
         const age = Date.now() - Date.parse(at);
         if (!Number.isFinite(age) || age > 72 * 3600000) { console.warn('stored price too old to publish:', at); return { g24: null, usd: null, at: null }; }
+        // No tick is written on this path: re-stamping a stored quote under a new fetched_at is what put
+        // yesterday's price into today's history row.
+        console.warn('price history: serving stored quote, no tick written (live fetch failed)');
         return { g24: +row.price_24k, usd: row.raw_json?.priceUSD ?? null, at, sourceAt: row.raw_json?.sourceAt || null, quoteAt: row.raw_json?.quoteAt || null, storedAt: row.fetched_at, fetchedAt: new Date().toISOString() };
       }
     } catch (e2) { console.warn('db fallback failed:', e2.message); }
