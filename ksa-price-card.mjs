@@ -8,6 +8,11 @@ import { fetchXAU } from './price-source.mjs';
 import { marketClosed } from './price-state.mjs';
 const KARATS = [24, 22, 21, 18];
 
+// Yesterday's 24K close, in AED per gram, from the same gold_daily table the UAE card compares
+// against. Read-only: this is a comparison value, never a price the card prints.
+const SB_URL = 'https://kmvadxkjehxfxpeveekg.supabase.co';
+const SB_KEY = 'sb_publishable_kWJE1YujD-0VdmAOET0dVw_xOUNu2d1';
+
 const arNum = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function firstPerKarat(html) {
@@ -107,7 +112,34 @@ async function fetchPage(url) {
   return res.text();
 }
 
-export async function buildCard({ now = Date.now() } = {}) {
+// The previous Riyadh day's snapshot value, for the change line only.
+// Returns null on any problem, and the card then omits the line rather than printing a guess.
+async function previousCloseAED(now) {
+  try {
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
+    const res = await fetch(`${SB_URL}/rest/v1/gold_daily?day=lt.${day}&order=day.desc&limit=1&select=close_24k`,
+      { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const v = rows?.[0]?.close_24k;
+    return Number.isFinite(v) && v > 0 ? v : null;
+  } catch { return null; }
+}
+
+// The card's own 24K is SAR per gram; gold_daily stores AED per gram at the pegged rates.
+// Percentages are FX-neutral across the two pegs, but the conversion keeps the arithmetic explicit.
+const AED_SAR = 3.75 / 3.6725;
+function changeLine(p24sar, prevAed) {
+  if (!Number.isFinite(p24sar) || !Number.isFinite(prevAed) || prevAed <= 0) return '';
+  const prevSar = prevAed * AED_SAR;
+  const p = (p24sar - prevSar) / prevSar * 100;
+  const f = n => n.toFixed(2);
+  // "عن أمس" and not "عن إغلاق أمس": this compares the previous day's snapshot value, which on a
+  // shut market is that day's close and on a live day is simply where the snapshot stood.
+  return Math.abs(p) < 0.01 ? '➖ بدون تغيير يُذكر عن أمس' : p > 0 ? `🔺 ارتفاع ${f(p)}% عن أمس` : `🔻 انخفاض ${f(Math.abs(p))}% عن أمس`;
+}
+
+export async function buildCard({ now = Date.now(), previousAed = undefined } = {}) {
   const html = await fetchPage(`${SITE}/saudi/`);
   const p = firstPerKarat(html);
   const at = sourceTime(html);
@@ -138,6 +170,9 @@ export async function buildCard({ now = Date.now() } = {}) {
   const bad = reconcile(p, quote.usd);
   if (bad.length) throw new Error('Saudi page does not reconcile, refusing to build a card: ' + bad.join('; '));
 
+  const prevAed = previousAed !== undefined ? previousAed : await previousCloseAED(now);
+  const chg = changeLine(p[24], prevAed);
+
   const lines = [
     shut ? '🥇 أسعار الذهب في السعودية — آخر إغلاق' : '🥇 أسعار الذهب في السعودية اليوم',
     `عيار 24: ${arNum(p[24])} ريال للغرام`,
@@ -146,6 +181,7 @@ export async function buildCard({ now = Date.now() } = {}) {
     `عيار 18: ${arNum(p[18])} ريال للغرام`,
     '',
     ...snapshotLabels(html, shut, lastClose),
+    ...(chg ? [chg] : []),
     'ℹ️ أسعار الذهب الخام بالريال للغرام، بدون مصنعية ولا ضريبة. المصدر: Swissquote عبر معلوماتي.'
   ];
   return { text: lines.join('\n'), prices: p, sourceAt: at };
