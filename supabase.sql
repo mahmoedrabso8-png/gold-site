@@ -13,6 +13,9 @@ create index if not exists gold_prices_fetched_at_idx on public.gold_prices (fet
 -- 4) ملخص يومي جاهز للأرشيف (افتتاح / إغلاق / أعلى / أدنى) بتوقيت دبي
 create or replace view public.gold_daily
 with (security_invoker = true) as
+-- NOT read by build.mjs since 14 Dec 2026: the build now does this grouping itself from the raw rows
+-- (see loadDaily), so the pages do not depend on a schema change being applied to the project. Kept
+-- here, corrected, so any other reader of the view gets the same numbers.
 -- Bucket by the QUOTE's own time, not by our fetch time. A stale quote re-stamped with a fresh
 -- fetched_at used to land in the wrong day: on 14 Dec a 13 Dec quote (sourceAt 2026-12-13T23:22:36Z)
 -- was written at 20:30Z and 20:54Z, which put a 440.6073 high inside the 15 Dec row whose own open

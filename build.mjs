@@ -99,28 +99,39 @@ async function loadPrice() {
 const dubaiDay = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
 
 async function loadDaily() {
-  // 1) الـ view الجاهزة (لو اتعمل ملف supabase.sql)
-  try {
-    const rows = await getJSON(SB_URL + '/rest/v1/gold_daily?order=day.asc&select=*', { headers: sbHeaders });
-    return rows.map(r => ({ day: r.day, open: +r.open_24k, close: +r.close_24k, high: +r.high_24k, low: +r.low_24k, n: +r.n }));
-  } catch (e) { console.warn('gold_daily view not available:', e.message); }
-  // 2) احتياطي: نجيب كل الصفوف ونجمّعها هنا
+  // Bucketed by the QUOTE's own time, not by our fetch time, and rows whose quote was already stale when
+  // we stored it are dropped. 14 Dec: a 13 Dec quote re-stamped with a fresh fetched_at landed in the
+  // 15 Dec row and gave it a high of 440.6073 on a day that opened at 432.8422, and 36% of that day's
+  // ticks were stale. The gold_daily view in supabase.sql still buckets on fetched_at, so the build no
+  // longer reads it; the grouping is done here instead, from the raw rows.
+  const STALE_MS = 10 * 60 * 1000;
+  const from = new Date(Date.now() - 400 * 86400000).toISOString();
   try {
     const all = [];
-    for (let off = 0; off < 300000; off += 1000) {
-      const part = await getJSON(SB_URL + `/rest/v1/gold_prices?order=fetched_at.asc&select=fetched_at,price_24k&limit=1000&offset=${off}`, { headers: sbHeaders });
+    for (let off = 0; off < 200000; off += 1000) {
+      const part = await getJSON(SB_URL + `/rest/v1/gold_prices?fetched_at=gte.${from}&order=fetched_at.asc&select=fetched_at,price_24k,raw_json&limit=1000&offset=${off}`, { headers: sbHeaders });
       all.push(...part);
       if (part.length < 1000) break;
     }
-    const map = new Map();
+    const ticks = [];
     for (const r of all) {
       const v = +r.price_24k; if (!(v > 100)) continue;
-      const d = dubaiDay(r.fetched_at);
+      const fetched = Date.parse(r.fetched_at); if (!Number.isFinite(fetched)) continue;
+      const quote = r.raw_json?.sourceAt ? Date.parse(r.raw_json.sourceAt) : fetched;
+      if (!Number.isFinite(quote) || quote < fetched - STALE_MS) continue;   // stored stale, not a tick of that day
+      ticks.push({ t: quote, v });
+    }
+    ticks.sort((a, b) => a.t - b.t);
+    const map = new Map();
+    for (const { t, v } of ticks) {
+      const d = dubaiDay(new Date(t).toISOString());
       const m = map.get(d);
       if (!m) map.set(d, { day: d, open: v, close: v, high: v, low: v, n: 1 });
       else { m.close = v; m.high = Math.max(m.high, v); m.low = Math.min(m.low, v); m.n++; }
     }
-    return [...map.values()];
+    const rows = [...map.values()].sort((a, b) => a.day.localeCompare(b.day));
+    console.log('price history:', rows.length, 'days from', ticks.length, 'fresh ticks,', all.length - ticks.length, 'stale rows skipped');
+    return rows;
   } catch (e) { console.warn('history failed:', e.message); return []; }
 }
 
