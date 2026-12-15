@@ -249,9 +249,9 @@ export const ARTICLES_DEC_EN = [
   }
 ,{
     slug: 'gold-holdings',
-    title: 'Gold Holdings: Who Owns the World’s Gold, and How Much',
+    title: 'Global Gold Holdings (2026): Central Banks, Jewellery & ETFs Split',
     h1: 'Gold holdings: who owns the world’s gold',
-    desc: 'How much gold exists above ground, how it splits between central banks, jewellery, bars and ETFs, and why official holdings are reported at book values far below the market price.',
+    desc: 'Total world gold holdings above ground (224,200 tonnes): exact split across central banks, jewellery, bars, coins and ETFs from World Gold Council Q3 2026 data.',
     teaser: 'Central banks, jewellery, ETFs and bars — the split, from World Gold Council data',
     intro: 'Where the world’s gold actually sits, in tonnes, with the reporting date',
     datePublished: '2026-12-06', dateModified: '2026-12-06',
