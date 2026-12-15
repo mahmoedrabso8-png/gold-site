@@ -90,7 +90,7 @@ ${factRow(t('الترخيص', 'Licence'), `<a href="${LICENSE}" rel="noopener">C
 <p class="note">${t('انسخ النص كما هو، أو استخدم صيغة BibTeX.', 'Copy the text as it stands, or use the BibTeX entry.')}</p>
 <div class="cite-box">
 <label for="cite-plain">${t('اقتباس نصي', 'Plain text')}</label>
-<textarea id="cite-plain" readonly rows="3">${en ? citeEn : citeAr}</textarea>
+<textarea id="cite-plain" readonly rows="3"${en ? '' : ' dir="rtl"'}>${en ? citeEn : citeAr}</textarea>
 <button type="button" class="btn" data-copy="#cite-plain">${t('انسخ', 'Copy')}</button>
 <label for="cite-bibtex">BibTeX</label>
 <textarea id="cite-bibtex" readonly rows="9">${bib.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>

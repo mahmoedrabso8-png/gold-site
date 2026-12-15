@@ -426,3 +426,4 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
 .cite-box label{font-weight:700;font-size:.9rem}
 .cite-box textarea{width:100%;padding:10px 12px;border-radius:var(--rmd);border:1px solid var(--bb);background:var(--bg);color:var(--t1);font-family:monospace;font-size:.8rem;direction:ltr;text-align:left;min-height:70px}
 .cite-box .btn{justify-self:start}
+.cite-box textarea[dir="rtl"]{direction:rtl;text-align:right}
