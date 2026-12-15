@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { fetchXAU } from './price-source.mjs';
 import { epoch, marketClosed, priceState, PRICE_WINDOWS } from './price-state.mjs';
 import { recentGoldCard, confirmGoldVisibility } from './telegram-channel.mjs';
+import { tag } from './utm.mjs';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
 const SITE = 'https://www.maelumatii.com';
@@ -302,7 +303,7 @@ async function main() {
     `🌍 الأونصة العالمية: <b>$${f(ounceUSD)}</b>`,
     ``,
     `📊 كل العيارات لحظة بلحظة + حاسبة الذهب:`,
-    `${SITE}/?utm_source=telegram`,
+    `${tag(SITE + '/', { source: 'telegram', campaign: 'gold-card' })}`,
     ``,
     `<i>الأسعار للذهب الخام بدون مصنعية أو ضريبة.</i>`
   );

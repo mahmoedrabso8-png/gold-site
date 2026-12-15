@@ -2,6 +2,7 @@
 // Fetches https://mobiles.maelumatii.com/drops.json and posts top verified daily price drops once per day.
 import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
+import { tag } from './utm.mjs';
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.MOBILES_DIGEST_CHAT || '@emaratijob';
@@ -67,10 +68,10 @@ const lines = [
   ...items.map((x, i) => `${i + 1}) ${x.name}\n📉 نزل ${x.pct}% (كان ${x.prev} ← الآن ${x.cur} ${x.sym} في ${x.country})\n🔗 ${x.url}`),
   '',
   '🧮 أدوات سريعة تهمّك اليوم:',
-  '• موعد صرف الرواتب بالسعودية: https://tools.maelumatii.com/calc/saudi-salary-date/',
-  '• نصاب الزكاة اليوم بالذهب والفضة: https://tools.maelumatii.com/calc/nisab/',
-  '• مواقيت الصلاة في 100 مدينة خليجية: https://www.mawaqitak.tech/',
-  '• كل تخفيضات الموبايلات: https://mobiles.maelumatii.com/',
+  `• موعد صرف الرواتب بالسعودية: ${tag('https://tools.maelumatii.com/calc/saudi-salary-date/', { source: 'telegram', campaign: 'mobiles-digest' })}`,
+  `• نصاب الزكاة اليوم بالذهب والفضة: ${tag('https://tools.maelumatii.com/calc/nisab/', { source: 'telegram', campaign: 'mobiles-digest' })}`,
+  `• مواقيت الصلاة في 100 مدينة خليجية: ${tag('https://www.mawaqitak.tech/', { source: 'telegram', campaign: 'mobiles-digest' })}`,
+  `• كل تخفيضات الموبايلات: ${tag('https://mobiles.maelumatii.com/', { source: 'telegram', campaign: 'mobiles-digest' })}`,
 ];
 const text = lines.join('\n');
 

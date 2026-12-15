@@ -3,6 +3,7 @@
 // Expected shape: { date:'YYYY-MM-DD', items:[{ title, link, country, lang }] } ("jobs" and "url" also accepted).
 import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
+import { tag } from './utm.mjs';
 const TOKEN=process.env.TELEGRAM_BOT_TOKEN;
 const CHAT=process.env.JOBS_DIGEST_CHAT||'@emaratijob';
 const URL_=process.env.JOBS_DIGEST_URL||'https://gulf-jobs.pages.dev/digest.json';
@@ -24,6 +25,7 @@ const cairoHour=+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'
 if((cairoHour<6||cairoHour>=12)&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`Cairo hour ${cairoHour}: outside the 06:00-12:00 posting window, not posting`);process.exit(0);}
 const STATE='data/jobs-digest-state.json';
 const SITE=/^https?:\/\//.test(d.site||'')?d.site:'https://gulf-jobs.pages.dev/';
+const SITE_LINK=tag(SITE,{source:'telegram',campaign:'jobs-digest'});
 const raw=d.items||d.jobs||[];
 const items=raw.map(x=>({title:String(x.title||'').replace(/\s+/g,' ').trim(),en:String(x.title_en||'').replace(/\s+/g,' ').trim(),link:x.link||x.url,country:String(x.country||'').toLowerCase()})).filter(x=>x.title&&/^https?:\/\//.test(x.link||''));
 if(!items.length){console.log('digest has no usable items: not posting');process.exit(0);}
@@ -37,8 +39,8 @@ const keys=[...groups.keys()].sort((a,b)=>(order.indexOf(a)+99)%99-(order.indexO
 // Say what is true instead of letting the reader hear "posted today".
 const blocks=[`📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>items.length?`${d.total_new} وظيفة أضفناها خلال آخر 24 ساعة، وهذه أبرز ${items.length}`:`${items.length} وظيفة أضفناها خلال آخر 24 ساعة`)];
 for(const k of keys){const g=groups.get(k);blocks.push(`${k} (${g.length})\n`+g.map(x=>`▫️ ${x.title}${x.en&&x.en!==x.title?` (${x.en})`:''}\n${x.link}`).join('\n\n'));}
-if(items.length>MAXITEMS)blocks.push(`+${items.length-MAXITEMS} وظيفة أخرى على الموقع:\n${SITE}`);
-else blocks.push(`كل الوظائف على الموقع:\n${SITE}`);
+if(items.length>MAXITEMS)blocks.push(`+${items.length-MAXITEMS} وظيفة أخرى على الموقع:\n${SITE_LINK}`);
+else blocks.push(`كل الوظائف على الموقع:\n${SITE_LINK}`);
 // A single country block can exceed the message limit on a busy day (40 items is about 4,400
 // characters and Telegram rejects anything over 4,096), so split an oversized block by item before
 // packing. Without this the post fails on exactly the days with the most jobs.

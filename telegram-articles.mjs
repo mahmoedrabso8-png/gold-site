@@ -4,6 +4,7 @@ import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
 import { TRAVEL_SLUGS } from './travel-content.mjs';
 import { SEO_SLUGS } from './seo-content.mjs';
+import { tag } from './utm.mjs';
 const TOKEN=process.env.TELEGRAM_BOT_TOKEN,CHAT=process.env.TELEGRAM_CHAT_ID;
 const STATE='data/telegram-articles-state.json';
 const MIN_GAP_MIN=100;
@@ -20,7 +21,7 @@ while(tries<queue.length){
   if(r.ok){
     const h=await r.text();
     const title=un((h.match(/<title>([^<]*)<\/title>/)||[])[1]||slug),desc=un((h.match(/<meta name="description" content="([^"]*)"/)||[])[1]||'');
-    const text=`📘 <b>${esc(title)}</b>\n\n${esc(desc)}\n\n${url}\n\n📘 مقال من موسوعة معلومتي (بالإنجليزية)`;
+    const text=`📘 <b>${esc(title)}</b>\n\n${esc(desc)}\n\n${tag(url,{source:'telegram',campaign:'article'})}\n\n📘 مقال من موسوعة معلومتي (بالإنجليزية)`;
     const p=await telegramFetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:CHAT,text,parse_mode:'HTML',disable_web_page_preview:false})});
     const j=await p.json();
     if(!j.ok)throw new Error('Telegram error: '+j.description);
