@@ -21,7 +21,8 @@ while(tries<queue.length){
   if(r.ok){
     const h=await r.text();
     const title=un((h.match(/<title>([^<]*)<\/title>/)||[])[1]||slug),desc=un((h.match(/<meta name="description" content="([^"]*)"/)||[])[1]||'');
-    const text=`📘 <b>${esc(title)}</b>\n\n${esc(desc)}\n\n${tag(url,{source:'telegram',campaign:'article'})}\n\n📘 مقال من موسوعة معلومتي (بالإنجليزية)`;
+    // Item 2 format test: the tagged link is the first line instead of the last.
+    const text=`${tag(url,{source:'telegram',campaign:'article'})}\n\n📘 <b>${esc(title)}</b>\n\n${esc(desc)}\n\n📘 مقال من موسوعة معلومتي (بالإنجليزية)`;
     const p=await telegramFetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:CHAT,text,parse_mode:'HTML',disable_web_page_preview:false})});
     const j=await p.json();
     if(!j.ok)throw new Error('Telegram error: '+j.description);

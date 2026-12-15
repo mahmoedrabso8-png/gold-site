@@ -62,7 +62,10 @@ if (!items.length) {
   process.exit(0);
 }
 
+// Item 2 format test: the tagged mobiles link is the first line instead of the last bullet.
+const MOB_LINK = tag('https://mobiles.maelumatii.com/', { source: 'telegram', campaign: 'mobiles-digest' });
 const lines = [
+  ...(true ? [MOB_LINK, ''] : []),
   `📱 أبرز تخفيضات الموبايلات اليوم · ${today}`,
   '',
   ...items.map((x, i) => `${i + 1}) ${x.name}\n📉 نزل ${x.pct}% (كان ${x.prev} ← الآن ${x.cur} ${x.sym} في ${x.country})\n🔗 ${x.url}`),
@@ -71,7 +74,6 @@ const lines = [
   `• موعد صرف الرواتب بالسعودية: ${tag('https://tools.maelumatii.com/calc/saudi-salary-date/', { source: 'telegram', campaign: 'mobiles-digest' })}`,
   `• نصاب الزكاة اليوم بالذهب والفضة: ${tag('https://tools.maelumatii.com/calc/nisab/', { source: 'telegram', campaign: 'mobiles-digest' })}`,
   `• مواقيت الصلاة في 100 مدينة خليجية: ${tag('https://www.mawaqitak.tech/', { source: 'telegram', campaign: 'mobiles-digest' })}`,
-  `• كل تخفيضات الموبايلات: ${tag('https://mobiles.maelumatii.com/', { source: 'telegram', campaign: 'mobiles-digest' })}`,
 ];
 const text = lines.join('\n');
 

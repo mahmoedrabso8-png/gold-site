@@ -48,12 +48,14 @@ const keys=[...groups.keys()].sort((a,b)=>(order.indexOf(a)+99)%99-(order.indexO
 // "New" means new to the site in the last 24 hours, not posted today: digest.mjs counts ads whose
 // first_seen is inside 24h and whose posted date is inside the week, so some were published days ago.
 // Say what is true instead of letting the reader hear "posted today".
-const blocks=[`📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>items.length?`${d.total_new} وظيفة أضفناها خلال آخر 24 ساعة، وهذه أبرز ${items.length}`:`${items.length} وظيفة أضفناها خلال آخر 24 ساعة`)];
+// Item 2 format test: the tagged site link is the first line instead of the last.
+const LINK_FIRST=true;
+const blocks=[`${LINK_FIRST?SITE_LINK+'\n\n':''}📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>items.length?`${d.total_new} وظيفة أضفناها خلال آخر 24 ساعة، وهذه أبرز ${items.length}`:`${items.length} وظيفة أضفناها خلال آخر 24 ساعة`)];
 for(const k of keys){const g=groups.get(k);blocks.push(`${k} (${g.length})\n`+g.map(x=>`▫️ <a href="${escAttr(x.link)}">${esc(x.title)}${x.en&&x.en!==x.title?` (${esc(x.en)})`:''}</a>`).join('\n'));}
 const listed=Math.min(items.length,MAXITEMS);
 const total=Math.max(+d.total_new||0,items.length);
-if(total>listed)blocks.push(`+${total-listed} وظيفة أخرى على الموقع:\n${SITE_LINK}`);
-else blocks.push(`كل الوظائف على الموقع:\n${SITE_LINK}`);
+if(total>listed)blocks.push(LINK_FIRST?`+${total-listed} وظيفة أخرى على الموقع`:`+${total-listed} وظيفة أخرى على الموقع:\n${SITE_LINK}`);
+else if(!LINK_FIRST)blocks.push(`كل الوظائف على الموقع:\n${SITE_LINK}`);
 // A single country block can exceed the message limit on a busy day (40 items is about 4,400
 // characters and Telegram rejects anything over 4,096), so split an oversized block by item before
 // packing. Without this the post fails on exactly the days with the most jobs.

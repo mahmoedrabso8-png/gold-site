@@ -285,7 +285,13 @@ async function main() {
   const stamp = sendStamp(sendAt);
   const caption = quoteCaption(quote, +sendAt);
 
+  // Item 2 format test: the 10:03Z card carries the tagged site link as its first line, the
+  // 04:03Z and 16:03Z cards keep it at the bottom as the same-day control. Words and price rows
+  // are identical in both arms; only the link block's position changes.
+  const variant = slot.at.getUTCHours() === 10;
+  const linkBlock = [`📊 كل العيارات لحظة بلحظة + حاسبة الذهب:`, `${tag(SITE + '/', { source: 'telegram', campaign: 'gold-card' })}`, ``];
   const lines = [
+    ...(variant ? linkBlock : []),
     `🟡 <b>أسعار الذهب اليوم — ${stamp.dayAr}</b>`,
     `<i>وقت النشر: ${stamp.timeAr} بتوقيت الخليج</i>`,
     caption.label,
@@ -301,9 +307,8 @@ async function main() {
   lines.push(
     ``,
     `🌍 الأونصة العالمية: <b>$${f(ounceUSD)}</b>`,
-    ``,
-    `📊 كل العيارات لحظة بلحظة + حاسبة الذهب:`,
-    `${tag(SITE + '/', { source: 'telegram', campaign: 'gold-card' })}`,
+    ...(variant ? [] : [``, `📊 كل العيارات لحظة بلحظة + حاسبة الذهب:`,
+      `${tag(SITE + '/', { source: 'telegram', campaign: 'gold-card' })}`]),
     ``,
     `<i>الأسعار للذهب الخام بدون مصنعية أو ضريبة.</i>`
   );
