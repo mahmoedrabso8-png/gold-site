@@ -30,7 +30,7 @@ const raw=d.items||d.jobs||[];
 // The digest ships /jobs/<id>.html, which 308-redirects to /jobs/<id>. Link the canonical form so a
 // reader does not take a redirect hop for every title in the post.
 const canon=(u)=>String(u||'').replace(/\.html$/,'');
-const items=raw.map(x=>({title:String(x.title||'').replace(/\s+/g,' ').trim(),en:String(x.title_en||'').replace(/\s+/g,' ').trim(),link:canon(x.link||x.url),country:String(x.country||'').toLowerCase()})).filter(x=>x.title&&/^https?:\/\//.test(x.link||''));
+const items=raw.map(x=>({title:String(x.title||'').replace(/\s+/g,' ').trim(),en:String(x.title_en||'').replace(/\s+/g,' ').trim(),link:tag(canon(x.link||x.url),{source:'telegram',campaign:'jobs-digest'}),country:String(x.country||'').toLowerCase()})).filter(x=>x.title&&/^https?:\/\//.test(x.link||''));
 if(!items.length){console.log('digest has no usable items: not posting');process.exit(0);}
 // Telegram inline links: each title carries its own href instead of a raw URL on the next line.
 // Titles are escaped because parse_mode HTML would otherwise eat a stray & or < in a job title.
@@ -47,8 +47,8 @@ const blocks=[`📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>i
 for(const k of keys){const g=groups.get(k);blocks.push(`${k} (${g.length})\n`+g.map(x=>`▫️ <a href="${esc(x.link)}">${esc(x.title)}${x.en&&x.en!==x.title?` (${esc(x.en)})`:''}</a>`).join('\n'));}
 const listed=Math.min(items.length,MAXITEMS);
 const total=Math.max(+d.total_new||0,items.length);
-if(total>listed)blocks.push(`+${total-listed} وظيفة أخرى على الموقع:\n${SITE}`);
-else blocks.push(`كل الوظائف على الموقع:\n${SITE}`);
+if(total>listed)blocks.push(`+${total-listed} وظيفة أخرى على الموقع:\n${SITE_LINK}`);
+else blocks.push(`كل الوظائف على الموقع:\n${SITE_LINK}`);
 // A single country block can exceed the message limit on a busy day (40 items is about 4,400
 // characters and Telegram rejects anything over 4,096), so split an oversized block by item before
 // packing. Without this the post fails on exactly the days with the most jobs.
