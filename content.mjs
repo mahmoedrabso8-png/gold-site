@@ -23,6 +23,7 @@ import { articleLibrary, articleBody, relatedArticles } from './article-discover
 import { weightPages } from './weight-content.mjs';
 import { resalePages } from './resale-content.mjs';
 import { priceAlertPages } from './alerts-content.mjs';
+import { datasetPages } from './dataset-content.mjs';
 import { pilotGuide } from './local-guides.mjs';
 // محتوى صفحات الموقع (عربي + إنجليزي)
 import { ARTICLES, ARTICLES_EN } from './articles.mjs';
@@ -34,7 +35,7 @@ const DUBAI_TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dub
 
 export function pages(ctx) {
   const { P, FXD, updated, chg, daily, fmt, url, TODAY } = ctx;
-  const out = [...egpPages(ctx), ...fxPairPages(ctx), ...transferPages(ctx), ...usPages(ctx), ...premiumPages(ctx), ...ukPages(ctx), ...dePages(ctx), ...deEsPages(ctx), ...deEsKaratPages(ctx), ...frPages(ctx), ...ptPages(ctx), ...jaPages(ctx), ...koPages(ctx), ...historyPages(ctx), ...travelPages(ctx), ...seoPages(ctx), ...silverCountryPages(ctx), ...quoteToolPages(ctx), ...portfolioPages(ctx), ...priceAlertPages(ctx), ...resalePages(ctx), ...weightPages()];
+  const out = [...egpPages(ctx), ...fxPairPages(ctx), ...transferPages(ctx), ...usPages(ctx), ...premiumPages(ctx), ...ukPages(ctx), ...dePages(ctx), ...deEsPages(ctx), ...deEsKaratPages(ctx), ...frPages(ctx), ...ptPages(ctx), ...jaPages(ctx), ...koPages(ctx), ...historyPages(ctx), ...travelPages(ctx), ...seoPages(ctx), ...silverCountryPages(ctx), ...quoteToolPages(ctx), ...portfolioPages(ctx), ...priceAlertPages(ctx), ...resalePages(ctx), ...weightPages(), ...datasetPages(ctx)];
   const px = k => ctx.g24 ? fmt(ctx.g24 * k / 24) : null;   // سعر الغرام لإدراجه في العناوين
   const pTxt = (k, o = {}) => { const s = P(k, 1, o).replace(/<[^>]+>/g, '').trim(); return s && s !== '—' ? s : null; };
 

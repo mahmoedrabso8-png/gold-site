@@ -914,7 +914,9 @@ await place('favicon.ico', ['.'], path.join(OUT, 'favicon.ico'));
 // رقم نسخة من محتوى الملف نفسه: أي تعديل في السكريبت أو التصميم يغيّر الرابط، فالمتصفح يجيب النسخة الجديدة فوراً
 const hashOf = async f => crypto.createHash('md5').update(await fs.readFile(path.join(OUT, 'assets', f))).digest('hex').slice(0, 10);
 ASSET_V.weight = await hashOf('weight.js'); ASSET_V.resale = await hashOf('resale.js'); ASSET_V.alerts = await hashOf('alerts.js'); ASSET_V.js = await hashOf('app.js'); ASSET_V.css = await hashOf('style.css'); ASSET_V.assist = await hashOf('assistant.js'); ASSET_V.kb = await hashOf('assistant-kb.js');
-await fs.writeFile(path.join(OUT,'assets','gold-history.json'),JSON.stringify(ctx.countryHistory));
+const dsRows=ctx.countryHistory.rows||[];
+const dsMeta={license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',citation:'Maelumatii, Gold price history dataset: daily XAU/USD gram price and same-date exchange rates. '+SITE+'/en/gold-history-data/ (CC BY 4.0)',homepage:SITE+'/en/gold-history-data/',updated:dsRows.length?dsRows[dsRows.length-1].day:null,rowCount:dsRows.length};
+await fs.writeFile(path.join(OUT,'assets','gold-history.json'),JSON.stringify({source:ctx.countryHistory.source,method:ctx.countryHistory.method,...dsMeta,rows:dsRows}));
 await fs.mkdir(path.join(OUT,'assets','history'),{recursive:true});for(const cur of new Set(ctx.markets.map(m=>m.currency))){const csv=historyCsv(ctx.countryHistory,cur,TODAY);if(csv.split('\n').length>3)await fs.writeFile(path.join(OUT,'assets','history',cur.toLowerCase()+'-30d.csv'),csv);}
 const historyJs='(function(){'+(await fs.readFile('history-core.mjs','utf8')).replace(/^export /gm,'')+'\n'+await fs.readFile('history-client.js','utf8')+'})();';
 await fs.writeFile(path.join(OUT,'assets','history.js'),historyJs);

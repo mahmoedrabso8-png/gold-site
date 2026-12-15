@@ -575,3 +575,5 @@ try{document.querySelectorAll('a.em-obf').forEach(a=>{const m=a.dataset.u+'@'+a.
 try{if(matchMedia('(max-width:720px)').matches){let ly=scrollY,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,d=y-ly;if(Math.abs(d)>8){document.body.classList.toggle('fab-away',d>0&&y>160);ly=y;}tk=false;});},{passive:true});}}catch(e){}
 
 try{const isF=e=>e.target&&e.target.matches&&e.target.matches('input,select,textarea')&&!e.target.closest('#chat-widget');addEventListener('focusin',e=>{if(isF(e))document.body.classList.add('field-focus');});addEventListener('focusout',e=>{if(isF(e))document.body.classList.remove('field-focus');});}catch(e){}
+
+try{const isEn=document.documentElement.lang==='en';document.querySelectorAll('[data-copy]').forEach(b=>{const ta=document.querySelector(b.getAttribute('data-copy'));if(!ta)return;b.addEventListener('click',()=>{ta.select();(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.resolve(document.execCommand('copy'))).then(()=>{const t=b.textContent;b.textContent=isEn?'✓ Copied':'✓ تم النسخ';setTimeout(()=>{b.textContent=t;},1800);});});});}catch(e){}
