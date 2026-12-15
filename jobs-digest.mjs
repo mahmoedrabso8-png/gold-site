@@ -27,8 +27,14 @@ const STATE='data/jobs-digest-state.json';
 const SITE=/^https?:\/\//.test(d.site||'')?d.site:'https://gulf-jobs.pages.dev/';
 const SITE_LINK=tag(SITE,{source:'telegram',campaign:'jobs-digest'});
 const raw=d.items||d.jobs||[];
-const items=raw.map(x=>({title:String(x.title||'').replace(/\s+/g,' ').trim(),en:String(x.title_en||'').replace(/\s+/g,' ').trim(),link:x.link||x.url,country:String(x.country||'').toLowerCase()})).filter(x=>x.title&&/^https?:\/\//.test(x.link||''));
+// The digest ships /jobs/<id>.html, which 308-redirects to /jobs/<id>. Link the canonical form so a
+// reader does not take a redirect hop for every title in the post.
+const canon=(u)=>String(u||'').replace(/\.html$/,'');
+const items=raw.map(x=>({title:String(x.title||'').replace(/\s+/g,' ').trim(),en:String(x.title_en||'').replace(/\s+/g,' ').trim(),link:canon(x.link||x.url),country:String(x.country||'').toLowerCase()})).filter(x=>x.title&&/^https?:\/\//.test(x.link||''));
 if(!items.length){console.log('digest has no usable items: not posting');process.exit(0);}
+// Telegram inline links: each title carries its own href instead of a raw URL on the next line.
+// Titles are escaped because parse_mode HTML would otherwise eat a stray & or < in a job title.
+const esc=(v)=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const CN={uae:'🇦🇪 الإمارات',ae:'🇦🇪 الإمارات',saudi:'🇸🇦 السعودية','saudi arabia':'🇸🇦 السعودية',sa:'🇸🇦 السعودية',ksa:'🇸🇦 السعودية',qatar:'🇶🇦 قطر',qa:'🇶🇦 قطر',bahrain:'🇧🇭 البحرين',bh:'🇧🇭 البحرين',kuwait:'🇰🇼 الكويت',kw:'🇰🇼 الكويت',oman:'🇴🇲 عُمان',om:'🇴🇲 عُمان'};
 const order=['🇦🇪 الإمارات','🇸🇦 السعودية','🇶🇦 قطر','🇧🇭 البحرين','🇰🇼 الكويت','🇴🇲 عُمان'];
 const groups=new Map();
@@ -38,9 +44,11 @@ const keys=[...groups.keys()].sort((a,b)=>(order.indexOf(a)+99)%99-(order.indexO
 // first_seen is inside 24h and whose posted date is inside the week, so some were published days ago.
 // Say what is true instead of letting the reader hear "posted today".
 const blocks=[`📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>items.length?`${d.total_new} وظيفة أضفناها خلال آخر 24 ساعة، وهذه أبرز ${items.length}`:`${items.length} وظيفة أضفناها خلال آخر 24 ساعة`)];
-for(const k of keys){const g=groups.get(k);blocks.push(`${k} (${g.length})\n`+g.map(x=>`▫️ ${x.title}${x.en&&x.en!==x.title?` (${x.en})`:''}\n${x.link}`).join('\n\n'));}
-if(items.length>MAXITEMS)blocks.push(`+${items.length-MAXITEMS} وظيفة أخرى على الموقع:\n${SITE_LINK}`);
-else blocks.push(`كل الوظائف على الموقع:\n${SITE_LINK}`);
+for(const k of keys){const g=groups.get(k);blocks.push(`${k} (${g.length})\n`+g.map(x=>`▫️ <a href="${esc(x.link)}">${esc(x.title)}${x.en&&x.en!==x.title?` (${esc(x.en)})`:''}</a>`).join('\n'));}
+const listed=Math.min(items.length,MAXITEMS);
+const total=Math.max(+d.total_new||0,items.length);
+if(total>listed)blocks.push(`+${total-listed} وظيفة أخرى على الموقع:\n${SITE}`);
+else blocks.push(`كل الوظائف على الموقع:\n${SITE}`);
 // A single country block can exceed the message limit on a busy day (40 items is about 4,400
 // characters and Telegram rejects anything over 4,096), so split an oversized block by item before
 // packing. Without this the post fails on exactly the days with the most jobs.
@@ -71,5 +79,5 @@ if(!['administrator','creator'].includes(mem.result.status))throw new Error('bot
 // file used to be written only after the last one, so a failure mid-loop left a message in the
 // channel with stale state and the next run posted it again. The state now records how many parts
 // went out, is rewritten after each send, and the commit step runs even when the post fails.
-for(let i=sent;i<msgs.length;i++){const j=await api('sendMessage',{chat_id:CHAT,text:msgs[i],disable_web_page_preview:true});console.log('posted message_id',j.result.message_id,'part',i+1,'of',msgs.length);fs.writeFileSync(STATE,JSON.stringify({date:today,posted_at:new Date().toISOString(),messages:msgs.length,parts_sent:i+1},null,1)+'\n');await new Promise(r=>setTimeout(r,1500));}
+for(let i=sent;i<msgs.length;i++){const j=await api('sendMessage',{chat_id:CHAT,text:msgs[i],parse_mode:'HTML',disable_web_page_preview:true});console.log('posted message_id',j.result.message_id,'part',i+1,'of',msgs.length);fs.writeFileSync(STATE,JSON.stringify({date:today,posted_at:new Date().toISOString(),messages:msgs.length,parts_sent:i+1},null,1)+'\n');await new Promise(r=>setTimeout(r,1500));}
 console.log('state saved for',today,msgs.length,'part(s)');
