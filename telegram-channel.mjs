@@ -19,7 +19,10 @@ export function readPreview(html, now) {
     const text = chunk.match(/<div\b[^>]*class="[^"]*\btgme_widget_message_text\b[^"]*"[^>]*>([\s\S]*?)<\/div>/);
     if (!text) throw Error('channel message text is missing or unsupported');
     const body = plain(text[1]);
-    const gold = /^(?:🟡\s*)?أسعار الذهب اليوم(?:\s|$)/u.test(body);
+    // The 10:03Z card carries the tagged site link as its first line during the format test, so a
+    // leading tagged-link line followed by the same heading is still the gold card.
+    const gold = /^https?:\/\/\S*[?&]utm_source=telegram\S*\s*(?:🟡\s*)?أسعار الذهب اليوم(?:\s|$)/u.test(body)
+      || /^(?:🟡\s*)?أسعار الذهب اليوم(?:\s|$)/u.test(body);
     if (!gold && body.includes('الأونصة العالمية:') && body.includes('utm_source=telegram')) throw Error('unrecognized gold card heading');
     return { id, at, gold };
   });

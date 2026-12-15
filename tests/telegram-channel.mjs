@@ -12,6 +12,9 @@ const digest = post(7933, '2026-12-12T18:07:40Z', '<b>نشرة وظائف الي
 const response = html => new Response(html, {headers: {date: new Date().toUTCString()}});
 const cutoff = Date.parse('2026-12-12T16:03:00Z');
 assert.equal(readPreview(preview(duplicate, card, digest), now).findLast(p => p.gold).id, 7932);
+// Format test: a card that leads with the tagged site link is still the gold card.
+const linkFirst = post(7934, '2026-12-12T18:07:41Z', 'https://www.maelumatii.com/?utm_source=telegram&utm_medium=channel&utm_campaign=gold-card<br/><br/>' + gold + '<br/>🌍 الأونصة العالمية: <b>$3,700</b>');
+assert.equal(readPreview(preview(duplicate, card, linkFirst), now).findLast(p => p.gold).id, 7934);
 const visible = await recentGoldCard({chat:'@emaratijob', now, cutoff, fetchPage: async () => response(preview(card,digest))});
 assert.equal(dueSlot(new Date(visible.at)).key, dueSlot(new Date(now)).key);
 assert.equal(visible.id, 7932);
