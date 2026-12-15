@@ -143,6 +143,20 @@
     "status": "confirmed",
     "checked_at": "2026-12-15T04:09:50.816Z"
    }
+  },
+  {
+   "key": "2026-12-15:10:03",
+   "day": "2026-12-15",
+   "slot": "2026-12-15T10:03:00.000Z",
+   "at": "2026-12-15T10:10:00.000Z",
+   "message_id": 7959,
+   "label": "وقت النشر: 1:10 م",
+   "quote_at": "2026-12-15T10:09:58.743Z",
+   "quote_label": "سعر مرجعي حديث",
+   "visibility": {
+    "status": "unconfirmed",
+    "reason": "unrecognized gold card heading"
+   }
   }
  ]
 }
