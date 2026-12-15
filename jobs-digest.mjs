@@ -35,6 +35,11 @@ if(!items.length){console.log('digest has no usable items: not posting');process
 // Telegram inline links: each title carries its own href instead of a raw URL on the next line.
 // Titles are escaped because parse_mode HTML would otherwise eat a stray & or < in a job title.
 const esc=(v)=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// An href is not message text: Telegram stores the attribute literally and does not unescape
+// &amp; inside it, so escaping the link's & produced urls that arrived as "&amp;utm_medium=channel"
+// and lost utm_medium and utm_campaign (seen on post 7956, 15 Dec). Escape only what would end the
+// attribute, and leave the query string alone.
+const escAttr=(v)=>String(v==null?'':v).replace(/"/g,'%22').replace(/</g,'%3C').replace(/>/g,'%3E');
 const CN={uae:'🇦🇪 الإمارات',ae:'🇦🇪 الإمارات',saudi:'🇸🇦 السعودية','saudi arabia':'🇸🇦 السعودية',sa:'🇸🇦 السعودية',ksa:'🇸🇦 السعودية',qatar:'🇶🇦 قطر',qa:'🇶🇦 قطر',bahrain:'🇧🇭 البحرين',bh:'🇧🇭 البحرين',kuwait:'🇰🇼 الكويت',kw:'🇰🇼 الكويت',oman:'🇴🇲 عُمان',om:'🇴🇲 عُمان'};
 const order=['🇦🇪 الإمارات','🇸🇦 السعودية','🇶🇦 قطر','🇧🇭 البحرين','🇰🇼 الكويت','🇴🇲 عُمان'];
 const groups=new Map();
@@ -44,7 +49,7 @@ const keys=[...groups.keys()].sort((a,b)=>(order.indexOf(a)+99)%99-(order.indexO
 // first_seen is inside 24h and whose posted date is inside the week, so some were published days ago.
 // Say what is true instead of letting the reader hear "posted today".
 const blocks=[`📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>items.length?`${d.total_new} وظيفة أضفناها خلال آخر 24 ساعة، وهذه أبرز ${items.length}`:`${items.length} وظيفة أضفناها خلال آخر 24 ساعة`)];
-for(const k of keys){const g=groups.get(k);blocks.push(`${k} (${g.length})\n`+g.map(x=>`▫️ <a href="${esc(x.link)}">${esc(x.title)}${x.en&&x.en!==x.title?` (${esc(x.en)})`:''}</a>`).join('\n'));}
+for(const k of keys){const g=groups.get(k);blocks.push(`${k} (${g.length})\n`+g.map(x=>`▫️ <a href="${escAttr(x.link)}">${esc(x.title)}${x.en&&x.en!==x.title?` (${esc(x.en)})`:''}</a>`).join('\n'));}
 const listed=Math.min(items.length,MAXITEMS);
 const total=Math.max(+d.total_new||0,items.length);
 if(total>listed)blocks.push(`+${total-listed} وظيفة أخرى على الموقع:\n${SITE_LINK}`);

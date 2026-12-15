@@ -54,5 +54,12 @@
   "source": "dispatch",
   "repaired": true,
   "note": "no scheduled run of the post workflow produced the digest: the last was 13 Dec 17:26Z (run #33, which left the state on 2026-12-13), and no run existed on 14 Dec before the 08:08 guard. digest.json was already fresh for 2026-12-14 (generated 04:54Z by the refresh dispatch), so only the post step needed repairing. The guard dispatched 433556799 at 06:12:59Z (run #34) and 7947 went out at 06:13:12Z carrying 71 jobs added in the last 24 hours."
+ },
+ {
+  "date": "2026-12-15",
+  "post_id": 7956,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no run of the post workflow existed on 15 Dec before the 08:08 guard: the last was 14 Dec 18:57Z (schedule), which left the state file on 2026-12-14. digest.json was already fresh for 2026-12-15 (generated 05:12Z, 228 jobs), so only the post step needed repairing. The guard dispatched 433556799 at 06:13:35Z (run 49477441359) and the digest went out at 06:13:48Z as two parts, 7956 and 7957 (the post split at the message length limit), carrying 228 jobs added in the last 24 hours with 20 titles linked."
  }
 ]
