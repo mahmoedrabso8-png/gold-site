@@ -19,10 +19,10 @@ export function readPreview(html, now) {
     const text = chunk.match(/<div\b[^>]*class="[^"]*\btgme_widget_message_text\b[^"]*"[^>]*>([\s\S]*?)<\/div>/);
     if (!text) throw Error('channel message text is missing or unsupported');
     const body = plain(text[1]);
-    // The 10:03Z card carries the tagged site link as its first line during the format test, so a
-    // leading tagged-link line followed by the same heading is still the gold card.
-    const gold = /^https?:\/\/\S*[?&]utm_source=telegram\S*\s*(?:🟡\s*)?أسعار الذهب اليوم(?:\s|$)/u.test(body)
-      || /^(?:🟡\s*)?أسعار الذهب اليوم(?:\s|$)/u.test(body);
+    // The format test moves the tagged site link block above the heading on the 10:03Z card, so the
+    // heading is not always the first line. Accept it anywhere in the opening lines; a post with no
+    // heading at all is still not the card.
+    const gold = /(?:^|\n)\s*(?:🟡\s*)?أسعار الذهب اليوم(?:\s|$)/u.test(body.slice(0, 300));
     if (!gold && body.includes('الأونصة العالمية:') && body.includes('utm_source=telegram')) throw Error('unrecognized gold card heading');
     return { id, at, gold };
   });
