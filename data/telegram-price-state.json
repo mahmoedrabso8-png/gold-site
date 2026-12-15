@@ -157,6 +157,21 @@
     "status": "unconfirmed",
     "reason": "unrecognized gold card heading"
    }
+  },
+  {
+   "key": "2026-12-15:16:03",
+   "day": "2026-12-15",
+   "slot": "2026-12-15T16:03:00.000Z",
+   "at": "2026-12-15T16:09:53.119Z",
+   "status": "held",
+   "reason": "channel check: unrecognized gold card heading"
+  }
+ ],
+ "channelHolds": [
+  {
+   "key": "2026-12-15:16:03",
+   "at": "2026-12-15T16:09:53.119Z",
+   "reason": "channel check: unrecognized gold card heading"
   }
  ]
 }
