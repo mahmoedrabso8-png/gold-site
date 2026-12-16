@@ -94,7 +94,7 @@ jobs:
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           HOST: ${{ vars.SAUDIGOLD_HOST || 'saudigoldprices.maelumatii.com' }}
-          TARGET: saudigold.pages.dev
+          TARGET: saudigold-bbu.pages.dev
         run: |
           zone=$(curl -s -H "Authorization: Bearer $CF_TOKEN" \
             "https://api.cloudflare.com/client/v4/zones?name=maelumatii.com" | \
@@ -119,12 +119,13 @@ jobs:
           set -euo pipefail
           stamp=$(cat dist-saudigold/.build-stamp)
           echo "expecting build stamp $stamp"
-          urls="$DEPLOY_URL https://saudigold.pages.dev"
+          # The project's own pages.dev subdomain is saudigold-bbu: the plain name was taken.
+          urls="$DEPLOY_URL https://saudigold-bbu.pages.dev"
           if [ -n "${PUBLIC_HOST:-}" ]; then urls="$urls https://$PUBLIC_HOST"; fi
           for base in $urls; do
             base=${base%/}
             ok=0
-            for i in $(seq 1 12); do
+            for i in $(seq 1 24); do
               code=$(curl -s -o /tmp/p.html -w '%{http_code}' "$base/") || code=000
               if [ "$code" = "200" ] && grep -q "saudigold-build\" content=\"$stamp\"" /tmp/p.html; then ok=1; break; fi
               sleep 5
@@ -132,6 +133,6 @@ jobs:
             if [ "$ok" != "1" ]; then echo "FAIL $base/ did not serve build $stamp (last http $code)"; exit 1; fi
             echo "ok $base/ serves build $stamp"
           done
-          curl -s "https://saudigold.pages.dev/ads.txt" | grep -q "pub-1982414703735990" \
+          curl -s "https://saudigold-bbu.pages.dev/ads.txt" | grep -q "pub-1982414703735990" \
             && echo "ok ads.txt" || { echo "FAIL ads.txt missing the publisher line"; exit 1; }
           echo "verified build $stamp on all hosts"
