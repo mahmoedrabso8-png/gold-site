@@ -1,0 +1,7 @@
+# gold-build-dispatch — cron-only Worker that dispatches the two gold build workflows.
+# No route and no hostname: workers_dev is off and no [triggers] block is present yet, so this
+# deploy runs nothing. The cron trigger is added only after the GITHUB_TOKEN secret is in place.
+name = "gold-build-dispatch"
+main = "gold-build-dispatch.js"
+compatibility_date = "2026-12-16"
+workers_dev = false
