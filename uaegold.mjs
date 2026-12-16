@@ -166,9 +166,17 @@ function staleScript(builtAtIso, ar) {
   const msg = ar
     ? 'هذه الصفحة لم تُحدَّث منذ أكثر من 3 ساعات. الأرقام المعروضة قديمة، وراجع وقت البناء أدناه.'
     : 'This page has not updated for more than 3 hours. The figures below are old; check the build time.';
+  // Two jobs: show the stale band when the build is old, and quietly reload when a newer build
+  // has been published. The reload never rewrites a number: the page it loads carries its own
+  // source time and build time, so what a reader sees is always a real snapshot.
   return `<script>(function(){var b=Date.parse(${JSON.stringify(builtAtIso)});if(!isFinite(b))return;
 var h=(Date.now()-b)/3600000;if(h>3){var el=document.getElementById('stale');
-if(el){el.textContent=${JSON.stringify(msg)}+' ('+Math.floor(h)+'h)';el.style.display='block';}}})();</script>`;
+if(el){el.textContent=${JSON.stringify(msg)}+' ('+Math.floor(h)+'h)';el.style.display='block';}}
+var m=document.querySelector('meta[name="uaegold-build"]');var stamp=m?m.content:null;
+if(!stamp)return;
+function check(){fetch(location.pathname+location.search,{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+var n=/uaegold-build" content="([^"]+)"/.exec(t);if(n&&n[1]&&n[1]!==stamp){location.reload();}}).catch(function(){});}
+setInterval(check,60000);})();</script>`;
 }
 
 function page(lang) {
@@ -273,7 +281,7 @@ ${ADSENSE}
 
   <footer class="foot">
     <p>${t('الأسعار مرجعية وليست نصيحة استثمارية، وسعر المحل هو المعتمد.', "Prices are a reference, not investment advice. The shop's price is the one that counts.")}</p>
-    <p>${t('تُبنى هذه الصفحة آلياً كل ساعة من المصدرين أعلاه. وقت البناء مكتوب في أعلى الصفحة؛ إن توقف التحديث يظهر تنبيه.', 'This page is rebuilt automatically every hour from the sources above. The build time is shown at the top; if updates stop, a warning appears.')}</p>
+    <p>${t('تُبنى هذه الصفحة آلياً كل خمس دقائق من المصدرين أعلاه، وتُحدَّث من نفسها في المتصفح عند صدور بناء أحدث. وقت البناء مكتوب في أعلى الصفحة؛ إن توقف التحديث يظهر تنبيه.', 'This page is rebuilt automatically every five minutes from the sources above, and reloads itself in the browser when a newer build is published. The build time is shown at the top; if updates stop, a warning appears.')}</p>
     <p>${t('المصدر: Swissquote (XAU/USD) و dubaicityofgold.com.', 'Sources: Swissquote (XAU/USD) and dubaicityofgold.com.')}</p>
   </footer>
 </div>

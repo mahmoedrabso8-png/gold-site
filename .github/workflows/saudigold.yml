@@ -1,8 +1,8 @@
 name: Saudi gold build
 
 # Builds saudigold (the separate Saudi gold price site) from the live source the preview read:
-# Swissquote XAU/USD converted at the riyal peg the Saudi central bank publishes. Hourly, so the
-# numbers on the page are never more than an hour old, and the page itself prints both the source
+# Swissquote XAU/USD converted at the riyal peg the Saudi central bank publishes. Every five minutes, so the
+# numbers on the page are never far behind, and the page itself prints both the source
 # time and the build time. A stale quote (240 minutes or older) fails the build instead of
 # publishing it.
 #
@@ -15,7 +15,7 @@ name: Saudi gold build
 
 on:
   schedule:
-    - cron: '41 * * * *'
+    - cron: '2-59/5 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -41,12 +41,32 @@ jobs:
         run: |
           git config user.name "saudigold-bot"
           git config user.email "actions@users.noreply.github.com"
-          if ! git diff --quiet -- data/saudigold-daily.json; then
+          if git diff --quiet -- data/saudigold-daily.json; then echo "daily reference unchanged"; exit 0; fi
+          # A five-minute cadence would otherwise commit every fire. Keep the series meaningful:
+          # commit a new day, or a move of at least 0.10 in the 24K reference.
+          commit=1
+          python3 - <<'PYEOF' || commit=0
+          import json, subprocess, sys
+          path = "data/saudigold-daily.json"
+          cur = json.load(open(path))
+          try:
+              old = json.loads(subprocess.check_output(["git", "show", "HEAD:" + path]).decode())
+          except Exception:
+              sys.exit(0)
+          def last(d):
+              return d["days"][-1] if d.get("days") else {}
+          a, b = last(cur), last(old)
+          same_day = a.get("day") == b.get("day")
+          moved = abs(float(a.get("g24") or 0) - float(b.get("g24") or 0))
+          sys.exit(0 if (not same_day or moved >= 0.10) else 1)
+          PYEOF
+          if [ "$commit" = "1" ]; then
             git add data/saudigold-daily.json
             git commit -m "chore: saudigold daily reference [skip ci]"
             git push
           else
-            echo "daily reference unchanged"
+            git checkout -- data/saudigold-daily.json
+            echo "24K moved less than 0.10 since the last commit; not committing"
           fi
 
       - name: Ensure the Pages project exists

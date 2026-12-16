@@ -206,6 +206,16 @@ ADSENSE = (
     'crossorigin="anonymous"></script>\n<meta name="google-adsense-account" content="%s">' % (ADSENSE_CLIENT, ADSENSE_CLIENT)
 )
 
+STALE_SCRIPT = (
+    '<script>(function(){var b=Date.parse(%s);if(!isFinite(b))return;'
+    'var h=(Date.now()-b)/3600000;if(h>3){var el=document.getElementById("stale");'
+    'if(el){el.textContent="هذه الصفحة لم تُحدَّث منذ أكثر من 3 ساعات. الأرقام المعروضة قديمة، وراجع وقت البناء أدناه. ("+Math.floor(h)+"h)";el.style.display="block";}}'
+    'var m=document.querySelector(\'meta[name="saudigold-build"]\');var stamp=m?m.content:null;if(!stamp)return;'
+    'function check(){fetch(location.pathname+location.search,{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){'
+    'var n=/saudigold-build" content="([^"]+)"/.exec(t);if(n&&n[1]&&n[1]!==stamp){location.reload();}}).catch(function(){});}'
+    'setInterval(check,60000);})();</script>'
+) % json.dumps(build_utc.strftime("%Y-%m-%dT%H:%M:%SZ"))
+
 build_label = f"{build_riyadh.strftime('%H:%M')} بتوقيت السعودية، {build_riyadh.day} {MONTHS[build_riyadh.month - 1]} {build_riyadh.year}"
 quote_label = f"{quote_riyadh.strftime('%H:%M')} بتوقيت السعودية، {quote_riyadh.day} {MONTHS[quote_riyadh.month - 1]} {quote_riyadh.year}"
 
@@ -242,6 +252,7 @@ HTML = f"""<!doctype html>
       <p class="lab">عيار 21 — سعر الغرام اليوم</p>
       <div class="big"><span class="num">{n2(raw[21])}</span><span class="unit">ريال للغرام</span></div>
       <p class="snap">آخر بناء: {build_label} — الأرقام لا تتحدث من نفسها بين بناء وآخر</p>
+      <p class="missing" id="stale" style="display:none"></p>
     </div>
     <div class="row2">
       {change_block}
@@ -308,10 +319,11 @@ HTML = f"""<!doctype html>
 
   <footer class="foot">
     <p>الأسعار مرجعية وليست نصيحة استثمارية، وسعر المحل هو المعتمد.</p>
-    <p>الأرقام من لقطة واحدة عند {build_label}، ولا تتحدث بين بناء وآخر.</p>
+    <p>الأرقام من لقطة واحدة عند {build_label}، والصفحة تُبنى كل خمس دقائق وتُحدَّث من نفسها في المتصفح عند صدور بناء أحدث.</p>
     <p>المصدر: Swissquote (XAU/USD) وسعر الربط المعلن من البنك المركزي السعودي (sama.gov.sa).</p>
   </footer>
 </div>
+{STALE_SCRIPT}
 </body>
 </html>
 """
