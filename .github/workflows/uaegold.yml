@@ -82,7 +82,10 @@ jobs:
             -d "{\"name\":\"$HOST\"}")
           echo "domain attach http $code"
           cat /tmp/dom.json; echo
-          case "$code" in 200|201|409) echo "domain present" ;; *) echo "domain attach failed"; exit 1 ;; esac
+          case "$code" in
+            200|201|409) echo "domain attached" ;;
+            *) if grep -q '8000018\|already added' /tmp/dom.json; then echo "domain already attached"; else echo "domain attach failed"; exit 1; fi ;;
+          esac
 
       - name: Point the DNS record at the Pages project
         env:
