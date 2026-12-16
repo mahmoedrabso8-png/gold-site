@@ -155,9 +155,13 @@ jobs:
             done
             if [ "$ok" != "1" ]; then echo "FAIL $base/ did not serve build $stamp (last http $code)"; exit 1; fi
             echo "ok $base/ serves build $stamp"
-            code=$(curl -s -o /tmp/en.html -w '%{http_code}' "$base/en/")
-            [ "$code" = "200" ] || { echo "FAIL $base/en/ http $code"; exit 1; }
-            grep -q "uaegold-build\" content=\"$stamp\"" /tmp/en.html || { echo "FAIL $base/en/ is an older build"; exit 1; }
+            ok=0
+            for i in $(seq 1 12); do
+              code=$(curl -s -o /tmp/en.html -w '%{http_code}' "$base/en/") || code=000
+              if [ "$code" = "200" ] && grep -q "uaegold-build\" content=\"$stamp\"" /tmp/en.html; then ok=1; break; fi
+              sleep 5
+            done
+            if [ "$ok" != "1" ]; then echo "FAIL $base/en/ did not serve build $stamp (last http $code)"; exit 1; fi
             echo "ok $base/en/"
           done
           curl -s "https://uaegold.pages.dev/ads.txt" | grep -q "pub-1982414703735990" \
