@@ -334,7 +334,8 @@ a:hover{text-decoration:underline}
 h1{font-size:clamp(22px,4.8vw,34px);line-height:1.3;margin:0 0 6px;font-weight:800}
 .lede{color:var(--muted);font-size:14px;margin:0}
 .lede b{color:var(--ink)}
-.stale{display:none;background:var(--warn-bg);color:var(--warn);border:1px solid var(--gold-bd);border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:700;margin:12px 0}
+.snap-note{background:var(--card2);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;margin:12px 0}
+.snap-note.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--gold-bd);font-size:13.5px;font-weight:700}
 .honest-bar{background:var(--warn-bg);color:var(--warn);border:1px solid color-mix(in srgb,var(--gold-bd) 55%,transparent);border-radius:11px;padding:10px 14px;font-size:13px;margin:12px 0 0}
 .hero-card{background:linear-gradient(135deg,var(--card) 0%,var(--card2) 100%);border:1px solid var(--line);border-top:3px solid var(--gold-bd);border-radius:var(--rad);padding:20px;box-shadow:var(--shadow);display:grid;gap:16px}
 @media(min-width:780px){.hero-card{grid-template-columns:1.25fr 1fr;align-items:center;padding:24px}}
@@ -533,26 +534,31 @@ JS_TEMPLATE = """<script>
   [zk,zw].forEach(function(el){if(el){el.addEventListener('input',calcZakat);el.addEventListener('change',calcZakat);}});
   calcZakat();
 
-  // Stale guard & auto-reload on new saudigold-build
+  // Snapshot age. The note below is static in the HTML, so a reader with scripts off still
+  // sees the snapshot time; the stale warning is re-evaluated while the tab stays open.
+  var el=document.getElementById('stale');
+  var baseNote=el?el.textContent:'';
   var b=Date.parse(__BUILD_ISO__);
-  if(isFinite(b)){
+  var staleMsg='هذه الصفحة لم تُحدَّث منذ أكثر من 3 ساعات. الأرقام المعروضة قديمة، وراجع وقت البناء أدناه.';
+  function refreshStale(){
+    if(!el||!isFinite(b))return;
     var h=(Date.now()-b)/3600000;
-    if(h>3){
-      var el=document.getElementById('stale');
-      if(el){el.textContent='هذه الصفحة لم تُحدَّث منذ أكثر من 3 ساعات. الأرقام المعروضة قديمة، وراجع وقت البناء أدناه. ('+Math.floor(h)+'h)';el.style.display='block';}
-    }
+    if(h>3){el.textContent=staleMsg+' ('+Math.floor(h)+'h)';el.className='snap-note warn';}
+    else{el.textContent=baseNote;el.className='snap-note';}
   }
+  refreshStale();
+  document.addEventListener('visibilitychange',refreshStale);
   var m=document.querySelector('meta[name="saudigold-build"]');
   var stamp=m?m.content:null;
-  if(stamp){
-    function check(){
-      fetch(location.pathname+location.search,{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-        var n=/saudigold-build" content="([^"]+)"/.exec(t);
-        if(n&&n[1]&&n[1]!==stamp){location.reload();}
-      }).catch(function(){});
-    }
-    setInterval(check,60000);
+  function check(){
+    refreshStale();
+    if(!stamp)return;
+    fetch(location.pathname+location.search,{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+      var n=/saudigold-build" content="([^"]+)"/.exec(t);
+      if(n&&n[1]&&n[1]!==stamp){location.reload();}
+    }).catch(function(){});
   }
+  setInterval(check,60000);
 })();
 </script>"""
 
@@ -817,7 +823,7 @@ def render_page(slug_path, title, desc, h1, lede, crumbs, body, faq, is_home=Fal
     <h1>{h1}</h1>
     <p class="lede">{lede}</p>
   </div>
-  <div class="stale" id="stale" role="status"></div>
+  <div class="snap-note" id="stale" role="status">لقطة سعرية ثابتة: بُنيت هذه الصفحة في <span dir="ltr">{build_iso}</span> (UTC)، والأرقام أعلاه هي ما نُشر عند ذلك الوقت ولا تتغير من تلقاء نفسها.</div>
 
   {body}
 
