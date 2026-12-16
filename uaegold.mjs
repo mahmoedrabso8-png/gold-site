@@ -537,8 +537,9 @@ function navItems(ar) {
   ];
 }
 
-function calculatorSection(ar, defaultKarat = 21) {
+function calculatorSection(ar, defaultKarat = 21, defaultVat = defaultKarat === 24 ? 0 : 5) {
   const t = (a, e) => (ar ? a : e);
+  const defaultMc = defaultKarat === 24 ? 0 : 10;
   return `<section class="card" id="calculator">
     <div class="sec-h"><h2>${t('حاسبة سعر الذهب في الإمارات بالمصنعية والضريبة', 'UAE Gold Price Calculator (Making Charge & VAT)')}</h2><span class="sec-tag">${t('تفاعلية فورية', 'Instant')}</span></div>
     <div class="calc-grid">
@@ -550,7 +551,7 @@ function calculatorSection(ar, defaultKarat = 21) {
         <label for="c-basis">${t('سعر الأساس', 'Price basis')}</label>
         <select id="c-basis">
           <option value="dgjg">${t('تجزئة دبي المقترح (DGJG)', 'Dubai Suggested Retail (DGJG)')}</option>
-          <option value="raw">${t('السعر الخام العالمي المرجعي', 'Global Raw Spot Reference')}</option>
+          <option value="raw"${defaultKarat === 24 ? ' selected' : ''}>${t('السعر الخام العالمي المرجعي', 'Global Raw Spot Reference')}</option>
         </select>
       </div>
       <div class="fld">
@@ -567,7 +568,7 @@ function calculatorSection(ar, defaultKarat = 21) {
       </div>
       <div class="fld">
         <label for="c-making">${t('المصنعية (درهم / غرام)', 'Making charge (AED / g)')}</label>
-        <input id="c-making" type="number" min="0" step="1" value="10">
+        <input id="c-making" type="number" min="0" step="1" value="${defaultMc}">
         <div class="preset-row">
           <button type="button" class="preset" data-mc-preset="0">0</button>
           <button type="button" class="preset" data-mc-preset="5">+5</button>
@@ -579,8 +580,8 @@ function calculatorSection(ar, defaultKarat = 21) {
       <div class="fld">
         <label for="c-vat">${t('ضريبة القيمة المضافة', 'UAE VAT')}</label>
         <select id="c-vat">
-          <option value="5">${t('5% (مشغولات ذهبية)', '5% (Gold jewellery)')}</option>
-          <option value="0">${t('0% (سبائك استثمارية 99%+)', '0% (99%+ Investment bullion)')}</option>
+          <option value="5"${defaultVat === 5 ? ' selected' : ''}>${t('5% (مشغولات ذهبية)', '5% (Gold jewellery)')}</option>
+          <option value="0"${defaultVat === 0 ? ' selected' : ''}>${t('0% (سبائك استثمارية 99%+)', '0% (99%+ Investment bullion)')}</option>
         </select>
       </div>
     </div>

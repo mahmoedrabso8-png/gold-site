@@ -583,6 +583,8 @@ NAV_LINKS = [
 
 # ── Reusable Sections ───────────────────────────────────────────────────────────────────────────
 def buy_calc_section(default_k=21):
+    default_vat = 0 if default_k == 24 else 15
+    default_mc = 0 if default_k == 24 else 20
     opts = "".join(
         f'<option value="{k}"{" selected" if k == default_k else ""}>عيار {k}</option>'
         for k in KARATS
@@ -596,7 +598,7 @@ def buy_calc_section(default_k=21):
         <select id="c-unit"><option value="g">غرام</option><option value="tola">تولة (11.664 غ)</option><option value="oz">أونصة (31.1035 غ)</option></select>
       </div>
       <div class="fld"><label for="c-making">المصنعية (ريال / غرام)</label>
-        <input id="c-making" type="number" min="0" step="1" value="20">
+        <input id="c-making" type="number" min="0" step="1" value="{default_mc}">
         <div class="preset-row">
           <button type="button" class="preset" data-mc-preset="0">0</button>
           <button type="button" class="preset" data-mc-preset="10">+10</button>
@@ -607,8 +609,8 @@ def buy_calc_section(default_k=21):
       </div>
       <div class="fld"><label for="c-vat">ضريبة القيمة المضافة</label>
         <select id="c-vat">
-          <option value="15">15% (المشغولات الذهبية)</option>
-          <option value="0">0% (سبائك استثمارية 99%+)</option>
+          <option value="15"{" selected" if default_vat == 15 else ""}>15% (المشغولات الذهبية)</option>
+          <option value="0"{" selected" if default_vat == 0 else ""}>0% (سبائك استثمارية 99%+)</option>
         </select>
       </div>
     </div>
@@ -995,8 +997,12 @@ def build_home():
         f'<a class="k-card{" feat" if k == 21 else ""}" href="/{k}k/">'
         f'<div class="k-top"><span class="k-badge">عيار {k}</span><span class="k-pur">{KINFO[k]["purity"]}</span></div>'
         f'<div class="k-val">{n2(raw[k])} <small>ريال/غ</small></div>'
-        f'<div class="k-sub"><span>مثال +15% ضريبة</span><b>{n2(raw[k] * 1.15)} ريال</b></div>'
-        f"</a>"
+        + (
+            '<div class="k-sub"><span>السبائك الاستثمارية</span><b>0% ضريبة</b></div>'
+            if k == 24
+            else f'<div class="k-sub"><span>مثال +15% ضريبة</span><b>{n2(raw[k] * 1.15)} ريال</b></div>'
+        )
+        + "</a>"
         for k in KARATS
     )
 
@@ -1004,8 +1010,12 @@ def build_home():
         f'<tr{" class=\"hi\"" if k == 21 else ""}>'
         f'<td><a href="/{k}k/"><strong>عيار {k}</strong></a> <span class="muted">({KINFO[k]["purity"]})</span></td>'
         f'<td class="num">{n2(raw[k])}</td>'
-        f'<td class="num muted">{n2(raw[k] * 1.15)}</td>'
-        f'<td class="num muted">${n2(raw_usd[k])}</td>'
+        + (
+            '<td class="num muted">0% للسبائك (99%+)</td>'
+            if k == 24
+            else f'<td class="num muted">{n2(raw[k] * 1.15)}</td>'
+        )
+        + f'<td class="num muted">${n2(raw_usd[k])}</td>'
         f'<td class="num">{n2(raw[k] * 10)}</td>'
         f'<td class="num">{n2(raw[k] * TOLA)}</td>'
         f"</tr>"
@@ -1131,10 +1141,16 @@ def build_karat_page(k):
     rows = "".join(
         f'<tr{" class=\"hi\"" if w in (8, 10) else ""}><td><strong>{lbl}</strong></td>'
         f'<td class="num">{n2(raw[k] * w)}</td>'
-        f'<td class="num muted">{n2(raw[k] * w * 1.15)}</td>'
-        f'<td class="num muted">${n2(raw_usd[k] * w)}</td></tr>'
+        + ("" if k == 24 else f'<td class="num muted">{n2(raw[k] * w * 1.15)}</td>')
+        + f'<td class="num muted">${n2(raw_usd[k] * w)}</td></tr>'
         for w, lbl in weights
     )
+    vat_pill = (
+        '<span class="sub-pill">السبائك الاستثمارية 99%+: <b>0% ضريبة (ZATCA)</b></span>'
+        if k == 24
+        else f'<span class="sub-pill">مثال +15% ضريبة: <b>{n2(raw[k] * 1.15)} ريال</b></span>'
+    )
+    vat_th = "" if k == 24 else "<th>مثال +15% ضريبة (بدون مصنعية)</th>"
     other_links = "".join(
         f'<a href="/{x}k/">سعر عيار {x}</a>' for x in KARATS if x != k
     )
@@ -1148,7 +1164,7 @@ def build_karat_page(k):
         <span class="big-unit">ريال / غرام (خام)</span>
       </div>
       <div class="sub-pills">
-        <span class="sub-pill">مثال +15% ضريبة: <b>{n2(raw[k] * 1.15)} ريال</b></span>
+        {vat_pill}
         <span class="sub-pill">بالدولار: <b>${n2(raw_usd[k])}</b></span>
         <span class="sub-pill">10 غرام: <b>{n2(raw[k] * 10)} ريال</b></span>
       </div>
@@ -1164,7 +1180,7 @@ def build_karat_page(k):
   <section class="card" style="margin-top:18px">
     <div class="sec-h"><h2>أسعار الذهب عيار {k} حسب الوزن في السعودية</h2><span class="sec-tag">ريال سعودي</span></div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>الوزن</th><th>خام مرجعي (ريال)</th><th>مثال +15% ضريبة (بدون مصنعية)</th><th>بالدولار (USD)</th></tr></thead>
+      <thead><tr><th>الوزن</th><th>خام مرجعي (ريال)</th>{vat_th}<th>بالدولار (USD)</th></tr></thead>
       <tbody>{rows}</tbody>
     </table></div>
     <p class="note" data-nosnippet>يُستخدم عيار {k} أساساً في: {info['use']}. الأسعار للمعدن الخام بدون مصنعية.</p>
@@ -1244,7 +1260,9 @@ def build_calculator_page():
         ("كم نصاب زكاة الذهب بالريال السعودي اليوم؟", f"نصاب زكاة الذهب 85 غرام ذهب خالص عيار 24، ويعادل اليوم {n2(85 * raw[24])} ريال سعودي بناءً على السعر الخام المرجعي."),
     ]
     rows = "".join(
-        f'<tr><td><strong>عيار {k}</strong></td><td class="num">{n2(raw[k])}</td><td class="num muted">{n2(raw[k] * 1.15)}</td></tr>'
+        f'<tr><td><strong>عيار {k}</strong></td><td class="num">{n2(raw[k])}</td>'
+        + ('<td class="num muted">0% للسبائك (99%+)</td>' if k == 24 else f'<td class="num muted">{n2(raw[k] * 1.15)}</td>')
+        + "</tr>"
         for k in KARATS
     )
     body = f"""
