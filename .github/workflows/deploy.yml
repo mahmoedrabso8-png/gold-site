@@ -19,6 +19,7 @@ on:
       - 'data/telegram-articles-state.json'
       - 'data/ksa-deals-queue.json'
       - 'data/youtube-post-state.json'
+      - 'data/uaegold-daily.json'
 permissions:
   contents: read
   actions: write

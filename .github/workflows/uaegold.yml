@@ -1,0 +1,101 @@
+name: UAE gold build
+
+# Builds uaegold (the separate UAE gold price site) from the same live sources the preview read:
+# Swissquote XAU/USD and the DGJG suggested retail at dubaicityofgold.com. Hourly, so the numbers
+# on the page are never more than an hour old, and the page itself prints both the source time and
+# the build time. A stale quote (240 minutes or older) fails the build instead of publishing it.
+#
+# The public host is one setting, vars.UAEGOLD_HOST. While it is unset the site deploys to its
+# Pages project only and stays out of search (UAEGOLD_PUBLIC unset writes noindex and a blocking
+# robots.txt). Setting UAEGOLD_BIND_DOMAIN=true attaches the custom domain to the Pages project.
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: uaegold
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build from the live sources
+        env:
+          UAEGOLD_HOST: ${{ vars.UAEGOLD_HOST || 'uaegoldprices.maelumatii.com' }}
+          UAEGOLD_PUBLIC: ${{ vars.UAEGOLD_PUBLIC || 'true' }}
+        run: node uaegold.mjs
+
+      - name: Record the day's 24K reference
+        run: |
+          git config user.name "uaegold-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if ! git diff --quiet -- data/uaegold-daily.json; then
+            git add data/uaegold-daily.json
+            git commit -m "chore: uaegold daily reference [skip ci]"
+            git push
+          else
+            echo "daily reference unchanged"
+          fi
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist-uaegold --project-name=uaegold --branch=main
+
+      - name: Attach the custom domain
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOST: ${{ vars.UAEGOLD_HOST }}
+        run: |
+          code=$(curl -s -o /tmp/dom.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/uaegold/domains" \
+            -d "{\"name\":\"$HOST\"}")
+          echo "domain attach http $code"
+          cat /tmp/dom.json; echo
+          case "$code" in 200|201|409) echo "domain present" ;; *) echo "domain attach failed"; exit 1 ;; esac
+
+      - name: Verify the served pages are this build
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
+          PUBLIC_HOST: ${{ vars.UAEGOLD_HOST }}
+        run: |
+          set -euo pipefail
+          stamp=$(cat dist-uaegold/.build-stamp)
+          echo "expecting build stamp $stamp"
+          urls="$DEPLOY_URL https://uaegold.pages.dev"
+          if [ -n "${PUBLIC_HOST:-}" ]; then urls="$urls https://$PUBLIC_HOST"; fi
+          for base in $urls; do
+            base=${base%/}
+            ok=0
+            for i in $(seq 1 12); do
+              code=$(curl -s -o /tmp/p.html -w '%{http_code}' "$base/") || code=000
+              if [ "$code" = "200" ] && grep -q "uaegold-build\" content=\"$stamp\"" /tmp/p.html; then ok=1; break; fi
+              sleep 5
+            done
+            if [ "$ok" != "1" ]; then echo "FAIL $base/ did not serve build $stamp (last http $code)"; exit 1; fi
+            echo "ok $base/ serves build $stamp"
+            code=$(curl -s -o /tmp/en.html -w '%{http_code}' "$base/en/")
+            [ "$code" = "200" ] || { echo "FAIL $base/en/ http $code"; exit 1; }
+            grep -q "uaegold-build\" content=\"$stamp\"" /tmp/en.html || { echo "FAIL $base/en/ is an older build"; exit 1; }
+            echo "ok $base/en/"
+          done
+          curl -s "https://uaegold.pages.dev/ads.txt" | grep -q "pub-1982414703735990" \
+            && echo "ok ads.txt" || { echo "FAIL ads.txt missing the publisher line"; exit 1; }
+          echo "verified build $stamp on all hosts"
