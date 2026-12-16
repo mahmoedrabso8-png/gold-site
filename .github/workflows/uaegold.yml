@@ -88,6 +88,9 @@ jobs:
           esac
 
       - name: Point the DNS record at the Pages project
+        # One-time setup: this token carries Pages permissions but no zone read, so the record was
+        # created once in the dashboard. Kept as a no-op safety net that can never fail the build.
+        continue-on-error: true
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           HOST: ${{ vars.UAEGOLD_HOST || 'uaegoldprices.maelumatii.com' }}
