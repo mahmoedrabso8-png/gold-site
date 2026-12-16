@@ -38,6 +38,9 @@ jobs:
         run: node uaegold.mjs
 
       - name: Record the day's 24K reference
+        # Both gold workflows push this branch, so a rejected push is a race, not a bad build.
+        # Retry on a rebase; never let the commit block the deploy that follows it.
+        continue-on-error: true
         run: |
           git config user.name "uaegold-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -63,7 +66,8 @@ jobs:
           if [ "$commit" = "1" ]; then
             git add data/uaegold-daily.json
             git commit -m "chore: uaegold daily reference [skip ci]"
-            git push
+            git pull --rebase --autostash -q origin main || true
+            git push || { sleep 4; git pull --rebase --autostash -q origin main || true; git push; }
           else
             git checkout -- data/uaegold-daily.json
             echo "24K moved less than 0.10 since the last commit; not committing"
