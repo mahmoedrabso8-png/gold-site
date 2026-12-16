@@ -541,7 +541,7 @@ function calculatorSection(ar, defaultKarat = 21, defaultVat = defaultKarat === 
   const t = (a, e) => (ar ? a : e);
   const defaultMc = defaultKarat === 24 ? 0 : 10;
   return `<section class="card" id="calculator">
-    <div class="sec-h"><h2>${t('حاسبة سعر الذهب في الإمارات بالمصنعية والضريبة', 'UAE Gold Price Calculator (Making Charge & VAT)')}</h2><span class="sec-tag">${t('تفاعلية فورية', 'Instant')}</span></div>
+    <div class="sec-h"><h2>${t('حاسبة تقدير فاتورة مشغولات ذهبية (بالمصنعية والضريبة)', 'Jewellery invoice estimator (making charge & VAT)')}</h2><span class="sec-tag">${t('تفاعلية فورية', 'Instant')}</span></div>
     <div class="calc-grid">
       <div class="fld">
         <label for="c-karat">${t('العيار', 'Karat')}</label>
@@ -772,6 +772,11 @@ function buildHome(lang) {
     ? t('بداية السجل اليومي', 'Initial daily snapshot')
     : `${chg >= 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(2)}% ${t('عن ' + prev.day, 'vs ' + prev.day)}`;
 
+  const taxNote = `<p class="note" data-nosnippet><strong>${t('الضريبة:', 'Tax:')}</strong> ${t(
+    'الأسعار هنا قيمة المعدن الخام بلا ضريبة. السبائك الاستثمارية بنقاء 99% فأكثر وبصيغة قابلة للتداول في أسواق السبائك العالمية معفاة بنسبة صفر. والمشغولات والعيارات الأقل من 99% عليها ضريبة قيمة مضافة عند الشراء من محل مسجل، 5% في الإمارات على كامل سعر البيع. والذهب المستعمل تُحسب ضريبته على هامش ربح المحل لا على كامل قيمته.',
+    'Prices here are the raw metal value with no tax. Investment bullion of 99% purity or more, in a bullion-tradeable form, is zero-rated. Jewellery and the lower karats carry VAT when bought from a registered shop, 5% in the UAE, on the shop’s full selling price. Used gold is taxed on the shop’s margin, not the full value.'
+  )}</p>`;
+
   const karatCards = MAIN_KARATS.map((k) => {
     const info = KINFO[k];
     return `<a class="k-card${k === 21 ? ' feat' : ''}" href="${pfx}/${k}k/">
@@ -836,6 +841,7 @@ function buildHome(lang) {
     </div>
   </section>
 
+  ${taxNote}
   <div class="k-grid">${karatCards}</div>
 
   <section class="card">

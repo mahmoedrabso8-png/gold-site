@@ -193,7 +193,7 @@ KINFO = {
         "faq": [
             ("كم سعر غرام الذهب عيار 21 في السعودية اليوم؟", f"السعر المرجعي للذهب الخام عيار 21 اليوم هو {n2(raw[21])} ريال سعودي للغرام (${n2(raw_usd[21])})، قبل المصنعية وضريبة القيمة المضافة 15%."),
             ("كم سعر الجنيه الذهب السعودي (8 غرام عيار 21) اليوم؟", f"قيمة الذهب الخام في الجنيه الذهب (8 غرام عيار 21) تبلغ اليوم {n2(raw[21] * 8)} ريال، ونصف الجنيه (4 غرام) {n2(raw[21] * 4)} ريال، وربع الجنيه (2 غرام) {n2(raw[21] * 2)} ريال قبل المصنعية أو أي رسوم."),
-            ("كم سعر غرام عيار 21 شامل الضريبة 15% (بدون مصنعية)؟", f"إضافة 15% على قيمة المعدن الخام فقط تعادل {n2(raw[21] * 1.15)} ريال للغرام، ثم تُضاف مصنعية المحل وضريبتها في الفاتورة الفعلية."),
+            ("هل سعر غرام عيار 21 شامل الضريبة؟", "لا. الأرقام هنا قيمة المعدن الخام بلا ضريبة. الضريبة تُحسب على فاتورة المحل: 15% على المشغولات الذهبية عند الشراء من محل مسجل، بينما السبائك الاستثمارية بنقاء 99% فأكثر وبصيغة قابلة للتداول معفاة بنسبة صفر."),
         ],
     },
     18: {
@@ -590,7 +590,7 @@ def buy_calc_section(default_k=21):
         for k in KARATS
     )
     return f"""<section class="card" id="calculator">
-    <div class="sec-h"><h2>حاسبة شراء الذهب في السعودية (بالمصنعية وضريبة 15%)</h2><span class="sec-tag">تفاعلية فورية</span></div>
+    <div class="sec-h"><h2>حاسبة تقدير فاتورة مشغولات ذهبية (بالمصنعية والضريبة)</h2><span class="sec-tag">تفاعلية فورية</span></div>
     <div class="calc-grid">
       <div class="fld"><label for="c-karat">العيار</label><select id="c-karat">{opts}</select></div>
       <div class="fld"><label for="c-weight">الوزن</label><input id="c-weight" type="number" min="0" step="0.1" value="10"></div>
@@ -997,11 +997,6 @@ def build_home():
         f'<a class="k-card{" feat" if k == 21 else ""}" href="/{k}k/">'
         f'<div class="k-top"><span class="k-badge">عيار {k}</span><span class="k-pur">{KINFO[k]["purity"]}</span></div>'
         f'<div class="k-val">{n2(raw[k])} <small>ريال/غ</small></div>'
-        + (
-            '<div class="k-sub"><span>السبائك الاستثمارية</span><b>0% ضريبة</b></div>'
-            if k == 24
-            else f'<div class="k-sub"><span>مثال +15% ضريبة</span><b>{n2(raw[k] * 1.15)} ريال</b></div>'
-        )
         + "</a>"
         for k in KARATS
     )
@@ -1010,11 +1005,6 @@ def build_home():
         f'<tr{" class=\"hi\"" if k == 21 else ""}>'
         f'<td><a href="/{k}k/"><strong>عيار {k}</strong></a> <span class="muted">({KINFO[k]["purity"]})</span></td>'
         f'<td class="num">{n2(raw[k])}</td>'
-        + (
-            '<td class="num muted">0% للسبائك (99%+)</td>'
-            if k == 24
-            else f'<td class="num muted">{n2(raw[k] * 1.15)}</td>'
-        )
         + f'<td class="num muted">${n2(raw_usd[k])}</td>'
         f'<td class="num">{n2(raw[k] * 10)}</td>'
         f'<td class="num">{n2(raw[k] * TOLA)}</td>'
@@ -1066,15 +1056,17 @@ def build_home():
     </div>
   </section>
 
+  <p class="note tax-note" data-nosnippet><strong>الضريبة:</strong> الأسعار هنا قيمة المعدن الخام بلا ضريبة. السبائك الاستثمارية بنقاء 99% فأكثر وبصيغة قابلة للتداول في سوق السبائك العالمية معفاة بنسبة صفر. والمشغولات والعيارات الأقل من 99% عليها ضريبة قيمة مضافة عند الشراء من محل مسجل، 15% في السعودية على كامل سعر البيع. والذهب المستعمل تُحسب ضريبته على هامش ربح المحل لا على كامل قيمته.</p>
+
   <div class="k-grid">{k_cards}</div>
 
   <section class="card">
     <div class="sec-h"><h2>جدول أسعار الذهب في السعودية اليوم لكل العيارات</h2><span class="sec-tag">ريال / غرام</span></div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>العيار</th><th>خام مرجعي (ريال)</th><th>مثال +15% ضريبة</th><th>بالدولار ($)</th><th>10 غرام (ريال)</th><th>التولة (ريال)</th></tr></thead>
+      <thead><tr><th>العيار</th><th>خام مرجعي (ريال)</th><th>بالدولار ($)</th><th>10 غرام (ريال)</th><th>التولة (ريال)</th></tr></thead>
       <tbody>{k_rows}</tbody>
     </table></div>
-    <p class="honest-bar" data-nosnippet><strong>شفافية المصدر:</strong> لا يوجد في السعودية سعر تجزئة مقترح رسمي نستطيع التحقق منه، فلا نعرض عموداً له ولا نستعير أسعار دبي. الأرقام أعلاه سعر الذهب الخام من السبوت العالمي بسعر ربط الريال 3.75، وعمود +15% مثال توضيحي على المعدن فقط قبل المصنعية.</p>
+    <p class="honest-bar" data-nosnippet><strong>شفافية المصدر:</strong> لا يوجد في السعودية سعر تجزئة مقترح رسمي نستطيع التحقق منه، فلا نعرض عموداً له ولا نستعير أسعار دبي. الأرقام أعلاه سعر الذهب الخام من السبوت العالمي بسعر ربط الريال 3.75، والضريبة تُحسب على فاتورة المحل لا على هذا الرقم، وتفصيلها في السطر أسفل الأسعار.</p>
   </section>
 
   {buy_calc_section(21)}
@@ -1141,16 +1133,11 @@ def build_karat_page(k):
     rows = "".join(
         f'<tr{" class=\"hi\"" if w in (8, 10) else ""}><td><strong>{lbl}</strong></td>'
         f'<td class="num">{n2(raw[k] * w)}</td>'
-        + ("" if k == 24 else f'<td class="num muted">{n2(raw[k] * w * 1.15)}</td>')
         + f'<td class="num muted">${n2(raw_usd[k] * w)}</td></tr>'
         for w, lbl in weights
     )
-    vat_pill = (
-        '<span class="sub-pill">السبائك الاستثمارية 99%+: <b>0% ضريبة (ZATCA)</b></span>'
-        if k == 24
-        else f'<span class="sub-pill">مثال +15% ضريبة: <b>{n2(raw[k] * 1.15)} ريال</b></span>'
-    )
-    vat_th = "" if k == 24 else "<th>مثال +15% ضريبة (بدون مصنعية)</th>"
+    vat_pill = ""
+    vat_th = ""
     other_links = "".join(
         f'<a href="/{x}k/">سعر عيار {x}</a>' for x in KARATS if x != k
     )
@@ -1261,7 +1248,6 @@ def build_calculator_page():
     ]
     rows = "".join(
         f'<tr><td><strong>عيار {k}</strong></td><td class="num">{n2(raw[k])}</td>'
-        + ('<td class="num muted">0% للسبائك (99%+)</td>' if k == 24 else f'<td class="num muted">{n2(raw[k] * 1.15)}</td>')
         + "</tr>"
         for k in KARATS
     )
@@ -1274,7 +1260,7 @@ def build_calculator_page():
   <section class="card">
     <div class="sec-h"><h2>الأسعار المرجعية المستخدمة في الحاسبات الآن</h2></div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>العيار</th><th>خام مرجعي (ريال/غ)</th><th>مثال +15% ضريبة (بدون مصنعية)</th></tr></thead>
+      <thead><tr><th>العيار</th><th>خام مرجعي (ريال/غ)</th></tr></thead>
       <tbody>{rows}</tbody>
     </table></div>
   </section>
@@ -1282,8 +1268,8 @@ def build_calculator_page():
     """
     return render_page(
         slug_path="/calculator/",
-        title="حاسبة الذهب في السعودية بالمصنعية وضريبة 15% + بيع المستعمل والزكاة | ذهب السعودية",
-        desc="احسب سعر شراء الذهب في السعودية بالريال مع المصنعية وضريبة 15% أو إعفاء السبائك 0%، واحسب سعر بيع الذهب المستعمل ونصاب وزكاة الذهب بالريال فوراً.",
+        title="حاسبات الذهب في السعودية: الشراء والبيع والزكاة | ذهب السعودية",
+        desc="احسب تقدير فاتورة مشغولات ذهبية بالمصنعية والضريبة، وسعر بيع الذهب المستعمل، ونصاب وزكاة الذهب بالريال، من سعر خام مرجعي واحد.",
         h1="حاسبات الذهب في السعودية: الشراء والبيع والزكاة",
         lede=f"ثلاث حاسبات تفاعلية مبنية على أحدث سعر خام مرجعي بالريال السعودي. وقت السعر لدى المصدر: <b>{quote_label}</b>.",
         crumbs=[("الرئيسية", "/"), ("الحاسبات والزكاة", "/calculator/")],
