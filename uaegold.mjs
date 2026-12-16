@@ -1061,7 +1061,7 @@ function buildCalculatorPage(lang) {
     arPath: '/calculator/',
     enPath: '/en/calculator/',
     title: t('حاسبة سعر الذهب في الإمارات بالمصنعية والضريبة + حاسبة الزكاة | ذهب الإمارات', 'UAE Gold Price Calculator (Making Charge, 5% VAT & Zakat) | UAE Gold'),
-    desc: t('احسب السعر النهائي لشراء الذهب في الإمارات ودبي بالدرهم مع المصنعية وضريبة 5% أو إعفاء السبائك 0%، واحسب نصاب وزكاة الذهب بالدرهم فوراً.', 'Calculate final UAE & Dubai gold prices in AED with making charges, 5% jewellery VAT or 0% bullion tax, plus instant gold Zakat Nisab calculation.'),
+    desc: t('احسب تقدير فاتورة مشغولات ذهبية في الإمارات ودبي بالدرهم مع المصنعية والضريبة، مع إعفاء السبائك الاستثمارية، واحسب نصاب وزكاة الذهب بالدرهم فوراً.', 'Estimate a jewellery invoice in AED with making charges and VAT, with investment bullion zero-rated, plus instant gold Zakat Nisab calculation.'),
     h1: t('حاسبة الذهب بالمصنعية والضريبة وزكاة الذهب في الإمارات', 'UAE Gold Calculator — Making Charges, VAT & Zakat'),
     lede: t(`حاسبة تفاعلية مبنية على أسعار اللحظة (خام + تجزئة دبي DGJG). وقت السعر لدى المصدر: <b>${dubaiTime(xau.quoteAt || xau.sourceAt, 'ar')}</b>.`, `Interactive calculator powered by the current snapshot (Raw Spot + Dubai DGJG). Source quote time: <b>${dubaiTime(xau.quoteAt || xau.sourceAt, 'en')}</b>.`),
     crumbs: [[t('الرئيسية', 'Home'), ar ? '/' : '/en/'], [t('الحاسبة والزكاة', 'Calculator & Zakat'), slugPath]],
