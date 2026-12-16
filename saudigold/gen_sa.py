@@ -823,7 +823,7 @@ def render_page(slug_path, title, desc, h1, lede, crumbs, body, faq, is_home=Fal
     <h1>{h1}</h1>
     <p class="lede">{lede}</p>
   </div>
-  <div class="snap-note" id="stale" role="status">لقطة سعرية ثابتة: بُنيت هذه الصفحة في <span dir="ltr">{build_iso}</span> (UTC)، والأرقام أعلاه هي ما نُشر عند ذلك الوقت ولا تتغير من تلقاء نفسها.</div>
+  <div class="snap-note" id="stale" role="status">لقطة سعرية ثابتة: بُنيت هذه الصفحة في {build_label}، والأرقام أعلاه هي ما نُشر عند ذلك الوقت ولا تتغير من تلقاء نفسها.</div>
 
   {body}
 
