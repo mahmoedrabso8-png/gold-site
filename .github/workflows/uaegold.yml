@@ -74,7 +74,7 @@ jobs:
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          HOST: ${{ vars.UAEGOLD_HOST }}
+          HOST: ${{ vars.UAEGOLD_HOST || 'uaegoldprices.maelumatii.com' }}
         run: |
           code=$(curl -s -o /tmp/dom.json -w '%{http_code}' -X POST \
             -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \

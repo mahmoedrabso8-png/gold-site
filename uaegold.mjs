@@ -89,7 +89,7 @@ if (!(quoteAgeMin >= 0 && quoteAgeMin < 240)) {
   throw new Error('price source is stale: quote ' + quoteIso + ' is ' + Math.round(quoteAgeMin) + ' min old');
 }
 const builtAt = new Date().toISOString();
-const buildStamp = `${today}T${hm}Z`;
+const buildStamp = new Date().toISOString().slice(0, 16) + 'Z';
 const history = daily.days.slice(-9).reverse();
 
 const ADSENSE = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1982414703735990" crossorigin="anonymous"></script>
