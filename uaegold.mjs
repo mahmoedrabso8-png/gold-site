@@ -747,6 +747,7 @@ ${ADSENSE}
   <footer class="foot">
     <div class="foot-links">
       ${nav.map(([u, lbl]) => `<a href="${u}">${lbl}</a>`).join('')}
+      ${POLICY_LINKS.map(([u, a, e]) => `<a href="${ar ? u : '/en' + u}">${ar ? a : e}</a>`).join('\n      ')}
       <a href="https://saudigoldprices.maelumatii.com/">${t('ذهب السعودية (SAR)', 'Saudi Gold (SAR)')}</a>
       <a href="https://www.maelumatii.com/">${t('معلوماتي للذهب والعملات', 'Maelumatii Gold & FX')}</a>
     </div>
@@ -1062,6 +1063,156 @@ function buildCalculatorPage(lang) {
   });
 }
 
+// ── Policy pages ───────────────────────────────────────────────────────────────────────────────
+const POLICY_LINKS = [
+  ['/about/', 'عن الموقع', 'About'],
+  ['/privacy/', 'الخصوصية', 'Privacy'],
+  ['/terms/', 'الشروط', 'Terms'],
+  ['/contact/', 'اتصل بنا', 'Contact'],
+];
+
+function policyBody(lang, kind) {
+  const ar = lang === 'ar';
+  const t = (a, e) => (ar ? a : e);
+  if (kind === 'privacy') {
+    return `
+  <section>
+    <h2>${t('لا نجمع بياناتك', 'We do not collect your data')}</h2>
+    <p>${t('لا يوجد على هذا الموقع حساب ولا تسجيل دخول ولا نموذج. لا نطلب اسماً ولا بريداً ولا رقم هاتف، ولا نخزّن أي بيانات شخصية عنك.', 'There is no account, no sign-in and no form on this site. We do not ask for a name, an email or a phone number, and we store no personal data about you.')}</p>
+  </section>
+  <section>
+    <h2>${t('لا أدوات تحليلات', 'No analytics')}</h2>
+    <p>${t('لا يوجد على هذا الموقع أي تتبع للزيارات: لا Google Analytics ولا أي أداة تحليلات أخرى، ولا بكسل تابع لشبكة إعلانية.', 'This site carries no visitor tracking at all: no Google Analytics, no other analytics tool, and no advertising-network pixel.')}</p>
+  </section>
+  <section>
+    <h2>${t('الإعلانات وملفات تعريف الارتباط', 'Advertising and cookies')}</h2>
+    <p>${t('يعرض الموقع إعلانات من Google AdSense. تستخدم جوجل وشركاؤها ملفات تعريف ارتباط لعرض إعلانات مبنية على زياراتك السابقة لهذا الموقع ولمواقع أخرى. يمكنك إيقاف الإعلانات المخصصة من إعدادات إعلانات جوجل على adssettings.google.com.', 'The site shows Google AdSense ads. Google and its partners use cookies to serve ads based on your earlier visits to this and other sites. You can turn off personalised advertising in Google Ads Settings at adssettings.google.com.')}</p>
+  </section>
+  <section>
+    <h2>${t('لا بيع ولا مدفوعات', 'No sales, no payments')}</h2>
+    <p>${t('لا نبيع ذهباً ولا أي منتج على هذا الموقع، ولا نستقبل مدفوعات ولا بيانات بطاقات.', 'We sell no gold and no product on this site, and we take no payments and no card details.')}</p>
+  </section>
+  <section>
+    <h2>${t('الاستضافة', 'Hosting')}</h2>
+    <p>${t('تُقدَّم الصفحات عبر Cloudflare، وقد تسجّل الشركة بيانات تقنية معتادة مثل عنوان IP ونوع المتصفح لتقديم الصفحة وحمايتها. لا نطّلع على سجل زوار فردي ولا نبنيه.', 'Pages are served through Cloudflare, which may record ordinary technical data such as IP address and browser type to deliver and protect the page. We do not read or build a per-visitor log.')}</p>
+  </section>
+  <section>
+    <h2>${t('للتواصل', 'Contact')}</h2>
+    <p>${t('أي سؤال عن هذه السياسة:', 'Any question about this policy:')} <a href="mailto:info@maelumatii.com">info@maelumatii.com</a>.</p>
+  </section>`;
+  }
+  if (kind === 'terms') {
+    return `
+  <section>
+    <h2>${t('ما هذا الموقع', 'What this site is')}</h2>
+    <p>${t('صفحة مرجعية لسعر الذهب الخام بالدرهم للغرام لكل عيار، وسعر التجزئة المقترح في دبي حيث يتوفر. الأرقام محسوبة آلياً وليست عرضاً للبيع ولا طلباً للشراء ولا نصيحة استثمارية.', 'A reference page for the raw gold price in dirhams per gram for each karat, with the Dubai suggested retail figure where one is published. The figures are computed automatically; they are not an offer to sell, a request to buy, or investment advice.')}</p>
+  </section>
+  <section>
+    <h2>${t('سعر المحل هو المرجع', 'The shop price is the reference')}</h2>
+    <p>${t('الرقم هنا قيمة المعدن الخام، والتجزئة المقترحة رقم سوقي وليس عرضاً من متجر. سعر المحل يضيف المصنعية والهامش، والفاتورة الرسمية هي المعتمدة في أي شراء أو بيع.', 'The figure here is the raw metal value; the suggested retail number is a market figure, not a shop offer. A shop adds workmanship and margin, and the official invoice is what counts in any purchase or sale.')}</p>
+  </section>
+  <section>
+    <h2>${t('التحديث والتأخير', 'Updates and delay')}</h2>
+    <p>${t('تُبنى الصفحة آلياً على فترات، ووقت البناء ووقت السعر مكتوبان فيها. قد يتأخر التحديث أو يتوقف، وقد تكون الأرقام أقدم من اللحظة التي تقرأ فيها.', 'The page is rebuilt automatically at intervals, and both the build time and the source quote time are printed on it. Updates can lag or stop, and the figures may be older than the moment you read them.')}</p>
+  </section>
+  <section>
+    <h2>${t('لا ضمان', 'No warranty')}</h2>
+    <p>${t('نبذل جهداً معقولاً في صحة الحساب، لكننا لا نضمن دقة الأرقام ولا استمرار الموقع. الاستخدام على مسؤوليتك، ولا نتحمل أي خسارة ناتجة عن الاعتماد على ما هنا.', 'We take reasonable care with the calculation, but we do not warrant the accuracy of the figures or that the site keeps running. You use it at your own risk, and we accept no liability for loss from relying on it.')}</p>
+  </section>
+  <section>
+    <h2>${t('الاستخدام', 'Use')}</h2>
+    <p>${t('يمكنك قراءة الصفحات ومشاركة روابطها. لا يجوز إعادة نشرها آلياً بما يوحي بأنها من مصدر آخر، ولا استخدامها لادعاء أسعار رسمية.', 'You may read the pages and share their links. Do not republish them automatically in a way that suggests another source, and do not use them to claim official prices.')}</p>
+  </section>
+  <section>
+    <h2>${t('للتواصل', 'Contact')}</h2>
+    <p><a href="mailto:info@maelumatii.com">info@maelumatii.com</a></p>
+  </section>`;
+  }
+  if (kind === 'about') {
+    return `
+  <section>
+    <h2>${t('ما نعرضه', 'What we show')}</h2>
+    <p>${t('سعر الغرام بالدرهم لكل عيار، وسعر الأونصة، والتجزئة المقترحة في دبي، وقيمة الذهب في السبائك والقطع المستعملة، محسوبة من سعر السبوت العالمي في لحظة البناء.', 'The price per gram in dirhams for each karat, the ounce price, the Dubai suggested retail figure, and the gold value in bars and used pieces, all computed from the world spot price at build time.')}</p>
+  </section>
+  <section>
+    <h2>${t('المصادر', 'Sources')}</h2>
+    <ul>
+      <li>${t('سعر الأونصة العالمي: Swissquote، رمز XAU/USD.', 'World ounce price: Swissquote, symbol XAU/USD.')}</li>
+      <li>${t('سعر التجزئة المقترح: مجموعة دبي للذهب والمجوهرات (dubaicityofgold.com).', 'Suggested retail price: Dubai Gold & Jewellery Group (dubaicityofgold.com).')}</li>
+      <li>${t('التحويل إلى الدرهم بسعر الربط 3.6725.', 'Conversion to dirhams at the peg of 3.6725.')}</li>
+    </ul>
+  </section>
+  <section>
+    <h2>${t('ما لا نفعله', 'What we do not do')}</h2>
+    <p>${t('لا نبيع ذهباً ولا نوسّط في بيعه، ولا نقدّم توصيات استثمارية أو توقعات أسعار.', 'We do not sell gold, do not broker it, and give no investment advice or price forecasts.')}</p>
+  </section>
+  <section>
+    <h2>${t('من نحن', 'Who we are')}</h2>
+    <p>${t('موقع مستقل ضمن معلوماتي (maelumatii.com)، يُبنى آلياً ويُحدَّث دون تدخل يدوي في الأرقام.', 'An independent site within Maelumatii (maelumatii.com), built automatically and updated with no manual step in the figures.')}</p>
+  </section>
+  <section>
+    <h2>${t('للتواصل', 'Contact')}</h2>
+    <p><a href="mailto:info@maelumatii.com">info@maelumatii.com</a></p>
+  </section>`;
+  }
+  if (kind === 'contact') {
+    return `
+  <section>
+    <h2>${t('البريد الإلكتروني', 'Email')}</h2>
+    <p><a href="mailto:info@maelumatii.com">info@maelumatii.com</a></p>
+  </section>
+  <section>
+    <h2>${t('لا يوجد نموذج على الموقع', 'No form on the site')}</h2>
+    <p>${t('لا نستقبل رسائل عبر الموقع ولا نجمع بيانات من الزوار. راسلنا بالبريد فقط.', 'We take no messages through the site and collect no visitor data. Write to the address above.')}</p>
+  </section>
+  <section>
+    <h2>${t('قبل أن تراسلنا', 'Before you write')}</h2>
+    <p>${t('الأسعار هنا مرجعية، وسعر المحل والفاتورة هما المعتمدان. لا نقدّم تقييماً لقطعة ولا نصائح شراء أو بيع.', 'The prices here are a reference; the shop price and invoice are what count. We do not value individual pieces or advise on buying or selling.')}</p>
+  </section>`;
+  }
+  throw new Error('unknown policy kind: ' + kind);
+}
+
+const POLICY_META = {
+  privacy: ['سياسة الخصوصية | ذهب الإمارات', 'Privacy Policy | UAE Gold',
+    'What this site does with your data: no accounts, no forms, no analytics; Google AdSense ads use cookies.',
+    'سياسة الخصوصية', 'Privacy Policy'],
+  terms: ['شروط الاستخدام | ذهب الإمارات', 'Terms of Use | UAE Gold',
+    'Terms for the UAE gold price page: reference figures for raw gold, not an offer, and the shop price is the reference.',
+    'شروط الاستخدام', 'Terms of Use'],
+  about: ['عن الموقع | ذهب الإمارات', 'About | UAE Gold',
+    'What the UAE Gold site shows and its sources: Swissquote spot and the Dubai Gold & Jewellery Group retail figure.',
+    'عن الموقع', 'About'],
+  contact: ['اتصل بنا | ذهب الإمارات', 'Contact | UAE Gold',
+    'How to reach UAE Gold: info@maelumatii.com.',
+    'اتصل بنا', 'Contact'],
+};
+
+function buildPolicyPage(lang, kind) {
+  const ar = lang === 'ar';
+  const t = (a, e) => (ar ? a : e);
+  const pfx = ar ? '' : '/en';
+  const meta = POLICY_META[kind];
+  const lede = {
+    privacy: t('باختصار: لا حسابات ولا نماذج ولا تحليلات، والإعلانات وحدها تستخدم ملفات تعريف الارتباط.', 'In short: no accounts, no forms, no analytics; only the ads use cookies.'),
+    terms: t('باختصار: أرقام مرجعية للذهب الخام، وسعر المحل والفاتورة هما المعتمدان.', 'In short: reference figures for raw gold; the shop price and invoice are what count.'),
+    about: t('باختصار: سعر محسوب آلياً من مصدرين معلومين، بلا بيع ولا توصيات.', 'In short: prices computed automatically from two named sources, with no sales and no advice.'),
+    contact: t('باختصار: بريد واحد، ولا نموذج ولا جمع بيانات.', 'In short: one email address, no form, no data collection.'),
+  }[kind];
+  return layout({
+    lang,
+    slugPath: `${pfx}/${kind}/`,
+    arPath: `/${kind}/`,
+    enPath: `/en/${kind}/`,
+    title: ar ? meta[0] : meta[1],
+    desc: meta[2],
+    h1: ar ? meta[3] : meta[4],
+    lede,
+    crumbs: [[t('الرئيسية', 'Home'), pfx + '/'], [ar ? meta[3] : meta[4], `${pfx}/${kind}/`]],
+    body: policyBody(lang, kind),
+  });
+}
+
 // ── Emit static site ────────────────────────────────────────────────────────────────────────────
 fs.rmSync(OUT, { recursive: true, force: true });
 
@@ -1087,6 +1238,9 @@ for (const k of MAIN_KARATS) {
 }
 emitPair('bars', buildBarsPage('ar'), buildBarsPage('en'));
 emitPair('calculator', buildCalculatorPage('ar'), buildCalculatorPage('en'));
+for (const kind of ['about', 'privacy', 'terms', 'contact']) {
+  emitPair(kind, buildPolicyPage('ar', kind), buildPolicyPage('en', kind));
+}
 
 fs.writeFileSync(path.join(OUT, 'ads.txt'), 'google.com, pub-1982414703735990, DIRECT, f08c47fec0942fa0\n');
 fs.writeFileSync(path.join(OUT, 'robots.txt'), PUBLIC
