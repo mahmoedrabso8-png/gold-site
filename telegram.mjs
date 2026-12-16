@@ -50,14 +50,18 @@ async function send(text) {
 // السجل في data/telegram-price-state.json ويُرفع مع كل نشر.
 const STATE_FILE = 'data/telegram-price-state.json';
 const SLOTS = ['04:03', '10:03', '16:03'];
+// التشغيل يسبق الفتحة دقائق حتى تصل البطاقة مع افتتاحها لا بعد عشر دقائق.
+// نافذة السماح تحدد أي فتحة يخدمها التشغيل، ولا تغيّر موعد الفتحة نفسها.
+const SLOT_LEAD_MIN = 8;
 function dueSlot(now) {
   const y = now.getUTCFullYear(), m = now.getUTCMonth(), d = now.getUTCDate();
   const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const lead = now.getTime() + SLOT_LEAD_MIN * 60000;
   let picked = null;
   for (const slot of SLOTS) {
     const [h, mi] = slot.split(':').map(Number);
     const at = new Date(Date.UTC(y, m, d, h, mi));
-    if (at.getTime() <= now.getTime()) picked = { slot, at };
+    if (at.getTime() <= lead) picked = { slot, at };
   }
   if (!picked) {
     const [h, mi] = SLOTS[SLOTS.length - 1].split(':').map(Number);
