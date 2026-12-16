@@ -144,7 +144,6 @@ tbody tr.today td{background:#fbfefc}
 .steps b{display:block;font-size:14px;color:var(--forest)}
 .foot{border-top:1px solid var(--line);margin-top:22px;padding-top:10px;color:var(--muted);font-size:12px}
 .foot p{margin:0 0 6px}
-.adslot{border-top:1px solid var(--line);margin-top:22px;padding-top:12px;min-height:60px;font-size:11px;color:var(--muted)}
 @media(min-width:760px){
   .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 28px;align-items:end;padding:16px 18px}
   .hero .num{font-size:52px}
@@ -271,8 +270,6 @@ ${ADSENSE}
     <strong>${t('كيف نحسب', 'How we calculate')}</strong>
     <ul>${how.map((x) => `<li>${x}</li>`).join('')}</ul>
   </div>
-
-  <div class="adslot" aria-hidden="true"></div>
 
   <footer class="foot">
     <p>${t('الأسعار مرجعية وليست نصيحة استثمارية، وسعر المحل هو المعتمد.', "Prices are a reference, not investment advice. The shop's price is the one that counts.")}</p>
