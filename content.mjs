@@ -18,7 +18,7 @@ import { silverCountryPages } from './silver-content.mjs';
 import { euroCountryNote } from './euro-country-notes.mjs';
 import { quoteToolPages } from './quote-tools-content.mjs';
 import { portfolioPages } from './portfolio-content.mjs';
-import { homeTools, homeMarkets, bullionStrip } from './home-components.mjs';
+import { homeTools, homeMarkets, bullionStrip, arabMarketsStrip } from './home-components.mjs';
 import { articleLibrary, articleBody, relatedArticles } from './article-discovery.mjs';
 import { weightPages } from './weight-content.mjs';
 import { resalePages } from './resale-content.mjs';
@@ -271,11 +271,12 @@ export function pages(ctx) {
     body: `${hero('سعر الذهب اليوم في الإمارات ودبي بالدرهم', 'سعر غرام الذهب الخام لعيار 24 و22 و21 و18 بالدرهم الإماراتي والدولار', 'ar')}
 ${errBox}${karatCards('ar')}${retailLine('ar')}${metaRow('ar')}
 ${bullionStrip('ar',ctx)}
+${arabMarketsStrip('ar',ctx)}
 ${homeTools('ar',ctx)}
 <section class="card-section"><h2>جدول أسعار الذهب في الإمارات اليوم</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>العيار</th><th>الغرام (درهم)</th><th>الغرام (دولار)</th><th>10 غرام (درهم)</th><th>التولة (درهم)</th><th>الأونصة (درهم)</th></tr></thead><tbody>
 ${KS.map(k => `<tr><td><a href="${url('ar', 'gold-' + k + 'k')}"><strong>عيار ${k}</strong></a> <span class="sub"><bdi>${K[k].purity}</bdi></span></td><td class="n">${P(k)}</td><td class="n">$${P(k, 1, { cur: 'usd' })}</td><td class="n">${P(k, 10)}</td><td class="n">${P(k, TOLA)}</td><td class="n">${P(k, ctx.TROY)}</td></tr>`).join('')}
-</tbody></table></div><p class="note">السعر للذهب الخام بدون مصنعية أو ضريبة. التولة = 11.664 غرام · الأونصة = 31.1035 غرام.</p></section>
+</tbody></table></div><p class="note" data-nosnippet>السعر للذهب الخام بدون مصنعية أو ضريبة. التولة = 11.664 غرام · الأونصة = 31.1035 غرام.</p></section>
 <section class="card-section"><h2>سعر الذهب عيار 21 بالدولار وبالمصنعية</h2><div class="prose">
 <p><strong>سعر غرام عيار 21 بالدولار</strong> اليوم نحو <bdi>$${P(21, 1, { cur: 'usd' })}</bdi>، وسعر غرام عيار 24 نحو <bdi>$${P(24, 1, { cur: 'usd' })}</bdi>، وسعر الأونصة العالمي <bdi>$${P(24, ctx.TROY, { cur: 'usd' })}</bdi>. <strong>سعر الذهب في الإمارات بالمصنعية:</strong> إذا كانت المصنعية 5 دراهم للغرام يصبح غرام عيار 21 نحو <bdi>${P(21, 1, { mc: 5 })} درهم</bdi>، وبمصنعية 10 دراهم نحو <bdi>${P(21, 1, { mc: 10 })} درهم</bdi>، وبمصنعية 15 درهماً نحو <bdi>${P(21, 1, { mc: 15 })} درهم</bdi> (قبل ضريبة 5% على المشغولات). لحساب وزنك ومصنعيتك بدقة استخدم <a href="/gold-calculator/">حاسبة الذهب بالمصنعية</a>.</p></div></section>
 <section class="card-section"><h2>سعر الذهب في الإمارات اليوم عيار 18 و22 و24</h2><div class="prose">
@@ -309,11 +310,12 @@ ${sources('ar')}`,
     body: `${hero('Gold Rate in UAE Today', '24K, 22K, 21K and 18K gold price per gram in UAE dirhams (AED) and US dollars', 'en')}
 ${errBox}${karatCards('en')}${retailLine('en')}${metaRow('en')}
 ${bullionStrip('en',ctx)}
+${arabMarketsStrip('en',ctx)}
 ${homeTools('en',ctx)}
 <section class="card-section"><h2>UAE gold price table today</h2><div class="table-wrap"><table class="data-table">
 <thead><tr><th>Karat</th><th>1 gram (AED)</th><th>1 gram (USD)</th><th>10 grams (AED)</th><th>1 tola (AED)</th><th>1 ounce (AED)</th></tr></thead><tbody>
 ${KS.map(k => `<tr><td><a href="${url('en', 'gold-' + k + 'k')}"><strong>${k}K</strong></a> <span class="sub"><bdi>${K[k].purity}</bdi></span></td><td class="n">${P(k)}</td><td class="n">$${P(k, 1, { cur: 'usd' })}</td><td class="n">${P(k, 10)}</td><td class="n">${P(k, TOLA)}</td><td class="n">${P(k, ctx.TROY)}</td></tr>`).join('')}
-</tbody></table></div><p class="note">Raw gold price excluding making charges and VAT. 1 tola = 11.664 g · 1 troy ounce = 31.1035 g.</p></section>
+</tbody></table></div><p class="note" data-nosnippet>Raw gold price excluding making charges and VAT. 1 tola = 11.664 g · 1 troy ounce = 31.1035 g.</p></section>
 <section class="card-section"><h2>21K gold price in US dollars, with making charges</h2><div class="prose">
 <p class="google-anno-skip">The <strong>21K gold price in US dollars</strong> today is about <bdi>$${P(21, 1, { cur: 'usd' })}</bdi> per gram, 24K is about <bdi>$${P(24, 1, { cur: 'usd' })}</bdi>, and the global ounce price is <bdi>$${P(24, ctx.TROY, { cur: 'usd' })}</bdi>. <strong>Gold price in the UAE with making charges:</strong> at 5 AED per gram of making charge, 21K comes to about <bdi>${P(21, 1, { mc: 5 })} AED</bdi> per gram, at 10 AED about <bdi>${P(21, 1, { mc: 10 })} AED</bdi>, and at 15 AED about <bdi>${P(21, 1, { mc: 15 })} AED</bdi> (before the 5% VAT on jewellery). To work out your own weight and making charge, use the <a href="/en/gold-calculator/">gold calculator</a>.</p></div></section>
 <section class="card-section"><h2>Gold rate today in UAE: 18K, 21K, 22K and 24K</h2><div class="prose">
@@ -1720,6 +1722,22 @@ ${mktNote(slug)}
 ${chg}<button class="btn-sm" id="refresh" type="button">↻ ${en ? 'Refresh' : 'تحديث'}</button></div>
 
 ${ZA_SKIP ? '' : kTable}${ZA_SKIP ? '' : wTable}
+${slug === 'saudi' ? `<section class="card-section local-highlights"><h2>${en ? 'Saudi gold pound (8g 21K) & 24K bullion bars in SAR' : 'سعر الجنيه الذهب وسبائك عيار 24 في السعودية اليوم'}</h2><div class="hl-grid">
+<div class="hl-card"><span>${en ? 'Saudi gold pound (8g, 21K)' : 'الجنيه الذهب السعودي (8 غ عيار 21)'}</span><strong>${P(21, 8, opt())} <small>SAR</small></strong></div>
+<div class="hl-card"><span>${en ? 'Half pound (4g, 21K)' : 'نصف الجنيه الذهب (4 غ عيار 21)'}</span><strong>${P(21, 4, opt())} <small>SAR</small></strong></div>
+<div class="hl-card"><span>${en ? 'Quarter pound (2g, 21K)' : 'ربع الجنيه الذهب (2 غ عيار 21)'}</span><strong>${P(21, 2, opt())} <small>SAR</small></strong></div>
+<div class="hl-card"><span>${en ? '1 kg 24K gold bar' : 'سبيكة كيلو ذهب عيار 24 (1000 غ)'}</span><strong>${P(24, 1000, opt())} <small>SAR</small></strong></div>
+</div><div class="table-wrap"><table class="data-table"><thead><tr><th>${en ? '24K Bar Weight' : 'وزن سبيكة عيار 24'}</th><th>${en ? 'Raw metal value (SAR)' : 'قيمة الذهب الخام (ريال)'}</th><th>${en ? 'Raw metal value (USD)' : 'القيمة بالدولار'}</th></tr></thead><tbody>
+${[1, 2.5, 5, 10, 20, ctx.TROY, 50, 100, 250, 500, 1000].map(w => `<tr><td>${w === ctx.TROY ? (en ? '1 troy oz (31.1 g)' : 'أونصة (31.1 غرام)') : (en ? `${w} g` : `${w} غرام`)}</td><td class="n">${P(24, w, opt())}</td><td class="n">$${P(24, w, { cur: 'usd' })}</td></tr>`).join('')}
+</tbody></table></div><p class="note">${en ? 'In Saudi Arabia, 15% VAT applies to jewellery and making charges, while qualifying investment-grade gold (99%+ purity tradeable bullion) is generally zero-rated under ZATCA rules — always verify on your invoice.' : 'في السعودية تُطبَّق ضريبة القيمة المضافة 15% على المشغولات الذهبية، بينما تخضع السبائك الاستثمارية بنقاء 99% فأكثر القابلة للتداول في السوق العالمية لنسبة صفر وفق ضوابط هيئة الزكاة والضريبة والجمارك — راجع فاتورتك دائماً.'}</p></section>` : ''}
+${slug === 'egypt' ? `<section class="card-section local-highlights"><h2>${en ? 'Egyptian gold pound (8g 21K) & 24K bullion bars in EGP' : 'سعر الجنيه الذهب اليوم في مصر وسبائك عيار 24'}</h2><div class="hl-grid">
+<div class="hl-card"><span>${en ? 'Gold pound (8g, 21K)' : 'الجنيه الذهب (8 غرام عيار 21)'}</span><strong>${P(21, 8, opt())} <small>EGP</small></strong></div>
+<div class="hl-card"><span>${en ? 'Half pound (4g, 21K)' : 'نصف الجنيه الذهب (4 غرام عيار 21)'}</span><strong>${P(21, 4, opt())} <small>EGP</small></strong></div>
+<div class="hl-card"><span>${en ? 'Quarter pound (2g, 21K)' : 'ربع الجنيه الذهب (2 غرام عيار 21)'}</span><strong>${P(21, 2, opt())} <small>EGP</small></strong></div>
+<div class="hl-card"><span>${en ? '50g 24K bullion bar' : 'سبيكة 50 غرام عيار 24'}</span><strong>${P(24, 50, opt())} <small>EGP</small></strong></div>
+</div><div class="table-wrap"><table class="data-table"><thead><tr><th>${en ? '24K Bar Weight' : 'وزن سبيكة عيار 24'}</th><th>${en ? 'Raw metal value (EGP)' : 'قيمة الذهب الخام (جنيه)'}</th><th>${en ? 'Raw metal value (USD)' : 'القيمة بالدولار'}</th></tr></thead><tbody>
+${[1, 2.5, 5, 10, 20, ctx.TROY, 50, 100].map(w => `<tr><td>${w === ctx.TROY ? (en ? '1 troy oz (31.1 g)' : 'أونصة (31.1 غرام)') : (en ? `${w} g` : `${w} غرام`)}</td><td class="n">${P(24, w, opt())}</td><td class="n">$${P(24, w, { cur: 'usd' })}</td></tr>`).join('')}
+</tbody></table></div><p class="note">${en ? 'Values above show raw metal weight converted from XAU/USD at the daily FX reference, excluding local Sagha supply-demand spread, making charges and hallmarking fees.' : 'القيم أعلاه تمثل وزن الذهب الخام محوَّلاً من السعر العالمي وسعر الصرف المرجعي، بدون المصنعية والدمغة أو فروق العرض والطلب في سوق الصاغة المحلي.'}</p></section>` : ''}
 <section class="card-section"><h2>${en ? `Why is the shop price different from this page?` : `لماذا يختلف سعر المحل عن السعر هنا؟`}</h2><div class="prose">
 <p>${en ? `The prices above are the raw gold price calculated from the global spot price and converted into ${x.cur}. They are not shop quotes. A shop invoice usually adds:` : `الأسعار أعلاه سعر الذهب الخام محسوباً من السعر العالمي ومحوّلاً إلى ${x.cur}، وليست عرض محل. والفاتورة في المحل تضيف عادةً:`}</p>
 <ul><li>${en ? `<strong>Making charges</strong>, per gram or per piece, which vary by design and by shop. We put no figure here because they are not a published price.` : `<strong>المصنعية</strong>: أجرة صياغة لكل غرام أو لكل قطعة، تختلف بحسب التصميم والمحل. لا نضع لها رقماً هنا لأنها ليست سعراً منشوراً.`}</li><li>${en ? `<strong>Tax</strong>: ${c.vat ? `${c.vat}% VAT applies to gold jewellery where it is due, and investment gold is usually treated differently.` : 'no tax is included in the prices above; your invoice is the reference for the tax that applies where you buy.'} We do not infer tax from the karat alone.` : `<strong>الضريبة</strong>: ${c.vat ? `تضاف ضريبة القيمة المضافة ${c.vat}% على المشغولات الذهبية حيث تُطبَّق، وقد يُعامل الذهب الاستثماري معاملة مختلفة.` : 'لا تشمل الأسعار أعلاه أي ضريبة، والفاتورة هي المرجع في الضريبة المطبقة حيث تشتري.'} ولا نستنتج الضريبة من العيار وحده.`}</li><li>${en ? `<strong>The shop's margin</strong> and its buy/sell spread.` : `<strong>هامش المحل</strong> وفرق سعر البيع والشراء.`}</li></ul>

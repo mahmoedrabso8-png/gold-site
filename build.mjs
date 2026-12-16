@@ -547,9 +547,10 @@ function layout(p, ctx) {
   const langHome = tr ? 'turkiye' : L === 'hi' ? 'sone-ka-bhav' : L === 'ur' ? 'sone-ka-rate' : L === 'id' ? 'harga-emas' : L === 'bn' ? 'sonar-dam' : L === 'tl' ? 'presyo-ng-ginto' : L === 'ms' ? 'harga-emas' : '';
   const crumbs = [[en ? 'Home' : tr ? 'Ana sayfa' : L === 'hi' ? 'होम' : L === 'ur' ? 'ہوم' : L === 'id' ? 'Beranda' : L === 'bn' ? 'হোম' : L === 'tl' ? 'Home' : L === 'ms' ? 'Laman Utama' : 'الرئيسية', url(L, langHome)], ...(p.crumbs || [])];
   const schema = [
+    ...(p.slug === '' ? [{ '@context': 'https://schema.org', '@type': 'WebSite', name: en ? 'Maelumatii' : 'معلوماتي', alternateName: ['Maelumatii', 'معلوماتي', 'معلوماتي لأسعار الذهب'], url: SITE + '/', inLanguage: L }] : []),
     { '@context': 'https://schema.org', '@type': 'WebPage', name: p.title, description: p.desc, url: self, inLanguage: L, dateModified: p.lastmod || TODAY,
-      isPartOf: { '@type': 'WebSite', name: en ? 'Gold Prices Today — Maelumatii' : 'معلوماتي — أسعار الذهب في الإمارات', url: SITE + '/' },
-      publisher: { '@type': 'Organization', name: 'Maelumatii', url: SITE + '/', logo: SITE + '/icons/icon-512x512.png' } },
+      isPartOf: { '@type': 'WebSite', name: en ? 'Maelumatii' : 'معلوماتي', url: SITE + '/' },
+      publisher: { '@type': 'Organization', name: en ? 'Maelumatii' : 'معلوماتي', url: SITE + '/', logo: SITE + '/icons/icon-512x512.png' } },
     ...(crumbs.length > 1 ? [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: crumbs.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }] : []),
     ...(p.faq ? [{ '@context': 'https://schema.org', '@type': 'FAQPage',
