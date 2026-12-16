@@ -20,6 +20,7 @@ on:
       - 'data/ksa-deals-queue.json'
       - 'data/youtube-post-state.json'
       - 'data/uaegold-daily.json'
+      - 'data/saudigold-daily.json'
 permissions:
   contents: read
   actions: write

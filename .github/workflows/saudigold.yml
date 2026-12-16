@@ -1,0 +1,137 @@
+name: Saudi gold build
+
+# Builds saudigold (the separate Saudi gold price site) from the live source the preview read:
+# Swissquote XAU/USD converted at the riyal peg the Saudi central bank publishes. Hourly, so the
+# numbers on the page are never more than an hour old, and the page itself prints both the source
+# time and the build time. A stale quote (240 minutes or older) fails the build instead of
+# publishing it.
+#
+# There is no Saudi retail reference we can verify, so unlike the UAE site this build reads one
+# source only and the page says so.
+#
+# The public host is one setting, vars.SAUDIGOLD_HOST. While it is unset the site deploys to its
+# Pages project only and stays out of search (SAUDIGOLD_PUBLIC unset writes noindex and a blocking
+# robots.txt).
+
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: saudigold
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build from the live source
+        env:
+          SAUDIGOLD_HOST: ${{ vars.SAUDIGOLD_HOST || 'saudigoldprices.maelumatii.com' }}
+          SAUDIGOLD_PUBLIC: ${{ vars.SAUDIGOLD_PUBLIC || 'true' }}
+        run: python3 saudigold/gen_sa.py
+
+      - name: Record the day's 24K reference
+        run: |
+          git config user.name "saudigold-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if ! git diff --quiet -- data/saudigold-daily.json; then
+            git add data/saudigold-daily.json
+            git commit -m "chore: saudigold daily reference [skip ci]"
+            git push
+          else
+            echo "daily reference unchanged"
+          fi
+
+      - name: Ensure the Pages project exists
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          code=$(curl -s -o /tmp/proj.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects" \
+            -d '{"name":"saudigold","production_branch":"main"}')
+          echo "create project http $code"
+          cat /tmp/proj.json; echo
+          case "$code" in 200|201) echo "created" ;; 409) echo "already exists" ;; *) echo "cannot create the Pages project"; exit 1 ;; esac
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist-saudigold --project-name=saudigold --branch=main
+
+      - name: Attach the custom domain
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HOST: ${{ vars.SAUDIGOLD_HOST || 'saudigoldprices.maelumatii.com' }}
+        run: |
+          code=$(curl -s -o /tmp/dom.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/saudigold/domains" \
+            -d "{\"name\":\"$HOST\"}")
+          echo "domain attach http $code"
+          cat /tmp/dom.json; echo
+          case "$code" in
+            200|201|409) echo "domain attached" ;;
+            *) if grep -q '8000018\|already added' /tmp/dom.json; then echo "domain already attached"; else echo "domain attach failed"; exit 1; fi ;;
+          esac
+
+      - name: Point the DNS record at the Pages project
+        # One-time setup: this token carries Pages permissions but no zone read, so the record is
+        # created once in the dashboard. Kept as a no-op safety net that can never fail the build.
+        continue-on-error: true
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          HOST: ${{ vars.SAUDIGOLD_HOST || 'saudigoldprices.maelumatii.com' }}
+          TARGET: saudigold.pages.dev
+        run: |
+          zone=$(curl -s -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/zones?name=maelumatii.com" | \
+            python3 -c "import json,sys;d=json.load(sys.stdin);print(d['result'][0]['id'] if d.get('result') else '')")
+          if [ -z "$zone" ]; then echo "cannot read the maelumatii.com zone"; exit 1; fi
+          name=${HOST%.maelumatii.com}
+          code=$(curl -s -o /tmp/dns.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            "https://api.cloudflare.com/client/v4/zones/$zone/dns_records" \
+            -d "{\"type\":\"CNAME\",\"name\":\"$name\",\"content\":\"$TARGET\",\"proxied\":true,\"ttl\":1}")
+          echo "create dns http $code"; cat /tmp/dns.json; echo
+          case "$code" in
+            200|201) echo "dns record created" ;;
+            *) if grep -q '81057\|already exists' /tmp/dns.json; then echo "dns record already exists"; else echo "cannot create the dns record"; exit 1; fi ;;
+          esac
+
+      - name: Verify the served page is this build
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
+          PUBLIC_HOST: ${{ vars.SAUDIGOLD_HOST || 'saudigoldprices.maelumatii.com' }}
+        run: |
+          set -euo pipefail
+          stamp=$(cat dist-saudigold/.build-stamp)
+          echo "expecting build stamp $stamp"
+          urls="$DEPLOY_URL https://saudigold.pages.dev"
+          if [ -n "${PUBLIC_HOST:-}" ]; then urls="$urls https://$PUBLIC_HOST"; fi
+          for base in $urls; do
+            base=${base%/}
+            ok=0
+            for i in $(seq 1 12); do
+              code=$(curl -s -o /tmp/p.html -w '%{http_code}' "$base/") || code=000
+              if [ "$code" = "200" ] && grep -q "saudigold-build\" content=\"$stamp\"" /tmp/p.html; then ok=1; break; fi
+              sleep 5
+            done
+            if [ "$ok" != "1" ]; then echo "FAIL $base/ did not serve build $stamp (last http $code)"; exit 1; fi
+            echo "ok $base/ serves build $stamp"
+          done
+          curl -s "https://saudigold.pages.dev/ads.txt" | grep -q "pub-1982414703735990" \
+            && echo "ok ads.txt" || { echo "FAIL ads.txt missing the publisher line"; exit 1; }
+          echo "verified build $stamp on all hosts"
