@@ -21,6 +21,7 @@ on:
       - 'data/youtube-post-state.json'
 permissions:
   contents: read
+  actions: write
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -48,3 +49,30 @@ jobs:
           command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'mahmoedrabso' }} --branch=main
       - name: Notify IndexNow
         run: node scripts/indexnow.mjs || true
+      - name: Morning safety net for the jobs digest
+        # GitHub delivers only about one of jobs-digest's 28 daily cron slots, and it arrives hours
+        # late: 5-15 Dec, every scheduled fire of that workflow landed between 14:09Z and 23:08Z for
+        # a 03:07-09:52Z window, while this workflow's own 3-hourly schedule kept arriving on time
+        # (05:57Z today). So the digest is dispatched from here when the morning post is still
+        # missing. It stays idempotent: jobs-digest exits immediately if its state file already
+        # carries today, so a dispatch after the post has gone out does nothing.
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          hour=$(TZ=Africa/Cairo date +%H)
+          today=$(TZ=Africa/Cairo date +%F)
+          state=$(node -e "let s={};try{s=require('./data/jobs-digest-state.json')||{}}catch(e){};process.stdout.write(String(s.date||'none'))")
+          echo "Cairo hour $hour | digest state date $state | today $today"
+          if [ "$hour" -ge 6 ] && [ "$hour" -le 11 ] && [ "$state" != "$today" ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/jobs-digest.yml/dispatches" \
+              -d '{"ref":"main"}')
+            echo "dispatched jobs-digest: http $code"
+          else
+            echo "no dispatch needed"
+          fi
