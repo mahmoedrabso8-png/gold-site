@@ -132,6 +132,14 @@ ADSENSE = (
     % (ADSENSE_CLIENT, ADSENSE_CLIENT)
 )
 
+# GA4 tag and consent gate, byte-identical to the block the main sites serve. Shared file so the
+# two gold sites and the main site can never drift apart on the consent gate.
+ANALYTICS = (
+    pathlib.Path(__file__).resolve().parent.parent.joinpath("analytics-tag.html")
+    .read_text(encoding="utf-8")
+    .strip()
+)
+
 KINFO = {
     24: {
         "purity": "99.99%",
@@ -803,6 +811,7 @@ def render_page(slug_path, title, desc, h1, lede, crumbs, body, faq, is_home=Fal
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
 <script type="application/ld+json">{schema_json}</script>
 {ADSENSE}
+{ANALYTICS}
 <style>{CSS}</style>
 </head>
 <body>
@@ -870,8 +879,15 @@ def policy_body(kind):
     <p>لا يوجد على هذا الموقع حساب ولا تسجيل دخول ولا نموذج. لا نطلب اسماً ولا بريداً ولا رقم هاتف، ولا نخزّن أي بيانات شخصية عنك.</p>
   </section>
   <section>
-    <h2>لا أدوات تحليلات</h2>
-    <p>لا يوجد على هذا الموقع أي تتبع للزيارات: لا Google Analytics ولا أي أداة تحليلات أخرى، ولا بكسل تابع لشبكة إعلانية.</p>
+    <h2>التحليلات (Google Analytics)</h2>
+    <p>يستخدم الموقع Google Analytics لمعرفة الصفحات التي يفتحها الزائرون. التحليلات <strong>متوقفة افتراضياً</strong>: لا يُحمَّل أي شيء ولا تُرسل أي بيانات إلى Google قبل أن تختار «موافق» في شريط الموافقة.</p>
+    <ul>
+      <li>بعد الموافقة يُرسَل حدث عرض صفحة واحد عند فتح كل صفحة، والعنوان المُرسَل هو النطاق والمسار فقط بدون معاملات الاستعلام (لا يُرسل أي شيء بعد علامة <code>?</code> في العنوان).</li>
+      <li>يُحفظ اختيارك في ملف تعريف ارتباط واحد باسم <code>maelumatii-consent</code> على النطاق <code>.maelumatii.com</code>، فيسري على هذا الموقع وعلى بقية النطاقات الفرعية لشبكة maelumatii.com لمدة سنة، مع التخزين المحلي كبديل إذا كان المتصفح يمنع ملفات تعريف الارتباط.</li>
+      <li>التحليلات للقياس فقط: تخزين الإعلانات وبيانات المستخدم لأغراض التخصيص يظل معطلاً فيها.</li>
+      <li>للسحب: افتح رابط <strong>«إعدادات التحليلات»</strong> في تذييل الصفحة واختر «لا أوافق»، فيتوقف الوسم فوراً وتُحذف ملفات تعريف الارتباط الخاصة بالتحليلات.</li>
+    </ul>
+    <p>لمعرفة كيف تعالج Google هذه البيانات: <a href="https://policies.google.com/privacy" rel="noopener">سياسة خصوصية Google</a>.</p>
   </section>
   <section>
     <h2>الإعلانات وملفات تعريف الارتباط</h2>
@@ -964,7 +980,7 @@ def policy_body(kind):
 
 POLICY_META = {
     "privacy": ("سياسة الخصوصية | ذهب السعودية",
-                "ما يفعله هذا الموقع ببياناتك: لا حسابات ولا نماذج ولا تحليلات، وإعلانات Google AdSense تستخدم ملفات تعريف الارتباط.",
+                "ما يفعله هذا الموقع ببياناتك: لا حسابات ولا نماذج، وإعلانات Google AdSense تستخدم ملفات تعريف الارتباط، والتحليلات لا تعمل قبل موافقتك.",
                 "سياسة الخصوصية"),
     "terms": ("شروط الاستخدام | ذهب السعودية",
               "شروط استخدام صفحة أسعار الذهب في السعودية: أرقام مرجعية للذهب الخام وليست عرضاً للبيع، وسعر المحل هو المرجع.",
@@ -981,7 +997,7 @@ POLICY_META = {
 def build_policy_page(kind):
     title, desc, h1 = POLICY_META[kind]
     lede = {
-        "privacy": "باختصار: لا حسابات ولا نماذج ولا تحليلات، والإعلانات وحدها تستخدم ملفات تعريف الارتباط.",
+        "privacy": "باختصار: لا حسابات ولا نماذج، والإعلانات تستخدم ملفات تعريف الارتباط، والتحليلات لا تعمل قبل موافقتك.",
         "terms": "باختصار: أرقام مرجعية للذهب الخام، وسعر المحل والفاتورة هما المعتمدان.",
         "about": "باختصار: سعر خام محسوب آلياً من مصدر عالمي، بلا بيع ولا توصيات.",
         "contact": "باختصار: بريد واحد، ولا نموذج ولا جمع بيانات.",

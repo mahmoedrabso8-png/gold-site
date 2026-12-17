@@ -97,6 +97,10 @@ const chartSeries = daily.days.slice(-21);
 const ADSENSE = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1982414703735990" crossorigin="anonymous"></script>
 <meta name="google-adsense-account" content="ca-pub-1982414703735990">`;
 
+// GA4 tag and consent gate, byte-identical to the block the main sites serve. Shared file so the
+// two gold sites and the main site can never drift apart on the consent gate.
+const ANALYTICS = fs.readFileSync('analytics-tag.html', 'utf8').trim();
+
 const KINFO = {
   24: {
     purity: '99.99%', mark: '999.9',
@@ -722,6 +726,7 @@ ${PUBLIC ? '' : '<meta name="robots" content="noindex,nofollow">'}
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 ${ADSENSE}
+${ANALYTICS}
 <style>${CSS}</style>
 </head>
 <body>
@@ -1097,8 +1102,15 @@ function policyBody(lang, kind) {
     <p>${t('لا يوجد على هذا الموقع حساب ولا تسجيل دخول ولا نموذج. لا نطلب اسماً ولا بريداً ولا رقم هاتف، ولا نخزّن أي بيانات شخصية عنك.', 'There is no account, no sign-in and no form on this site. We do not ask for a name, an email or a phone number, and we store no personal data about you.')}</p>
   </section>
   <section>
-    <h2>${t('لا أدوات تحليلات', 'No analytics')}</h2>
-    <p>${t('لا يوجد على هذا الموقع أي تتبع للزيارات: لا Google Analytics ولا أي أداة تحليلات أخرى، ولا بكسل تابع لشبكة إعلانية.', 'This site carries no visitor tracking at all: no Google Analytics, no other analytics tool, and no advertising-network pixel.')}</p>
+    <h2>${t('التحليلات (Google Analytics)', 'Analytics (Google Analytics)')}</h2>
+    <p>${t('يستخدم الموقع Google Analytics لمعرفة الصفحات التي يفتحها الزائرون. التحليلات <strong>متوقفة افتراضياً</strong>: لا يُحمَّل أي شيء ولا تُرسل أي بيانات إلى Google قبل أن تختار «موافق» في شريط الموافقة.', 'This site uses Google Analytics to see which pages readers open. Analytics is <strong>off by default</strong>: nothing is loaded and nothing is sent to Google until you choose "Agree" in the consent banner.')}</p>
+    <ul>
+      <li>${t('بعد الموافقة يُرسَل حدث عرض صفحة واحد عند فتح كل صفحة، والعنوان المُرسَل هو النطاق والمسار فقط بدون معاملات الاستعلام (لا يُرسل أي شيء بعد علامة <code>?</code> في العنوان).', 'After you agree, each page you open sends one page_view, and the address sent is the domain and path only, with no query parameters (nothing after the <code>?</code> in the URL).')}</li>
+      <li>${t('يُحفظ اختيارك في ملف تعريف ارتباط واحد باسم <code>maelumatii-consent</code> على النطاق <code>.maelumatii.com</code>، فيسري على هذا الموقع وعلى بقية النطاقات الفرعية لشبكة maelumatii.com لمدة سنة، مع التخزين المحلي كبديل إذا كان المتصفح يمنع ملفات تعريف الارتباط.', 'Your choice is stored in one cookie named <code>maelumatii-consent</code> on the <code>.maelumatii.com</code> domain, so it applies to this site and the other maelumatii.com subdomains for one year, with local storage as a fallback when the browser blocks cookies.')}</li>
+      <li>${t('التحليلات للقياس فقط: تخزين الإعلانات وبيانات المستخدم لأغراض التخصيص يظل معطلاً فيها.', 'Analytics runs for measurement only: advertising storage and ad personalisation stay denied in it.')}</li>
+      <li>${t('للسحب: افتح رابط <strong>«إعدادات التحليلات»</strong> في تذييل الصفحة واختر «لا أوافق»، فيتوقف الوسم فوراً وتُحذف ملفات تعريف الارتباط الخاصة بالتحليلات.', 'To withdraw, open the <strong>"Analytics settings"</strong> link in the footer and choose "No thanks": the tag stops immediately and the analytics cookies are deleted.')}</li>
+    </ul>
+    <p>${t('لمعرفة كيف تعالج Google هذه البيانات:', 'How Google handles that data:')} <a href="https://policies.google.com/privacy" rel="noopener">${t('سياسة خصوصية Google', 'Google Privacy Policy')}</a>.</p>
   </section>
   <section>
     <h2>${t('الإعلانات وملفات تعريف الارتباط', 'Advertising and cookies')}</h2>
@@ -1191,7 +1203,7 @@ function policyBody(lang, kind) {
 
 const POLICY_META = {
   privacy: ['سياسة الخصوصية | ذهب الإمارات', 'Privacy Policy | UAE Gold',
-    'What this site does with your data: no accounts, no forms, no analytics; Google AdSense ads use cookies.',
+    'What this site does with your data: no accounts and no forms, Google AdSense ads use cookies, and Google Analytics runs only after you agree.',
     'سياسة الخصوصية', 'Privacy Policy'],
   terms: ['شروط الاستخدام | ذهب الإمارات', 'Terms of Use | UAE Gold',
     'Terms for the UAE gold price page: reference figures for raw gold, not an offer, and the shop price is the reference.',
@@ -1210,7 +1222,7 @@ function buildPolicyPage(lang, kind) {
   const pfx = ar ? '' : '/en';
   const meta = POLICY_META[kind];
   const lede = {
-    privacy: t('باختصار: لا حسابات ولا نماذج ولا تحليلات، والإعلانات وحدها تستخدم ملفات تعريف الارتباط.', 'In short: no accounts, no forms, no analytics; only the ads use cookies.'),
+    privacy: t('باختصار: لا حسابات ولا نماذج، والإعلانات تستخدم ملفات تعريف الارتباط، والتحليلات لا تعمل قبل موافقتك.', 'In short: no accounts and no forms, the ads use cookies, and analytics stays off until you agree.'),
     terms: t('باختصار: أرقام مرجعية للذهب الخام، وسعر المحل والفاتورة هما المعتمدان.', 'In short: reference figures for raw gold; the shop price and invoice are what count.'),
     about: t('باختصار: سعر محسوب آلياً من مصدرين معلومين، بلا بيع ولا توصيات.', 'In short: prices computed automatically from two named sources, with no sales and no advice.'),
     contact: t('باختصار: بريد واحد، ولا نموذج ولا جمع بيانات.', 'In short: one email address, no form, no data collection.'),
