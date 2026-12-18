@@ -68,5 +68,12 @@
   "source": "dispatch",
   "repaired": true,
   "note": "No digest on the channel at the 08:08 guard and no run queued or in progress (last was the 15 Dec 22:55Z scheduled fire). digest.json was fresh for 2026-12-16, so only the post step needed repairing. Dispatched workflow 433556799 at 06:13:38Z; run 49732983799 completed success and post 7966 went out. Link check found the double-escape defect back on this post: job links carry &amp;amp; in the stored href, 36 occurrences."
+ },
+ {
+  "date": "2026-12-18",
+  "post_id": 7987,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "No run of the post workflow existed on 18 Dec before the 08:08 guard: the last was #42 on 17 Dec 16:07Z (schedule), and the 17 Dec digest itself went out at 05:55Z from dispatch run #40, so no log entry was needed that day. digest.json was already fresh for 2026-12-18 (generated 04:39:55Z, 176 jobs added), so only the post step needed repairing. The guard dispatched 433556799 at 06:14:40Z; run #43 completed success and post 7987 went out at 06:14:59Z."
  }
 ]
