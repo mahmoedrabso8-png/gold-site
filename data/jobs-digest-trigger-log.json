@@ -75,5 +75,12 @@
   "source": "dispatch",
   "repaired": true,
   "note": "No run of the post workflow existed on 18 Dec before the 08:08 guard: the last was #42 on 17 Dec 16:07Z (schedule), and the 17 Dec digest itself went out at 05:55Z from dispatch run #40, so no log entry was needed that day. digest.json was already fresh for 2026-12-18 (generated 04:39:55Z, 176 jobs added), so only the post step needed repairing. The guard dispatched 433556799 at 06:14:40Z; run #43 completed success and post 7987 went out at 06:14:59Z."
+ },
+ {
+  "date": "2026-12-19",
+  "post_id": 7999,
+  "source": "dispatch",
+  "repaired": false,
+  "note": "Digest was already on the channel at the 08:08 guard and at the 10:30 second check; it went out at 07:16 Cairo from gold-site run #46, event workflow_dispatch, dispatched by the Build & deploy workflow (deploy.yml). No repair needed. This row was written by the second check because the guard left no entry for today."
  }
 ]
