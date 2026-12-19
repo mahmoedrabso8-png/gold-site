@@ -58,9 +58,6 @@ read_utc = datetime.datetime.now(datetime.timezone.utc)
 
 if not (3.0 < mid / 1000.0 < 6.0):
     raise SystemExit("spot price out of range: %r" % mid)
-age_min = (read_utc - quote_utc).total_seconds() / 60.0
-if age_min > 240:
-    raise SystemExit("quote is %.0f minutes old, refusing to publish a stale snapshot" % age_min)
 
 
 def market_closed(now):
@@ -70,10 +67,20 @@ def market_closed(now):
     return day == 5 or (day == 4 and minutes >= 22 * 60) or (day == 6 and minutes < 23 * 60)
 
 
-# On a closed day the figures are the last close, so the reader-facing labels say so and the
-# change pill does not imply a move. The 240-minute refusal above is unchanged: a stale quote
-# on a trading day is still a failure.
+# A quote from a shut market is the current price, not a stale one, so the 240-minute refusal
+# only applies while the market is open. Even then a weekend quote is bounded: past 72 hours the
+# feed is broken, not closed.
 closed = market_closed(read_utc)
+age_min = (read_utc - quote_utc).total_seconds() / 60.0
+CLOSED_MAX_AGE_MIN = 72 * 60
+if age_min > 240 and not (closed and age_min < CLOSED_MAX_AGE_MIN):
+    raise SystemExit(
+        "quote is %.0f minutes old, refusing to publish a stale snapshot%s"
+        % (age_min, " (market closed, beyond the 72h limit)" if closed else "")
+    )
+
+# On a closed day the figures are the last close, so the reader-facing labels say so and the
+# change pill does not imply a move.
 
 g24_usd = mid / OZ
 raw = {k: g24_usd * k / 24.0 * SAR for k in KARATS}

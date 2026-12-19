@@ -87,13 +87,16 @@ if (!(gap24 > 0.5 && gap24 < 6)) throw new Error('retail 24K gap out of band: ' 
 
 const quoteIso = xau.quoteAt || xau.sourceAt;
 const quoteAgeMin = quoteIso ? (Date.now() - Date.parse(quoteIso)) / 60000 : Infinity;
-if (!(quoteAgeMin >= 0 && quoteAgeMin < 240)) {
-  throw new Error('price source is stale: quote ' + quoteIso + ' is ' + Math.round(quoteAgeMin) + ' min old');
-}
-// The market shuts from Friday 22:00Z to Sunday 23:00Z. The figures then are the last close,
-// so the reader-facing labels say so and the change pill does not imply a move. The 240-minute
-// refusal above stays exactly as it is: a stale quote on a trading day is still a failure.
+// The market shuts from Friday 22:00Z to Sunday 23:00Z. A quote from a shut market is the current
+// price, not a stale one, so the refusal below only applies while the market is open. Even then a
+// weekend quote is bounded: past 72 hours the feed is broken, not closed.
 const closed = marketClosed();
+const CLOSED_MAX_AGE_MIN = 72 * 60;
+if (!(quoteAgeMin >= 0 && quoteAgeMin < 240) && !(closed && quoteAgeMin < CLOSED_MAX_AGE_MIN)) {
+  throw new Error('price source is stale: quote ' + quoteIso + ' is ' + Math.round(quoteAgeMin) + ' min old' + (closed ? ' (market closed, beyond the 72h limit)' : ''));
+}
+// On a closed day the figures are the last close, so the reader-facing labels say so and the
+// change pill does not imply a move.
 const builtAt = new Date().toISOString();
 const buildStamp = new Date().toISOString().slice(0, 16) + 'Z';
 const history = daily.days.slice(-14).reverse();
