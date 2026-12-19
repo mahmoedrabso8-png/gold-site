@@ -134,8 +134,10 @@ function changeLine(p24sar, prevAed) {
   const prevSar = prevAed * AED_SAR;
   const p = (p24sar - prevSar) / prevSar * 100;
   const f = n => n.toFixed(2);
-  // "عن أمس" and not "عن إغلاق أمس": this compares the previous day's snapshot value, which on a
-  // shut market is that day's close and on a live day is simply where the snapshot stood.
+  // Trading days only. On a shut day the caller prints the last-close line instead: the card's own
+  // price IS the last close, so a percentage here would claim a movement that did not happen
+  // (19 Dec 2026: a Saturday card read "up 0.09% versus yesterday" while its source time was
+  // Friday's close - the 0.09% was Friday's close measured against the snapshot before it).
   return Math.abs(p) < 0.01 ? '➖ بدون تغيير يُذكر عن أمس' : p > 0 ? `🔺 ارتفاع ${f(p)}% عن أمس` : `🔻 انخفاض ${f(Math.abs(p))}% عن أمس`;
 }
 
@@ -171,7 +173,7 @@ export async function buildCard({ now = Date.now(), previousAed = undefined } = 
   if (bad.length) throw new Error('Saudi page does not reconcile, refusing to build a card: ' + bad.join('; '));
 
   const prevAed = previousAed !== undefined ? previousAed : await previousCloseAED(now);
-  const chg = changeLine(p[24], prevAed);
+  const chg = shut ? '➖ بدون تغيير عن آخر إغلاق' : changeLine(p[24], prevAed);
 
   const lines = [
     shut ? '🥇 أسعار الذهب في السعودية — آخر إغلاق' : '🥇 أسعار الذهب في السعودية اليوم',
