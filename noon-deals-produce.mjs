@@ -1,0 +1,158 @@
+// noon-deals-produce.mjs — turns one noon product page's own structured data into one deal card.
+//
+// Why this exists: the KSA deals channel had no producer. ksa-deals-daily.mjs rotates evergreen tips
+// from a fixed library, and every store card in the queue came from the November White Friday campaign
+// or from hand work. The channel's last real deal was 10 December. A deals channel with no deals is a
+// tip channel wearing the wrong name (Main, 19 Dec 2026: build the producer, one store, one card a day).
+//
+// THE RULE THIS SCRIPT ENFORCES, in code rather than in judgement: a card may only say what the store's
+// own page says. noon publishes schema.org Product JSON-LD on every product page carrying the selling
+// price, a StrikethroughPrice specification when the page shows a crossed-out price, the seller, the
+// stock state and the offer's own priceValidUntil. Every number on the card comes from that block. If
+// there is no StrikethroughPrice, there is no card. Nothing here computes a "usual price", infers a
+// campaign, or fills a missing field with a guess.
+//
+// Expiry is the store's own priceValidUntil, not our idea of when an offer probably ends. If the page
+// does not state one, there is no card: a card that outlives its offer is a wrong price on the channel.
+//
+// The reading happens in the browser (noon refuses plain HTTP clients: Akamai answers a 59KB head with
+// no body), and the browser hands this script a JSON array of candidates. This script is the part that
+// decides and writes; the fetch is the part that cannot live in a cron.
+//
+// Usage: node noon-deals-produce.mjs --candidates /tmp/noon-candidates.json [--slot 17:00] [--dry]
+//        [--status draft|queued]
+//
+// Output: one card appended to data/ksa-deals-queue.json, or nothing with a printed reason.
+
+import fs from 'node:fs';
+
+const FILE = 'data/ksa-deals-queue.json';
+const argv = process.argv.slice(2);
+const arg = (name, dflt) => { const i = argv.indexOf(`--${name}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
+const DRY = argv.includes('--dry');
+const CAND = arg('candidates', '/tmp/noon-candidates.json');
+const SLOT = arg('slot', '17:00');
+const STATUS = arg('status', 'draft');
+const MIN_PCT = Number(arg('min-pct', '10'));   // below this a "discount" is noise, not a deal
+const RIYADH = '+03:00';
+
+const cands = JSON.parse(fs.readFileSync(CAND, 'utf8'));
+const list = Array.isArray(cands) ? cands : cands.candidates || [];
+
+const now = Date.now();
+const reasons = { no_strike: 0, not_cheaper: 0, out_of_stock: 0, no_validity: 0, expired_validity: 0, small_discount: 0, incomplete: 0 };
+const passed = [];
+for (const c of list) {
+  if (!c || !c.url || !c.name || !(c.price > 0)) { reasons.incomplete++; continue; }
+  if (!(c.strike > 0)) { reasons.no_strike++; continue; }
+  if (!(c.price < c.strike)) { reasons.not_cheaper++; continue; }
+  if (c.avail && !/InStock/i.test(String(c.avail))) { reasons.out_of_stock++; continue; }
+  if (!c.valid) { reasons.no_validity++; continue; }
+  const validMs = Date.parse(c.valid);
+  if (!Number.isFinite(validMs) || validMs <= now) { reasons.expired_validity++; continue; }
+  const pct = Math.round((1 - c.price / c.strike) * 100);
+  if (pct < MIN_PCT) { reasons.small_discount++; continue; }
+  passed.push({ ...c, pct, validMs });
+}
+
+if (!passed.length) {
+  console.log(JSON.stringify({ produced: 0, read: list.length, rejected: reasons }, null, 1));
+  console.log('No card: nothing on the page states a crossed-out price that is still valid.');
+  process.exit(0);
+}
+
+// Best genuine discount wins. Ties go to the earlier entry, which is the order the search pages listed.
+passed.sort((a, b) => b.pct - a.pct || a.price - b.price);
+const pick = passed[0];
+
+const money = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const pct = pick.pct;
+// The store's title, cut for reading only: noon appends campaign strings ("مع هدايا حصرية…",
+// "- نسخة الشرق الأوسط"), and a card that ends mid-parenthesis reads like a broken scrape. The model
+// name survives; nothing else is touched, and every number on the card comes from the JSON-LD.
+let name = String(pick.name).replace(/\s+/g, ' ').trim();
+const paren = name.indexOf(' (');
+if (paren >= 25) name = name.slice(0, paren).trim();
+name = name.replace(/\s+-\s+نسخة الشرق الأوسط.*$/, '').trim();
+if (name.length > 78) name = name.slice(0, 75).replace(/[\s،,-]+\S*$/, '') + '…';
+
+// Riyadh wall clock for the card, and the store's own validity limit for the queue.
+const fmtRiyadh = (ms, withTime) => new Intl.DateTimeFormat('ar-EG', withTime
+  ? { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' }
+  : { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', numberingSystem: 'latn' }).format(new Date(ms));
+const validText = fmtRiyadh(pick.validMs, true);
+const readText = fmtRiyadh(now, true);
+
+const lines = [];
+lines.push(`🟡 نون السعودية | ${name}`);
+lines.push(`السعر على صفحة نون: ${money(pick.price)} ر.س بدل ${money(pick.strike)} ر.س (خصم ${pct}%)`);
+if (pick.seller && !/^نون$|^noon$/i.test(String(pick.seller).trim())) {
+  lines.push(`البائع: ${String(pick.seller).trim()} (بيع عبر نون، وليس نون نفسها)`);
+}
+lines.push(`🔗 ${pick.url}`);
+lines.push(`⏳ قرأناه من صفحة نون في ${readText}، وصلاحيته المعلنة في بيانات الصفحة حتى ${validText}.`);
+lines.push('ℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.');
+const text = lines.join('\n');
+
+// Send slot: today at SLOT Riyadh, or the next poster run if that slot has passed. noon sets
+// priceValidUntil to the end of the current day, so a card produced late can only go out late: it is
+// sent at the next hourly poster run, never held for tomorrow, because tomorrow it would be a dead
+// offer. And if what is left of the store's own validity is under MIN_VALID_H, there is no card at
+// all: a price that dies an hour after it posts is worse than a quiet day.
+const MIN_VALID_H = 3;
+const todayRiyadh = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+const slotMs = Date.parse(`${todayRiyadh}T${SLOT}:00${RIYADH}`);
+let sendMs = slotMs > now ? slotMs : now + 10 * 60000;
+if (pick.validMs - sendMs < MIN_VALID_H * 3600e3) {
+  console.log(JSON.stringify({ produced: 0, read: list.length, rejected: reasons, reason: `the store's validity ends ${new Date(pick.validMs).toISOString()}, under ${MIN_VALID_H}h after the send time` }, null, 1));
+  console.log('No card: too little of the store\'s own validity left to post a price that will not outlive its offer.');
+  process.exit(0);
+}
+const sendDay = new Date(sendMs).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+const sendAt = new Date(sendMs).toISOString();
+const expireAt = new Date(pick.validMs).toISOString();
+
+const card = {
+  id: `noon-deal-${sendDay}`,
+  store: 'noon',
+  template: 'T6',
+  status: STATUS,
+  text,
+  link: pick.url,
+  send_at: sendAt,
+  expire_at: expireAt,
+  produced_by: 'noon-deals-produce',
+  facts: {
+    source: 'noon product page schema.org Product JSON-LD',
+    price: pick.price,
+    strikethrough: pick.strike,
+    discount_pct: pct,
+    seller: pick.seller || null,
+    availability: pick.avail || null,
+    price_valid_until: pick.valid,
+    read_at: new Date().toISOString(),
+  },
+};
+
+if (DRY) {
+  console.log(JSON.stringify({ produced: 1, dry: true, card, rejected: reasons, considered: passed.length }, null, 1));
+  process.exit(0);
+}
+
+const q = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+if (q.some((x) => x.id === card.id)) {
+  console.log(`already produced ${card.id}: nothing to add`);
+  process.exit(0);
+}
+// Never let a second deal card share a day: one a day is the design, not a rate to optimise.
+const sameDay = q.filter((x) => x.store === 'noon' && x.template === 'T6' && new Date(x.send_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }) === sendDay);
+if (sameDay.length) {
+  console.log(`a noon deal card already exists for ${sendDay}: ${sameDay[0].id}`);
+  process.exit(0);
+}
+q.push(card);
+q.sort((a, b) => Date.parse(a.send_at) - Date.parse(b.send_at));
+fs.writeFileSync(FILE, JSON.stringify(q, null, 1) + '\n');
+console.log(`wrote ${card.id} (${STATUS}) for ${sendAt}, expires ${expireAt}`);
+console.log(text);
+console.log(JSON.stringify({ rejected: reasons, considered: passed.length }));

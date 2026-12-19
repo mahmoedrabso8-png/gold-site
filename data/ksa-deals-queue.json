@@ -139,8 +139,10 @@
   "link": null,
   "send_at": "2026-11-26T21:00:00+03:00",
   "expire_at": "2026-11-30T23:59:00+03:00",
-  "status": "pending-link",
-  "note": "confirm Amazon electronics category page under whitefriday, then set link and text via t2"
+  "status": "canceled",
+  "note": "confirm Amazon electronics category page under whitefriday, then set link and text via t2",
+  "canceled_at": "2026-12-19T16:43:37.810Z",
+  "cancel_reason": "link never filled; the card can never post (cancelled 19 Dec 2026 on Main instruction)"
  },
  {
   "id": "06-amazon-peak",
@@ -198,8 +200,10 @@
   "link": null,
   "send_at": "2026-11-27T18:00:00+03:00",
   "expire_at": "2026-11-30T23:59:00+03:00",
-  "status": "pending-link",
-  "note": "confirm Trendyol fashion campaign/category URL"
+  "status": "canceled",
+  "note": "confirm Trendyol fashion campaign/category URL",
+  "canceled_at": "2026-12-19T16:43:37.810Z",
+  "cancel_reason": "link never filled; the card can never post (cancelled 19 Dec 2026 on Main instruction)"
  },
  {
   "id": "x07-az-baby-sports",
@@ -269,8 +273,10 @@
   "link": null,
   "send_at": "2026-11-28T17:00:00+03:00",
   "expire_at": "2026-11-30T23:59:00+03:00",
-  "status": "pending-link",
-  "note": "confirm noon mobiles/electronics category URL"
+  "status": "canceled",
+  "note": "confirm noon mobiles/electronics category URL",
+  "canceled_at": "2026-12-19T16:43:37.810Z",
+  "cancel_reason": "link never filled; the card can never post (cancelled 19 Dec 2026 on Main instruction)"
  },
  {
   "id": "x10-az-bank",
@@ -340,8 +346,10 @@
   "link": null,
   "send_at": "2026-11-29T20:00:00+03:00",
   "expire_at": "2026-11-30T23:59:00+03:00",
-  "status": "pending-link",
-  "note": "confirm Amazon home and kitchen category URL"
+  "status": "canceled",
+  "note": "confirm Amazon home and kitchen category URL",
+  "canceled_at": "2026-12-19T16:43:37.810Z",
+  "cancel_reason": "link never filled; the card can never post (cancelled 19 Dec 2026 on Main instruction)"
  },
  {
   "id": "x13-az-prime",
@@ -1049,6 +1057,27 @@
    "21": 385.88,
    "22": 404.26,
    "24": 441.01
+  }
+ },
+ {
+  "id": "noon-deal-2026-12-19",
+  "store": "noon",
+  "template": "T6",
+  "status": "draft",
+  "text": "🟡 نون السعودية | فيفو V70 لايت 5G ثنائي الشريحة أنيق أسود 8 جيجابايت رام 128 جيجابايت\nالسعر على صفحة نون: 1,229 ر.س بدل 1,499 ر.س (خصم 18%)\n🔗 https://www.noon.com/saudi-ar/v70-lite-ai-5g-dual-sim-elegant-black-8gb-ram-128gb-90-w-charger-supporting-with-exclusive-gifts-v-premier-tws-and-24-months-warranty-1-year-screen-replacement-middle-east-version/N70367449V/p/\n⏳ قرأناه من صفحة نون في 19 ديسمبر في 07:43 م، وصلاحيته المعلنة في بيانات الصفحة حتى 20 ديسمبر في 02:59 ص.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "link": "https://www.noon.com/saudi-ar/v70-lite-ai-5g-dual-sim-elegant-black-8gb-ram-128gb-90-w-charger-supporting-with-exclusive-gifts-v-premier-tws-and-24-months-warranty-1-year-screen-replacement-middle-east-version/N70367449V/p/",
+  "send_at": "2026-12-19T16:53:37.780Z",
+  "expire_at": "2026-12-19T23:59:59.999Z",
+  "produced_by": "noon-deals-produce",
+  "facts": {
+   "source": "noon product page schema.org Product JSON-LD",
+   "price": 1229,
+   "strikethrough": 1499,
+   "discount_pct": 18,
+   "seller": "نون",
+   "availability": "https://schema.org/InStock",
+   "price_valid_until": "2026-12-19T23:59:59.999Z",
+   "read_at": "2026-12-19T16:43:37.791Z"
   }
  }
 ]
