@@ -16,23 +16,23 @@ const posted = (day, key, message_id) => ({ key, day, slot: day + 'T04:03:00.000
 const saturday = new Date('2026-12-19T10:37:46Z');
 const state = { posts: [posted('2026-12-19', '2026-12-19:04:03', 7997)] };
 assert.equal(dueSlot(saturday).key, '2026-12-19:10:03');
-assert.equal(closedDayCard(state, dueSlot(saturday), saturday).key, '2026-12-19:04:03');
+assert.equal(closedDayCard(state.posts, dueSlot(saturday).dayKey, saturday).key, '2026-12-19:04:03');
 const closedStep = plan(state, saturday);
 assert.equal(closedStep.action, 'closed-day');
 assert.equal(closedStep.closedCard.key, '2026-12-19:04:03');
 
 // نفس البطاقة في يوم تداول (الثلاثاء 15 ديسمبر): الفتحة تنشر عادي، والقاعدة لا تمتد ليوم مفتوح.
 const tuesday = new Date('2026-12-15T10:37:00Z');
-assert.equal(closedDayCard({ posts: [posted('2026-12-15', '2026-12-15:04:03', 7001)] }, dueSlot(tuesday), tuesday), null);
+assert.equal(closedDayCard([posted('2026-12-15', '2026-12-15:04:03', 7001)], dueSlot(tuesday).dayKey, tuesday), null);
 assert.equal(plan({ posts: [posted('2026-12-15', '2026-12-15:04:03', 7001)] }, tuesday).action, 'post');
 
 // بطاقة اليوم المرفوضة أو المؤجَّلة ليست بطاقة: اليوم المغلق ما زال بلا منشور، فالفتحة التالية تنشر.
 const refused = { posts: [{ key: '2026-12-19:04:03', day: '2026-12-19', slot: '2026-12-19T04:03:00.000Z', at: '2026-12-19T04:07:00.000Z', status: 'refused', reason: 'price response 300m old' }] };
-assert.equal(closedDayCard(refused, dueSlot(saturday), saturday), null);
+assert.equal(closedDayCard(refused.posts, dueSlot(saturday).dayKey, saturday), null);
 assert.equal(plan(refused, saturday).action, 'post');
 
 // بطاقة يوم آخر لا تحجب هذا اليوم.
-assert.equal(closedDayCard({ posts: [posted('2026-12-18', '2026-12-18:04:03', 7993)] }, dueSlot(saturday), saturday), null);
+assert.equal(closedDayCard([posted('2026-12-18', '2026-12-18:04:03', 7993)], dueSlot(saturday).dayKey, saturday), null);
 // وفتحة اليوم المغلق نفسها المنشورة تُقرأ «نُشرت» قبل قاعدة اليوم المغلق.
 assert.equal(plan(state, new Date('2026-12-19T04:20:00Z')).action, 'posted-already');
 

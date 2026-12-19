@@ -7,7 +7,7 @@
 import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
 import { fetchXAU } from './price-source.mjs';
-import { epoch, marketClosed, priceState, PRICE_WINDOWS } from './price-state.mjs';
+import { epoch, marketClosed, priceState, PRICE_WINDOWS, closedDayCard } from './price-state.mjs';
 import { recentGoldCard, confirmGoldVisibility } from './telegram-channel.mjs';
 import { tag } from './utm.mjs';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -133,10 +133,9 @@ function saveState(state) {
 // ثلاث بطاقات بسعر واحد في يوم واحد تُقرأ كأنها ثلاث تحديثات، فبطاقة واحدة في اليوم المغلق
 // مهما كان عدد الفتحات. الحارس هنا في الكود لا في التشغيل، لأن أي تشغيل — مجدول متأخر أو يدوي —
 // يمر من هنا، بينما حارس في نص التشغيل يحمي مساراً واحداً فقط.
-function closedDayCard(state, slot, now) {
-  if (!marketClosed(+now)) return null;
-  return (state.posts || []).find(x => x.day === slot.dayKey && !x.status) || null;
-}
+// The rule itself lives in price-state.mjs, because the guard that watches for a missing card has to
+// read the same one. Duplicating it here is how the guard ended up dispatching a slot the poster had
+// correctly skipped on a closed day (19 Dec 2026).
 
 // القرار كله في دالة نقية: ماذا نفعل الآن، وأي فتحة تُسجَّل متجاوَزة، ولماذا.
 function plan(state, now) {
@@ -157,7 +156,7 @@ function plan(state, now) {
   }
   const already = posts.find(x => x.key === slot.key && !x.status);
   if (already) return { action: 'posted-already', slot, stamp, superseded, already };
-  const closedCard = closedDayCard(state, slot, now);
+  const closedCard = closedDayCard(state.posts, slot.dayKey, now);
   if (closedCard) return { action: 'closed-day', slot, stamp, superseded, closedCard };
   // فاصل ساعتين بين أي منشورين. التأجيل ليس إلغاءً: التشغيل التالي بعد انقضاء الفاصل ينشر الفتحة نفسها
   const lastPost = posts.filter(x => !x.status).sort((a, b) => new Date(b.at) - new Date(a.at))[0];

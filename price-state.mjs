@@ -5,6 +5,28 @@ export function epoch(value){if(value==null||value==='')return 0;const n=typeof 
 // Global spot gold trades Sunday evening to Friday evening. Approximation in UTC (exact in winter, one hour off in US summer time).
 export function marketClosed(now=Date.now()){const d=new Date(now),day=d.getUTCDay(),m=d.getUTCHours()*60+d.getUTCMinutes();return day===6||(day===5&&m>=22*60)||(day===0&&m<23*60);}
 export const CLOSED_MAX_AGE_MS=72*3600000;
+// One card per closed day. On a closed day every slot carries the same last-close price, so three
+// cards would read as three updates. This lives here rather than in the workflow because any run -
+// a late scheduled one or a hand dispatch - passes through it, and because the guard that watches for
+// a missing card has to read the same rule instead of inferring intent from an empty slot
+// (19 Dec 2026: a Saturday slot the poster had correctly skipped was dispatched as if it were missed,
+// and a green run that published nothing was reported as a late card).
+export function closedDayCard(posts, dayKey, now=Date.now()){
+  const t = typeof now === 'number' ? now : Date.parse(now);
+  if(!Number.isFinite(t) || !marketClosed(t))return null;
+  return (posts||[]).find(x=>x.day===dayKey&&!x.status)||null;
+}
+// What the guard asks: is this slot supposed to produce a card at all?
+//   recorded  a decision already exists for the slot (posted, skipped, deferred) - nothing is missing
+//   not-due   a closed day that already has its one card
+//   due       no card, and no rule says today is done
+export function slotDuty(posts, dayKey, slotKey, slotAt){
+  const list = posts||[];
+  if(list.some(x=>x.key===slotKey))return {duty:'recorded'};
+  const closed = closedDayCard(list, dayKey, slotAt);
+  if(closed)return {duty:'not-due', reason:'closed day: '+closed.key+' already posted, one card per closed day', closedCard:closed};
+  return {duty:'due'};
+}
 export function priceState(quote,now=Date.now()){
  if(!quote||!Number.isFinite(quote.g24)||quote.g24<=0)return {state:'UNAVAILABLE',sourceAt:null,ageMs:null,usable:false};
  const at=epoch(quote.sourceAt),age=at?now-at:null;
