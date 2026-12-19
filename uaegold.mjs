@@ -778,7 +778,7 @@ ${ANALYTICS}
       <a href="https://www.maelumatii.com/">${t('معلوماتي للذهب والعملات', 'Maelumatii Gold & FX')}</a>
     </div>
     <p>${t('الأسعار مرجعية للاطلاع وليست نصيحة استثمارية؛ سعر المحل والفاتورة الرسمية هما المعتمدان عند الشراء أو البيع.', 'Prices are an indicative market reference, not investment advice; your jeweller’s invoice is the official price.')}</p>
-    <p>${t('تُبنى هذه الصفحة آلياً كل 5 دقائق من Swissquote (XAU/USD) ومجموعة دبي للذهب والمجوهرات (dubaicityofgold.com)، وتُحدَّث تلقائياً في المتصفح عند صدور بناء أحدث.', 'Automatically rebuilt every 5 minutes from Swissquote (XAU/USD) and Dubai Gold & Jewellery Group (dubaicityofgold.com), reloading seamlessly when a fresher build publishes.')}</p>
+    <p>${t('تُبنى هذه الصفحة آلياً من Swissquote (XAU/USD) ومجموعة دبي للذهب والمجوهرات (dubaicityofgold.com)، وتُحدَّث تلقائياً في المتصفح عند صدور بناء أحدث. وقت اقتباس السعر ووقت البناء مطبوعان على الصفحة نفسها، فمن يقرأ الرقم يعرف عمره.', 'Automatically rebuilt from Swissquote (XAU/USD) and Dubai Gold & Jewellery Group (dubaicityofgold.com), reloading seamlessly when a fresher build publishes. The quote time and the build time are printed on the page itself, so a reader can see how old the number is.')}</p>
     <p data-nosnippet>${t('وقت السعر لدى المصدر:', 'Source quote time:')} <span dir="ltr">${esc(xau.quoteAt || xau.sourceAt)}</span> · ${t('وقت بناء الصفحة:', 'Page built:')} <span dir="ltr">${esc(builtAt)}</span> · DGJG: ${dubaiTime(dg.readAt, lang)}</p>
   </footer>
 </main>
