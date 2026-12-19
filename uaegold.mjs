@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fetchXAU } from './price-source.mjs';
 import { fetchDgjg } from './retail-source.mjs';
+import { marketClosed } from './price-state.mjs';
 
 const AED = 3.6725;
 const TROY = 31.1034768;
@@ -89,6 +90,10 @@ const quoteAgeMin = quoteIso ? (Date.now() - Date.parse(quoteIso)) / 60000 : Inf
 if (!(quoteAgeMin >= 0 && quoteAgeMin < 240)) {
   throw new Error('price source is stale: quote ' + quoteIso + ' is ' + Math.round(quoteAgeMin) + ' min old');
 }
+// The market shuts from Friday 22:00Z to Sunday 23:00Z. The figures then are the last close,
+// so the reader-facing labels say so and the change pill does not imply a move. The 240-minute
+// refusal above stays exactly as it is: a stale quote on a trading day is still a failure.
+const closed = marketClosed();
 const builtAt = new Date().toISOString();
 const buildStamp = new Date().toISOString().slice(0, 16) + 'Z';
 const history = daily.days.slice(-14).reverse();
@@ -420,7 +425,7 @@ td.muted{color:var(--muted)}
 `;
 
 // ── Client JS (Theme + Copy + UAE Calculator + Zakat Calculator + Stale/Auto-reload) ────────────
-function pageScripts(builtAtIso, ar) {
+function pageScripts(builtAtIso, ar, closed) {
   const staleMsg = ar
     ? 'هذه الصفحة لم تُحدَّث منذ أكثر من 3 ساعات. الأرقام المعروضة قديمة، وراجع وقت البناء أدناه.'
     : 'This page has not updated for more than 3 hours. The figures below are old; check the build time.';
@@ -516,6 +521,7 @@ function pageScripts(builtAtIso, ar) {
   function refreshStale(){
     if(!el||!isFinite(b))return;
     var h=(Date.now()-b)/3600000;
+    if(${JSON.stringify(closed)}){el.textContent=baseNote;el.className='snap-note';return;}
     if(h>3){el.textContent=staleMsg+' ('+Math.floor(h)+'h)';el.className='snap-note warn';}
     else{el.textContent=baseNote;el.className='snap-note';}
   }
@@ -749,7 +755,9 @@ ${ANALYTICS}
     <h1>${h1}</h1>
     <p class="lede">${lede}</p>
   </div>
-  <div class="snap-note" id="stale" role="status">${t(`لقطة سعرية ثابتة: بُنيت هذه الصفحة في ${dubaiTime(builtAt, 'ar')}، والأرقام أعلاه هي ما نُشر عند ذلك الوقت ولا تتغير من تلقاء نفسها.`, `Fixed price snapshot: this page was built at ${dubaiTime(builtAt, 'en')}, and the figures above are what we published at that time; they do not change on their own.`)}</div>
+  <div class="snap-note" id="stale" role="status">${closed
+    ? t(`السوق العالمي مغلق في عطلة الأسبوع: السعر المرجعي أعلاه هو آخر إغلاق، وقت السعر لدى المصدر ${dubaiTime(quoteIso, 'ar')}، ولا يتغير حتى إعادة الفتح. أسعار التجزئة DGJG منشورة كما وردت من المصدر ولا تدّعي أنها آخر تداول.`, `The global gold market is closed for the weekend: the reference price above is the last close, source quote time ${dubaiTime(quoteIso, 'en')}, and it does not change until the market reopens. DGJG retail rates are published as the source states them and are not claimed to be the last trade.`)
+    : t(`لقطة سعرية ثابتة: بُنيت هذه الصفحة في ${dubaiTime(builtAt, 'ar')}، والأرقام أعلاه هي ما نُشر عند ذلك الوقت ولا تتغير من تلقاء نفسها.`, `Fixed price snapshot: this page was built at ${dubaiTime(builtAt, 'en')}, and the figures above are what we published at that time; they do not change on their own.`)}</div>
 
   ${body}
 
@@ -771,7 +779,7 @@ ${ANALYTICS}
     <p data-nosnippet>${t('وقت السعر لدى المصدر:', 'Source quote time:')} <span dir="ltr">${esc(xau.quoteAt || xau.sourceAt)}</span> · ${t('وقت بناء الصفحة:', 'Page built:')} <span dir="ltr">${esc(builtAt)}</span> · DGJG: ${dubaiTime(dg.readAt, lang)}</p>
   </footer>
 </main>
-${pageScripts(builtAt, ar)}
+${pageScripts(builtAt, ar, closed)}
 </body>
 </html>`;
 }
@@ -781,8 +789,10 @@ function buildHome(lang) {
   const ar = lang === 'ar';
   const t = (a, e) => (ar ? a : e);
   const pfx = ar ? '' : '/en';
-  const chgClass = chg === null ? 'fl' : chg >= 0 ? 'up' : 'dn';
-  const chgText = chg === null
+  const chgClass = closed ? 'fl' : chg === null ? 'fl' : chg >= 0 ? 'up' : 'dn';
+  const chgText = closed
+    ? t('بدون تغيير عن آخر إغلاق', 'No change since the last close')
+    : chg === null
     ? t('بداية السجل اليومي', 'Initial daily snapshot')
     : `${chg >= 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(2)}% ${t('عن ' + prev.day, 'vs ' + prev.day)}`;
 

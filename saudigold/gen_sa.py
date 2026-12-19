@@ -62,6 +62,19 @@ age_min = (read_utc - quote_utc).total_seconds() / 60.0
 if age_min > 240:
     raise SystemExit("quote is %.0f minutes old, refusing to publish a stale snapshot" % age_min)
 
+
+def market_closed(now):
+    """Same weekend window as price-state.mjs: Fri 22:00Z to Sun 23:00Z the market is shut."""
+    day = now.weekday()  # Mon=0 .. Sun=6
+    minutes = now.hour * 60 + now.minute
+    return day == 5 or (day == 4 and minutes >= 22 * 60) or (day == 6 and minutes < 23 * 60)
+
+
+# On a closed day the figures are the last close, so the reader-facing labels say so and the
+# change pill does not imply a move. The 240-minute refusal above is unchanged: a stale quote
+# on a trading day is still a failure.
+closed = market_closed(read_utc)
+
 g24_usd = mid / OZ
 raw = {k: g24_usd * k / 24.0 * SAR for k in KARATS}
 raw_usd = {k: g24_usd * k / 24.0 for k in KARATS}
@@ -125,6 +138,13 @@ chart_series = daily["days"][-21:]
 
 build_label = f"{build_riyadh.strftime('%H:%M')} بتوقيت السعودية، {build_riyadh.day} {MONTHS[build_riyadh.month - 1]} {build_riyadh.year}"
 quote_label = f"{quote_riyadh.strftime('%H:%M')} بتوقيت السعودية، {quote_riyadh.day} {MONTHS[quote_riyadh.month - 1]} {quote_riyadh.year}"
+snap_note = (
+    "السوق العالمي مغلق في عطلة الأسبوع: السعر المرجعي أعلاه هو آخر إغلاق، وقت السعر لدى المصدر "
+    + quote_label
+    + "، ولا يتغير حتى إعادة الفتح."
+    if closed
+    else "لقطة سعرية ثابتة: بُنيت هذه الصفحة في " + build_label + "، والأرقام أعلاه هي ما نُشر عند ذلك الوقت ولا تتغير من تلقاء نفسها."
+)
 
 ADSENSE = (
     '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" '
@@ -551,6 +571,7 @@ JS_TEMPLATE = """<script>
   function refreshStale(){
     if(!el||!isFinite(b))return;
     var h=(Date.now()-b)/3600000;
+    if(__CLOSED__){el.textContent=baseNote;el.className='snap-note';return;}
     if(h>3){el.textContent=staleMsg+' ('+Math.floor(h)+'h)';el.className='snap-note warn';}
     else{el.textContent=baseNote;el.className='snap-note';}
   }
@@ -582,6 +603,7 @@ SNAPSHOT_DATA = {
 CLIENT_JS = (
     JS_TEMPLATE.replace("__DATA_JSON__", json.dumps(SNAPSHOT_DATA, ensure_ascii=False))
     .replace("__BUILD_ISO__", json.dumps(build_iso))
+    .replace("__CLOSED__", "true" if closed else "false")
 )
 
 NAV_LINKS = [
@@ -832,7 +854,7 @@ def render_page(slug_path, title, desc, h1, lede, crumbs, body, faq, is_home=Fal
     <h1>{h1}</h1>
     <p class="lede">{lede}</p>
   </div>
-  <div class="snap-note" id="stale" role="status">لقطة سعرية ثابتة: بُنيت هذه الصفحة في {build_label}، والأرقام أعلاه هي ما نُشر عند ذلك الوقت ولا تتغير من تلقاء نفسها.</div>
+  <div class="snap-note" id="stale" role="status">{snap_note}</div>
 
   {body}
 
@@ -1008,9 +1030,11 @@ def build_policy_page(kind):
 
 # ── Build Pages ─────────────────────────────────────────────────────────────────────────────────
 def build_home():
-    chg_cls = "fl" if chg is None else ("up" if chg >= 0 else "dn")
+    chg_cls = "fl" if (closed or chg is None) else ("up" if chg >= 0 else "dn")
     chg_txt = (
-        "أول يوم في السجل اليومي"
+        "بدون تغيير عن آخر إغلاق"
+        if closed
+        else "أول يوم في السجل اليومي"
         if chg is None
         else f'{"▲" if chg >= 0 else "▼"} {abs(chg):.2f}% لعيار 24 عن {prev_label}'
     )
