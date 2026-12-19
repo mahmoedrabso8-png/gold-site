@@ -22,7 +22,8 @@ export function goldRateTodayPages(ctx) {
   const local = m => P(24, 1, { cur: m.currency.toLowerCase(), d: DEC[m.currency] ?? 2 });
   const local21 = m => P(21, 1, { cur: m.currency.toLowerCase(), d: DEC[m.currency] ?? 2 });
 
-  const body = `<div class="hero"><h1>Gold Rate Today</h1><p class="hero-sub">The international spot price of gold, converted to a price per gram by karat, with the time it was read. A reference price, not a shop price.</p><div class="update-badge"><span class="update-dot"></span>Read at ${updated('en')} (Dubai time) · <a href="#method">source and method</a></div></div>
+  const body = `<div class="hero"><h1>Gold Rate Today</h1><p class="hero-sub">The international spot price of gold, converted to a price per gram by karat, with the time it was read. A reference price, not a shop price.</p><div class="update-badge"><span class="update-dot"></span>Read at the source time</div></div>
+<p class="note">Gold reference from Swissquote (XAU/USD). The badge carries the source time and the freshness state; on a market closure it reads CLOSED with the last quote time. <a href="#method">Source and method</a>.</p>
 
 <section class="card-section"><h2>Gold rate today: ounce and gram</h2><div class="table-wrap"><table class="data-table responsive-prices"><thead><tr><th>Measure</th><th>Price (USD)</th></tr></thead><tbody>
 <tr><td data-label="Measure"><strong>1 troy ounce (XAU/USD)</strong></td><td class="n" data-label="Price (USD)">$${usd(24, TROY)}</td></tr>
