@@ -190,8 +190,11 @@ async function main() {
   } catch {}
 
   // التغيّر عن إغلاق أمس (نفس النسبة لكل الدول تقريباً لأن السعر العالمي واحد)
+  // في عطلة الأسبوع لا يوجد تداول: السعر المعروض هو آخر إغلاق، فلا ننسب إليه حركة.
   let chg = '';
-  try {
+  if (marketClosed()) {
+    chg = '➖ بدون تغيير عن آخر إغلاق';
+  } else try {
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
     const rows = await getJSON(`${SB_URL}/rest/v1/gold_daily?day=lt.${today}&order=day.desc&limit=1&select=close_24k`,
       { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
