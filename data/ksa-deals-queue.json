@@ -1063,7 +1063,7 @@
   "id": "noon-deal-2026-12-19",
   "store": "noon",
   "template": "T6",
-  "status": "queued",
+  "status": "sent",
   "text": "🟡 نون السعودية | فيفو V70 لايت 5G ثنائي الشريحة أنيق أسود 8 جيجابايت رام 128 جيجابايت\nالسعر على صفحة نون: 1,229 ر.س بدل 1,499 ر.س (خصم 18%)\n🔗 https://www.noon.com/saudi-ar/v70-lite-ai-5g-dual-sim-elegant-black-8gb-ram-128gb-90-w-charger-supporting-with-exclusive-gifts-v-premier-tws-and-24-months-warranty-1-year-screen-replacement-middle-east-version/N70367449V/p/\n⏳ قرأناه من صفحة نون في 19 ديسمبر في 07:43 م، وصلاحيته المعلنة في بيانات الصفحة حتى 20 ديسمبر في 02:59 ص.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
   "link": "https://www.noon.com/saudi-ar/v70-lite-ai-5g-dual-sim-elegant-black-8gb-ram-128gb-90-w-charger-supporting-with-exclusive-gifts-v-premier-tws-and-24-months-warranty-1-year-screen-replacement-middle-east-version/N70367449V/p/",
   "send_at": "2026-12-19T16:53:37.780Z",
@@ -1087,6 +1087,8 @@
    "strike": 1499,
    "avail": "InStock",
    "valid": "2026-12-19T23:59:59.999Z"
-  }
+  },
+  "sent_at": "2026-12-19T17:22:13.136Z",
+  "message_id": 571
  }
 ]
