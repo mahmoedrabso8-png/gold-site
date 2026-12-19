@@ -43,6 +43,12 @@ jobs:
         run: node tests/reconcile.mjs
       - name: Keep ad intent chips off price copy
         run: node scripts/skip-price-notes.mjs
+      - name: Validate pages and discovery before publishing
+        # A check that runs beside the deploy is a report nobody reads. On 19 Dec the English
+        # gold-rate-today page went out with a dead /en/uae/ link and site-quality.mjs refused it
+        # for six hours while this workflow kept deploying. The check now sits before the publish
+        # step, so a failing check stops the deploy instead of annotating it.
+        run: node tests/site-quality.mjs
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
