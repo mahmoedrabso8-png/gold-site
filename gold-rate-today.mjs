@@ -38,7 +38,7 @@ ${[24, 22, 21, 18].map(k => `<tr><td data-label="Karat"><a href="/en/gold-${k}k/
 </tbody></table></div><p class="note">All figures in US dollars, from the same ounce price and the same read time shown at the top of this page.</p></section>
 
 <section class="card-section"><h2>Gold rate today in other countries</h2><p class="note">The same ounce price converted into each country's currency at today's reference exchange rate. Open a country for its own page, in its own currency and karats.</p><div class="table-wrap"><table class="data-table responsive-prices"><thead><tr><th>Country</th><th>Currency</th><th>24K per gram</th><th>21K per gram</th></tr></thead><tbody>
-${rows.map(m => `<tr><td data-label="Country"><a href="${url('en', m.slug)}"><strong>${m.en}</strong></a></td><td data-label="Currency">${m.currency}</td><td class="n" data-label="24K per gram">${local(m)}</td><td class="n" data-label="21K per gram">${local21(m)}</td></tr>`).join('')}
+${rows.map(m => `<tr><td data-label="Country"><a href="${url('en', m.slug === 'uae' ? '' : m.slug)}"><strong>${m.en}</strong></a></td><td data-label="Currency">${m.currency}</td><td class="n" data-label="24K per gram">${local(m)}</td><td class="n" data-label="21K per gram">${local21(m)}</td></tr>`).join('')}
 </tbody></table></div><p class="note"><a href="${url('en', 'countries')}">All countries</a> · <a href="${url('en', 'gcc')}">Gulf comparison</a> · <a href="${url('en', 'gold-price-usd')}">Gold price in US dollars</a></p></section>
 
 <section class="card-section"><h2>What this page is, and what it is not</h2><div class="prose">
