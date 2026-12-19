@@ -129,6 +129,15 @@ function saveState(state) {
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 1) + '\n');
 }
 
+// يوم مغلق: السوق العالمي في عطلة الأسبوع، والسعر المعروض هو آخر إغلاق نفسه في كل الفتحات.
+// ثلاث بطاقات بسعر واحد في يوم واحد تُقرأ كأنها ثلاث تحديثات، فبطاقة واحدة في اليوم المغلق
+// مهما كان عدد الفتحات. الحارس هنا في الكود لا في التشغيل، لأن أي تشغيل — مجدول متأخر أو يدوي —
+// يمر من هنا، بينما حارس في نص التشغيل يحمي مساراً واحداً فقط.
+function closedDayCard(state, slot, now) {
+  if (!marketClosed(+now)) return null;
+  return (state.posts || []).find(x => x.day === slot.dayKey && !x.status) || null;
+}
+
 // القرار كله في دالة نقية: ماذا نفعل الآن، وأي فتحة تُسجَّل متجاوَزة، ولماذا.
 function plan(state, now) {
   const slot = dueSlot(now);
@@ -148,6 +157,8 @@ function plan(state, now) {
   }
   const already = posts.find(x => x.key === slot.key && !x.status);
   if (already) return { action: 'posted-already', slot, stamp, superseded, already };
+  const closedCard = closedDayCard(state, slot, now);
+  if (closedCard) return { action: 'closed-day', slot, stamp, superseded, closedCard };
   // فاصل ساعتين بين أي منشورين. التأجيل ليس إلغاءً: التشغيل التالي بعد انقضاء الفاصل ينشر الفتحة نفسها
   const lastPost = posts.filter(x => !x.status).sort((a, b) => new Date(b.at) - new Date(a.at))[0];
   if (lastPost && (now - new Date(lastPost.at)) < GAP_MS) {
@@ -229,6 +240,14 @@ async function main() {
     }
     console.log('already posted for ' + step.slot.key + ' (message ' + (step.already.message_id || 'unknown') + ' at ' + step.already.at + '), nothing to do');
     if (changed && !process.env.DRY_RUN) saveState(state);
+    return;
+  }
+  if (step.action === 'closed-day') {
+    // فتحة لم تُنشر، لكن اليوم المغلق له بطاقة بالفعل: تُسجَّل متجاوَزة، ولا تُركَّب بطاقة أصلاً
+    recordDecision(state, { key: step.slot.key, day: step.slot.dayKey, slot: step.slot.at.toISOString(), at: now.toISOString(),
+      status: 'skipped', reason: 'closed day: ' + step.closedCard.key + ' already posted (message ' + (step.closedCard.message_id || 'unknown') + '), one card per closed day' });
+    if (!process.env.DRY_RUN) saveState(state);
+    console.log('skipped ' + step.slot.key + ': closed day, ' + step.closedCard.key + ' already posted as message ' + (step.closedCard.message_id || 'unknown') + ', one card per closed day');
     return;
   }
   if (step.action === 'deferred') {
@@ -338,4 +357,4 @@ async function main() {
   console.log('posted ' + slot.key + ' as message ' + (messageId || 'unknown') + ' to ' + CHAT);
 }
 if (!process.env.TG_LIB) main().catch(e => { console.error(e.message); process.exit(1); });
-export { plan, dueSlot, sendStamp, priceAge, quoteCaption, GAP_MS, MAX_PRICE_AGE_MIN };
+export { plan, dueSlot, sendStamp, priceAge, quoteCaption, closedDayCard, GAP_MS, MAX_PRICE_AGE_MIN };
