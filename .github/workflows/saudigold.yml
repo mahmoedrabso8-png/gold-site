@@ -1,10 +1,15 @@
 name: Saudi gold build
 
 # Builds saudigold (the separate Saudi gold price site) from the live source the preview read:
-# Swissquote XAU/USD converted at the riyal peg the Saudi central bank publishes. Every five minutes, so the
-# numbers on the page are never far behind, and the page itself prints both the source
-# time and the build time. A stale quote (240 minutes or older) fails the build instead of
+# Swissquote XAU/USD converted at the riyal peg the Saudi central bank publishes. The page prints both the
+# source time and the build time, and a stale quote (240 minutes or older) fails the build instead of
 # publishing it.
+#
+# Every thirty minutes, not every five (19 Dec 2026). Five-minute fires asked GitHub for 288 runs a day
+# from this workflow alone, and the slot tally for 18 Dec showed 79 of 148 scheduled fires across the
+# estate never happening at all: at this volume we were a large part of our own throttling. Nothing
+# downstream consumes a five-minute quote - the page states its own source time and the staleness guard
+# is 240 minutes - so half-hourly keeps the number honest and gives up only a freshness nobody was using.
 #
 # There is no Saudi retail reference we can verify, so unlike the UAE site this build reads one
 # source only and the page says so.
@@ -15,7 +20,7 @@ name: Saudi gold build
 
 on:
   schedule:
-    - cron: '2-59/5 * * * *'
+    - cron: '4,34 * * * *'
   workflow_dispatch:
 
 permissions:

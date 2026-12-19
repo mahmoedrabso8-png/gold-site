@@ -2,13 +2,13 @@ name: Jobs digest post
 on:
   schedule:
     # The post must land in the morning, and GitHub's scheduler for this account is unreliable: it
-    # delays fires by hours and drops most of them (7, 8 and 9 Dec each had zero scheduled fires of
-    # this workflow before the 08:08 guard had to dispatch it by hand). So the workflow no longer
-    # depends on one slot. It fires 28 times between 03:07Z and 09:52Z (05:07-11:52 Cairo) and every
-    # fire is a no-op unless today's digest is still unposted. A delayed fire that lands inside the
-    # 06:00-12:00 Cairo posting window still posts; the rest exit in about 20 seconds.
-    # Minutes 7/22/37/52, never 0 or 30: GitHub's scheduler is most congested at the top of the hour.
-    - cron: '7,22,37,52 3-9 * * *'
+    # delays fires by hours and drops most of them. The old answer was 28 fires a day, and the slot
+    # tally for 18 Dec 2026 showed what that bought: 2 of 28 fired on their own and 25 never happened,
+    # while 148 scheduled fires across the estate lost 79. Volume was feeding the throttling it was
+    # meant to survive. Now six fires spread across the posting window, each a no-op unless today's
+    # digest is still unposted, with the 08:08 guard unchanged behind them.
+    # Minutes 7 and 37, never 0 or 30: GitHub's scheduler is most congested at the top of the hour.
+    - cron: '7,37 4,6,8 * * *'
   workflow_dispatch:
     inputs:
       delete_message_id:

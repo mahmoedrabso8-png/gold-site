@@ -1,9 +1,13 @@
 name: UAE gold build
 
 # Builds uaegold (the separate UAE gold price site) from the same live sources the preview read:
-# Swissquote XAU/USD and the DGJG suggested retail at dubaicityofgold.com. Every five minutes, so the numbers
-# on the page are never more than an hour old, and the page itself prints both the source time and
-# the build time. A stale quote (240 minutes or older) fails the build instead of publishing it.
+# Swissquote XAU/USD and the DGJG suggested retail at dubaicityofgold.com. The page prints both the source
+# time and the build time, and a stale quote (240 minutes or older) fails the build instead of publishing it.
+#
+# Every thirty minutes, not every five (19 Dec 2026), for the same reason as the Saudi build: 288 fires a
+# day from this workflow was a large share of the scheduled volume we were losing to throttling, and the
+# page states its own source time, so a half-hourly number is honest where a five-minute one was merely
+# expensive.
 #
 # The public host is one setting, vars.UAEGOLD_HOST. While it is unset the site deploys to its
 # Pages project only and stays out of search (UAEGOLD_PUBLIC unset writes noindex and a blocking
@@ -11,7 +15,7 @@ name: UAE gold build
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:
