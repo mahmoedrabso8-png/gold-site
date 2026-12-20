@@ -351,6 +351,23 @@ async function main() {
   state.posts.push(entry);
   state.posts = state.posts.slice(-80);
   saveState(state);
+  // Main, 20 Dec: a state row that says "posted" without saying what posted is the same shape as a
+  // green run that published nothing - it cannot be attributed later. On 19 Dec the 16:03 card went
+  // out at 18:40 with no id in its row. If the send response carries no message id, ask the channel
+  // itself before leaving the row unattributed, and say so in the row if the channel cannot tell us.
+  if (!messageId) {
+    let recovered = null;
+    try {
+      const pc = await recentGoldCard({ chat, now: Date.now(), cutoff: +slot.at });
+      if (pc && pc.id) recovered = pc.id;
+    } catch {}
+    entry.message_id = recovered;
+    entry.note = recovered
+      ? 'message id recovered from the public channel'
+      : 'posted but the send response carried no message id; reconcile on a later pass';
+    saveState(state);
+    console.log(recovered ? `recovered message ${recovered} for ${slot.key}` : `posted ${slot.key} with no message id returned; flagged for reconcile`);
+  }
   entry.visibility = await confirmGoldVisibility({ id: messageId, at: +sentAt });
   saveState(state);
   console.log(`preview ${entry.visibility.status} for message ${messageId ?? 'unknown'}${entry.visibility.reason ? ': ' + entry.visibility.reason : ''}`);
