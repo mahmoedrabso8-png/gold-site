@@ -1137,5 +1137,20 @@
   "expire_at": "2026-12-21T23:59:00+03:00",
   "status": "queued",
   "produced_by": "ksa-deals-daily"
+ },
+ {
+  "id": "price-2026-12-20",
+  "store": "price",
+  "template": "T5",
+  "status": "sent",
+  "sent_at": "2026-12-20T10:04:47.601Z",
+  "message_id": 573,
+  "source_at": "2026-12-20T10:03:08.208Z",
+  "prices": {
+   "18": 330.76,
+   "21": 385.88,
+   "22": 404.26,
+   "24": 441.01
+  }
  }
 ]
