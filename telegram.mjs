@@ -67,15 +67,19 @@ function dueSlot(now) {
     const [h, mi] = SLOTS[SLOTS.length - 1].split(':').map(Number);
     picked = { slot: SLOTS[SLOTS.length - 1], at: new Date(Date.UTC(y, m, d - 1, h, mi)) };
   }
-  const dayKey = picked.at.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+  const dayKey = picked.at.toLocaleDateString('en-CA', { timeZone: CARD_ZONE.id });
   return { key: dayKey + ':' + picked.slot, dayKey, slot: picked.slot, at: picked.at };
 }
+
+// الختم يُنسَّق بتوقيت الرياض، فيجب أن تسمّي التسمية الرياض. بطاقة 20 ديسمبر سمّت الخليج وهي تعني
+// الرياض، أي ساعة ناقصة على قارئ في الإمارات. المنطقة واسمها من مصدر واحد حتى لا يفترقا.
+const CARD_ZONE = { id: 'Asia/Riyadh', ar: 'الرياض' };
 
 // ختم المنشور يحمل وقت النشر الفعلي: منشور فتحة 10:03 يصل السادسة مساءً لا يصح أن يقول «تحديث الظهر».
 function sendStamp(now) {
   return {
-    timeAr: now.toLocaleString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Riyadh' }),
-    dayAr: now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' }),
+    timeAr: now.toLocaleString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: CARD_ZONE.id }),
+    dayAr: now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: CARD_ZONE.id }),
   };
 }
 const slotMins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
@@ -110,9 +114,9 @@ function quoteCaption(quote, now) {
     : state === 'LIVE' ? 'سعر مرجعي حديث'
     : state === 'DELAYED' ? 'سعر مرجعي متأخر' : 'سعر مرجعي سابق، ليس مباشراً';
   const time = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
-    timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short',
+    timeZone: CARD_ZONE.id, dateStyle: 'medium', timeStyle: 'short',
   }).format(new Date(at));
-  return { label, time: 'وقت السعر لدى المصدر: ' + time + ' بتوقيت الخليج' };
+  return { label, time: 'وقت السعر لدى المصدر: ' + time + ' بتوقيت ' + CARD_ZONE.ar };
 }
 
 // كل قرار يُكتب في السجل: نشر، أو تجاوز بسبب فتحة أحدث، أو تأجيل بسبب الفاصل الزمني.
@@ -318,7 +322,7 @@ async function main() {
   const lines = [
     ...(variant ? linkBlock : []),
     `🟡 <b>أسعار الذهب اليوم — ${stamp.dayAr}</b>`,
-    `<i>وقت النشر: ${stamp.timeAr} بتوقيت الخليج</i>`,
+    `<i>وقت النشر: ${stamp.timeAr} بتوقيت ${CARD_ZONE.ar}</i>`,
     caption.label,
     ...(caption.time ? [caption.time] : []),
     ...(chg ? [chg] : []),
@@ -356,4 +360,4 @@ async function main() {
   console.log('posted ' + slot.key + ' as message ' + (messageId || 'unknown') + ' to ' + CHAT);
 }
 if (!process.env.TG_LIB) main().catch(e => { console.error(e.message); process.exit(1); });
-export { plan, dueSlot, sendStamp, priceAge, quoteCaption, closedDayCard, GAP_MS, MAX_PRICE_AGE_MIN };
+export { plan, dueSlot, sendStamp, priceAge, quoteCaption, closedDayCard, CARD_ZONE, GAP_MS, MAX_PRICE_AGE_MIN };

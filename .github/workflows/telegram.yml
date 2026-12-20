@@ -31,6 +31,7 @@ jobs:
           node tests/telegram-held.mjs
           node tests/telegram-quote.mjs
           node tests/telegram-weekend.mjs
+          node tests/telegram-zone-label.mjs
       - name: Post to Telegram
         run: node telegram.mjs
         env:
