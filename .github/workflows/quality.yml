@@ -40,3 +40,4 @@ jobs:
           node tests/travel.mjs
           node tests/seo-articles.mjs
           node tests/ksa-card-worker-check.mjs
+          node tests/freshness-guard.mjs

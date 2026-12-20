@@ -1,0 +1,44 @@
+name: Freshness guard
+
+# Reads the served build stamp on the two standalone gold hosts and dispatches that host's build
+# when the stamp is older than the threshold for the current market window. The build crons are the
+# backstop; this is the mechanism.
+#
+# Why (20 Dec 2026): uaegold.yml and saudigold.yml each declare a 30-minute cron and GitHub fired
+# them three times that day, roughly six hours apart. Freshness was being held up by an agent wake
+# dispatching by hand, which is one missed wake away from a stale page. The threshold is a number
+# in code (freshness-guard.mjs), the window boundary comes from price-state.mjs, and every pass
+# logs which branch it took, so a quiet pass and a broken pass cannot look alike.
+#
+# Ten minutes, not thirty: with a 30-minute cron and a 30-minute stale line, a build dispatched on
+# one pass is 28 minutes old when the next pass looks, so the guard would dispatch every other pass
+# and the page would peak near an hour. Ten minutes holds the page near 30, which is the cadence the
+# build crons were declared to keep.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # workflow_dispatch on uaegold.yml / saudigold.yml, and reading their run state
+
+concurrency:
+  group: freshness-guard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Decide and dispatch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node freshness-guard.mjs
