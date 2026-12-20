@@ -1,8 +1,15 @@
-// "Has the Cloudflare Worker already posted today's Saudi card?"
+// "Has a Cloudflare Worker already posted today's Saudi card?"
 //
-// worker/ksa-price-card posts the same daily card at 13:00 Riyadh from Cloudflare's cron. ksa-deals.mjs
-// posts it from GitHub. Both read the same page and build the same text, so without this check the
-// channel would get two cards about seven minutes apart.
+// Dormant since 20 December 2026: no card Worker is deployed. The one that was written for this,
+// worker/ksa-price-card, never reached Cloudflare - all four deploy attempts on 10 December failed at
+// the API step - and KSA_CARD_WORKER_STATUS_URL is unset, so this check has always answered "not
+// posted". It is kept because it fails open and costs nothing, and because any future second sender
+// for the same card needs exactly this guard before it is switched on. The daily card is posted by
+// ksa-deals.yml from ksa-price-card.mjs.
+//
+// What it was written for: a Worker posting the same card at 13:00 Riyadh from Cloudflare's cron while
+// ksa-deals.mjs posted it from GitHub, both reading the same page and building the same text, so
+// without this check the channel would get two cards about seven minutes apart.
 //
 // Advisory only, and it fails open: the GitHub poster skips its card only on a clear, unambiguous
 // "posted today" from this Worker. A missing URL, a timeout, a 5xx, an unparseable body, a dry-run
