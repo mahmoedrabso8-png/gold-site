@@ -82,5 +82,12 @@
   "source": "dispatch",
   "repaired": false,
   "note": "Digest was already on the channel at the 08:08 guard and at the 10:30 second check; it went out at 07:16 Cairo from gold-site run #46, event workflow_dispatch, dispatched by the Build & deploy workflow (deploy.yml). No repair needed. This row was written by the second check because the guard left no entry for today."
+ },
+ {
+  "date": "2026-12-20",
+  "post_id": 8008,
+  "source": "dispatch",
+  "repaired": false,
+  "note": "Digest was already on the channel at the 08:08 guard: post 8008 at 05:05:36Z (07:05 Cairo) from gold-site Jobs digest post run #49, event workflow_dispatch, success. No repair needed; this row was written by the guard because no entry existed for today."
  }
 ]
