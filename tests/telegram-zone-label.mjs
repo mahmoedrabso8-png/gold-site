@@ -27,11 +27,21 @@ assert.match(cap.time, /بتوقيت الرياض$/);
 assert.doesNotMatch(cap.time, /الخليج/);
 assert.match(cap.time, /1:00/); // 22:00Z في الرياض
 
-// ولا سطر في الملف يسمّي منطقة غير التي نُسِّق بها، ولا يُنسِّق بمنطقة مكتوبة بيدها
-const src = readFileSync(fileURLToPath(new URL('../telegram.mjs', import.meta.url)), 'utf8');
+// ولا سطر في أي ملف يسمّي منطقة غير التي نُسِّق بها، ولا يُنسِّق بمنطقة مكتوبة بيدها.
+// البطاقتان في القناة نفسها تقرآن الساعة الواحدة باسمين قبل اليوم، والاسم الآن من ثابت واحد.
+const read = f => readFileSync(fileURLToPath(new URL('../' + f, import.meta.url)), 'utf8');
+const src = read('telegram.mjs');
 assert.equal((src.match(/بتوقيت الخليج/g) || []).length, 0, 'لا تسمية بالخليج بعد اليوم');
 assert.equal((src.match(/بتوقيت \$\{CARD_ZONE\.ar\}/g) || []).length, 1, 'ختم النشر من المصدر الواحد');
 assert.equal((src.match(/' \+ CARD_ZONE\.ar/g) || []).length, 1, 'وقت المصدر من المصدر الواحد');
 assert.equal((src.match(/timeZone: 'Asia\/Riyadh'/g) || []).length, 0, 'لا منطقة مكتوبة بيدها خارج الثابت');
+assert.match(src, /import \{ CARD_ZONE \} from '\.\/card-zone\.mjs'/, 'البطاقة الإماراتية تأخذ الاسم من الثابت');
+
+const ksa = read('ksa-price-card.mjs');
+assert.equal((ksa.match(/بتوقيت السعودية/g) || []).length, 0, 'اسم واحد للساعة الواحدة في القناة');
+assert.equal((ksa.match(/بتوقيت \$\{CARD_ZONE\.ar\}/g) || []).length, 1);
+assert.equal((ksa.match(/timeZone: 'Asia\/Riyadh'/g) || []).length, 0, 'البطاقة السعودية تُنسِّق من الثابت نفسه');
+assert.match(ksa, /import \{ CARD_ZONE \} from '\.\/card-zone\.mjs'/);
+assert.equal((read('card-zone.mjs').match(/بتوقيت الخليج/g) || []).length, 0, 'لا نص قديم في الثابت');
 
 console.log('telegram-zone-label: ok');

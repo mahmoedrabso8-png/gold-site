@@ -38,7 +38,7 @@ assert.equal(card.sourceAt, '2026-12-13T04:15:01.039Z');
 assert.ok(card.text.startsWith('🥇 أسعار الذهب في السعودية — آخر إغلاق'), card.text.split('\n')[0]);
 assert.doesNotMatch(card.text, /اليوم/);
 assert.ok(card.text.includes(closed));
-assert.match(card.text,/آخر جلسة مغلقة: 12 ديسمبر 2026، 1:00 ص بتوقيت السعودية/);
+assert.match(card.text,/آخر جلسة مغلقة: 12 ديسمبر 2026، 1:00 ص بتوقيت الرياض/);
 assert.match(card.text,/وقت تحديث بيانات الموقع:.*7:15 ص/);
 assert.match(card.text,/لا يمكن تأكيد حداثته/);
 assert.doesNotMatch(card.text,/وقت المصدر:/); // the site refresh is never called a quote time
@@ -79,7 +79,7 @@ stub({xau:4000}); await assert.rejects(buildCard({ now: SUN }),/does not reconci
 const FRI_CLOSE_ISO = new Date(FRI_CLOSE).toISOString();
 stub({quoteTs: FRI_CLOSE, pageQuote: FRI_CLOSE_ISO});
 const withStamp = await buildCard({ now: SUN });
-assert.match(withStamp.text, /⏱ وقت السعر لدى المصدر: 12 ديسمبر 2026، 1:00 ص بتوقيت السعودية/);
+assert.match(withStamp.text, /⏱ وقت السعر لدى المصدر: 12 ديسمبر 2026، 1:00 ص بتوقيت الرياض/);
 assert.doesNotMatch(withStamp.text, /لا يمكن تأكيد حداثته/);
 assert.ok(withStamp.text.includes(closed));
 assert.doesNotMatch(withStamp.text, /آخر جلسة مغلقة/); // the quote line carries that time; no duplicate
@@ -98,7 +98,7 @@ await assert.rejects(buildCard({ now: SUN }), /older than the last completed ses
 // no stamp on the snapshot: the unknown-freshness wording stays, and the live quote still gates
 stub({quoteTs: FRI_CLOSE, pageQuote: null});
 const noStamp = await buildCard({ now: SUN });
-assert.match(noStamp.text, /آخر جلسة مغلقة: 12 ديسمبر 2026، 1:00 ص بتوقيت السعودية/);
+assert.match(noStamp.text, /آخر جلسة مغلقة: 12 ديسمبر 2026، 1:00 ص بتوقيت الرياض/);
 assert.match(noStamp.text, /لا يمكن تأكيد حداثته/);
 assert.doesNotMatch(noStamp.text, /⏱ وقت السعر لدى المصدر/);
 

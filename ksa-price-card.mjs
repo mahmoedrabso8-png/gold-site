@@ -6,6 +6,7 @@
 const SITE = process.env.MAELUMATII_SITE || 'https://www.maelumatii.com';
 import { fetchXAU } from './price-source.mjs';
 import { marketClosed } from './price-state.mjs';
+import { CARD_ZONE } from './card-zone.mjs';
 const KARATS = [24, 22, 21, 18];
 
 // Yesterday's 24K close, in AED per gram, from the same gold_daily table the UAE card compares
@@ -95,15 +96,15 @@ function snapshotLabels(html, shut, lastClose) {
 const riyadhDate = v => {
   const t = Date.parse(v);
   if (!Number.isFinite(t)) return '';
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+  return new Intl.DateTimeFormat('en-CA', { timeZone: CARD_ZONE.id, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
 };
 
 function riyadh(iso) {
   const d = new Date(iso);
   if (!Number.isFinite(d.getTime())) return '';
-  const date = new Intl.DateTimeFormat('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
-  const time = new Intl.DateTimeFormat('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit' }).format(d);
-  return `${date}، ${time} بتوقيت السعودية`;
+  const date = new Intl.DateTimeFormat('ar-SA-u-nu-latn', { timeZone: CARD_ZONE.id, day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  const time = new Intl.DateTimeFormat('ar-SA-u-nu-latn', { timeZone: CARD_ZONE.id, hour: 'numeric', minute: '2-digit' }).format(d);
+  return `${date}، ${time} بتوقيت ${CARD_ZONE.ar}`;
 }
 
 async function fetchPage(url) {
@@ -116,7 +117,7 @@ async function fetchPage(url) {
 // Returns null on any problem, and the card then omits the line rather than printing a guess.
 async function previousCloseAED(now) {
   try {
-    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: CARD_ZONE.id, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
     const res = await fetch(`${SB_URL}/rest/v1/gold_daily?day=lt.${day}&order=day.desc&limit=1&select=close_24k`,
       { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
     if (!res.ok) return null;

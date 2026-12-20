@@ -10,6 +10,7 @@ import { fetchXAU } from './price-source.mjs';
 import { epoch, marketClosed, priceState, PRICE_WINDOWS, closedDayCard } from './price-state.mjs';
 import { recentGoldCard, confirmGoldVisibility } from './telegram-channel.mjs';
 import { tag } from './utm.mjs';
+import { CARD_ZONE } from './card-zone.mjs';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
 const SITE = 'https://www.maelumatii.com';
@@ -70,10 +71,6 @@ function dueSlot(now) {
   const dayKey = picked.at.toLocaleDateString('en-CA', { timeZone: CARD_ZONE.id });
   return { key: dayKey + ':' + picked.slot, dayKey, slot: picked.slot, at: picked.at };
 }
-
-// الختم يُنسَّق بتوقيت الرياض، فيجب أن تسمّي التسمية الرياض. بطاقة 20 ديسمبر سمّت الخليج وهي تعني
-// الرياض، أي ساعة ناقصة على قارئ في الإمارات. المنطقة واسمها من مصدر واحد حتى لا يفترقا.
-const CARD_ZONE = { id: 'Asia/Riyadh', ar: 'الرياض' };
 
 // ختم المنشور يحمل وقت النشر الفعلي: منشور فتحة 10:03 يصل السادسة مساءً لا يصح أن يقول «تحديث الظهر».
 function sendStamp(now) {
