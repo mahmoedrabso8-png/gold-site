@@ -1108,7 +1108,7 @@
   "id": "noon-deal-2026-12-20",
   "store": "noon",
   "template": "T6",
-  "status": "queued",
+  "status": "sent",
   "text": "🟡 نون السعودية | Cyber White 6+12GB RAM 128GB 5G & Buds Air 5e Earphones white Bundle\nالسعر على صفحة نون: 599 ر.س بدل 888 ر.س (خصم 32%)\nالبائع: Smart 360 (بيع عبر نون، وليس نون نفسها)\n🔗 https://www.noon.com/saudi-ar/cyber-white-6-12gb-ram-128gb-5g-middle-east-version-buds-air-5e-earphones-white-bundle/Z09E7B341774E14FB9A65Z/p/\n⏳ قرأناه من صفحة نون في 20 ديسمبر في 11:12 ص، وصلاحيته المعلنة في بيانات الصفحة حتى 21 ديسمبر في 02:59 ص.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
   "link": "https://www.noon.com/saudi-ar/cyber-white-6-12gb-ram-128gb-5g-middle-east-version-buds-air-5e-earphones-white-bundle/Z09E7B341774E14FB9A65Z/p/",
   "send_at": "2026-12-20T14:00:00.000Z",
@@ -1125,7 +1125,9 @@
    "read_at": "2026-12-20T08:12:19.840Z"
   },
   "approved_at": "2026-12-20T08:12:48.592Z",
-  "approved_by": "Main, 20 Dec 2026 10:12 EET"
+  "approved_by": "Main, 20 Dec 2026 10:12 EET",
+  "sent_at": "2026-12-20T14:02:41.502Z",
+  "message_id": 574
  },
  {
   "id": "tip-2026-12-20-19",
