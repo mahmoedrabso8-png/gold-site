@@ -66,7 +66,10 @@ passed.sort((a, b) => b.pct - a.pct || a.price - b.price);
 const pick = passed[0];
 
 const money = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
-const pct = pick.pct;
+// The card's percentage is arithmetic on two prices the page states, so it is never allowed to be
+// larger than the store's own figure: noon rounds its badge down (599/888 shows "خصم 32%"), so a
+// rounded-up 33% on the card would contradict the page it links to. Floor, never round up.
+const pct = Math.floor((1 - pick.price / pick.strike) * 100);
 // The store's title, cut for reading only: noon appends campaign strings ("مع هدايا حصرية…",
 // "- نسخة الشرق الأوسط"), and a card that ends mid-parenthesis reads like a broken scrape. The model
 // name survives; nothing else is touched, and every number on the card comes from the JSON-LD.
@@ -74,6 +77,7 @@ let name = String(pick.name).replace(/\s+/g, ' ').trim();
 const paren = name.indexOf(' (');
 if (paren >= 25) name = name.slice(0, paren).trim();
 name = name.replace(/\s+-\s+نسخة الشرق الأوسط.*$/, '').trim();
+name = name.replace(/\s+-\s+Middle East Version\b/i, '').trim();
 if (name.length > 78) name = name.slice(0, 75).replace(/[\s،,-]+\S*$/, '') + '…';
 
 // Riyadh wall clock for the card, and the store's own validity limit for the queue.
