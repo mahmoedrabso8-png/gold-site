@@ -39,8 +39,22 @@ const RIYADH = '+03:00';
 const cands = JSON.parse(fs.readFileSync(CAND, 'utf8'));
 const list = Array.isArray(cands) ? cands : cands.candidates || [];
 
+// Repeat window. Main, 20 Dec 2026: a reader who sees the same phone twice in a month learns the
+// channel has nothing new, so the check is against the last seven days of cards, not just yesterday's.
+// Matching is on the product URL (the same page) and on the store's own title, because noon lists the
+// same phone under several variant URLs. A repeat is skipped like any other rejected candidate.
+const REPEAT_DAYS = 7;
+let history = [];
+try {
+  history = JSON.parse(fs.readFileSync(FILE, 'utf8'))
+    .filter((x) => x.store === 'noon' && x.template === 'T6')
+    .filter((x) => Date.parse(x.send_at) > Date.now() - REPEAT_DAYS * 864e5)
+    .map((x) => ({ url: String(x.link || '').trim(), name: String((x.facts && x.facts.name) || '').trim().toLowerCase() }));
+} catch {}
+const isRepeat = (c) => history.some((h) => (h.url && h.url === String(c.url).trim()) || (h.name && h.name === String(c.name).trim().toLowerCase()));
+
 const now = Date.now();
-const reasons = { no_strike: 0, not_cheaper: 0, out_of_stock: 0, no_validity: 0, expired_validity: 0, small_discount: 0, incomplete: 0 };
+const reasons = { no_strike: 0, not_cheaper: 0, out_of_stock: 0, no_validity: 0, expired_validity: 0, small_discount: 0, incomplete: 0, repeat: 0 };
 const passed = [];
 for (const c of list) {
   if (!c || !c.url || !c.name || !(c.price > 0)) { reasons.incomplete++; continue; }
@@ -52,6 +66,7 @@ for (const c of list) {
   if (!Number.isFinite(validMs) || validMs <= now) { reasons.expired_validity++; continue; }
   const pct = Math.round((1 - c.price / c.strike) * 100);
   if (pct < MIN_PCT) { reasons.small_discount++; continue; }
+  if (isRepeat(c)) { reasons.repeat++; continue; }
   passed.push({ ...c, pct, validMs });
 }
 
@@ -69,6 +84,8 @@ const money = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 
 // The card's percentage is arithmetic on two prices the page states, so it is never allowed to be
 // larger than the store's own figure: noon rounds its badge down (599/888 shows "خصم 32%"), so a
 // rounded-up 33% on the card would contradict the page it links to. Floor, never round up.
+// Main, 20 Dec 2026: permanent rule, not a one-off fix. A card may never claim more discount than
+// the store's own page does.
 const pct = Math.floor((1 - pick.price / pick.strike) * 100);
 // The store's title, cut for reading only: noon appends campaign strings ("مع هدايا حصرية…",
 // "- نسخة الشرق الأوسط"), and a card that ends mid-parenthesis reads like a broken scrape. The model
@@ -131,6 +148,7 @@ const card = {
     price: pick.price,
     strikethrough: pick.strike,
     discount_pct: pct,
+    name: String(pick.name || '').trim(),
     seller: pick.seller || null,
     availability: pick.avail || null,
     price_valid_until: pick.valid,
