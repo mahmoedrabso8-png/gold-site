@@ -99,10 +99,16 @@ async function runsBusy(repo, workflow) {
 }
 
 async function previousOwnRun(repo, ownRunId) {
-  const res = await api('/repos/' + repo + '/actions/workflows/freshness-guard.yml/runs?per_page=5');
+  // Scheduled runs only (21 Dec 2026). A run we dispatched by hand proves the workflow works, not that
+  // the cron does: on 21 Dec a hand dispatch at 18:40:54Z became "the previous pass" for the scheduled
+  // run at 19:32:48Z, and the guard reported a 51-minute gap for a silence that was really 586 minutes
+  // from the last scheduled pass at 09:46:48Z. This line is the guard's own account of its silence, so
+  // it has to measure the cron and nothing else. per_page raised so a burst of dispatches cannot push
+  // the previous scheduled run off the page.
+  const res = await api('/repos/' + repo + '/actions/workflows/freshness-guard.yml/runs?per_page=20');
   if (!res.ok) return null;
   const body = await res.json();
-  const prior = (body.workflow_runs || []).find(r => String(r.id) !== String(ownRunId) && r.status === 'completed');
+  const prior = (body.workflow_runs || []).find(r => String(r.id) !== String(ownRunId) && r.status === 'completed' && r.event === 'schedule');
   return prior ? Date.parse(prior.created_at) : null;
 }
 
