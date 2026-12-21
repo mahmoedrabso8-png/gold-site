@@ -547,10 +547,10 @@ function layout(p, ctx) {
   const langHome = tr ? 'turkiye' : L === 'hi' ? 'sone-ka-bhav' : L === 'ur' ? 'sone-ka-rate' : L === 'id' ? 'harga-emas' : L === 'bn' ? 'sonar-dam' : L === 'tl' ? 'presyo-ng-ginto' : L === 'ms' ? 'harga-emas' : '';
   const crumbs = [[en ? 'Home' : tr ? 'Ana sayfa' : L === 'hi' ? 'होम' : L === 'ur' ? 'ہوم' : L === 'id' ? 'Beranda' : L === 'bn' ? 'হোম' : L === 'tl' ? 'Home' : L === 'ms' ? 'Laman Utama' : 'الرئيسية', url(L, langHome)], ...(p.crumbs || [])];
   const schema = [
-    ...(p.slug === '' ? [{ '@context': 'https://schema.org', '@type': 'WebSite', name: en ? 'Maelumatii' : 'معلوماتي', alternateName: ['Maelumatii', 'معلوماتي', 'معلوماتي لأسعار الذهب'], url: SITE + '/', inLanguage: L }] : []),
+    ...(p.slug === '' ? [{ '@context': 'https://schema.org', '@type': 'WebSite', name: en ? 'UAE Gold Prices' : 'أسعار الذهب في الإمارات', alternateName: ['أسعار الذهب في الإمارات', 'UAE Gold Prices', 'معلوماتي', 'Maelumatii'], url: SITE + '/', inLanguage: L }] : []),
     { '@context': 'https://schema.org', '@type': 'WebPage', name: p.title, description: p.desc, url: self, inLanguage: L, dateModified: p.lastmod || TODAY,
-      isPartOf: { '@type': 'WebSite', name: en ? 'Maelumatii' : 'معلوماتي', url: SITE + '/' },
-      publisher: { '@type': 'Organization', name: en ? 'Maelumatii' : 'معلوماتي', url: SITE + '/', logo: SITE + '/icons/icon-512x512.png' } },
+      isPartOf: { '@type': 'WebSite', name: en ? 'UAE Gold Prices' : 'أسعار الذهب في الإمارات', url: SITE + '/' },
+      publisher: { '@type': 'Organization', name: en ? 'UAE Gold Prices — Maelumatii' : 'أسعار الذهب في الإمارات — معلوماتي', url: SITE + '/', logo: SITE + '/icons/icon-512x512.png' } },
     ...(crumbs.length > 1 ? [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: crumbs.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }] : []),
     ...(p.faq ? [{ '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -678,7 +678,7 @@ function layout(p, ctx) {
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="${tr ? 'tr_TR' : L === 'hi' ? 'hi_IN' : L === 'ur' ? 'ur_PK' : L === 'id' ? 'id_ID' : L === 'bn' ? 'bn_BD' : L === 'tl' ? 'tl_PH' : L === 'ms' ? 'ms_MY' : L === 'fr' ? 'fr_FR' : L === 'pt' ? 'pt_BR' : L === 'ja' ? 'ja_JP' : L === 'ko' ? 'ko_KR' : en ? 'en_AE' : 'ar_AE'}" />
-  <meta property="og:site_name" content="${tr ? 'Maelumatii — Altın Fiyatları' : en ? 'Maelumatii' : L === 'fr' ? "Maelumatii — Cours de l'or" : L === 'pt' ? 'Maelumatii — Cotação do ouro' : L === 'ja' ? 'Maelumatii — 今日の金価格' : L === 'ko' ? 'Maelumatii — 오늘의 금시세' : 'معلوماتي'}" />
+  <meta property="og:site_name" content="${tr ? 'Maelumatii — Altın Fiyatları' : en ? 'UAE Gold Prices' : L === 'fr' ? "Maelumatii — Cours de l'or" : L === 'pt' ? 'Maelumatii — Cotação do ouro' : L === 'ja' ? 'Maelumatii — 今日の金価格' : L === 'ko' ? 'Maelumatii — 오늘의 금시세' : 'أسعار الذهب في الإمارات'}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="${SITE}/icons/og-image-v2.png" />
   <link rel="manifest" href="/manifest.json" />
@@ -772,7 +772,7 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 </head>
 <body data-silver-country="${p.silverMarket||''}" data-ctry="${p.ctry || ctry}" data-market-zone="${MARKET_CONFIG[p.ctry || p.silverMarket || ctry]?.timezone||'Asia/Dubai'}" data-display-zone="" data-sub="${sub}"${p.fixed ? ' data-fixed="1"' : ''}${p.dollar ? ' data-dollar="1"' : ''} data-av-weight="${ASSET_V.weight}" data-av-resale="${ASSET_V.resale}" data-av-alerts="${ASSET_V.alerts}" data-av-assist="${ASSET_V.assist}" data-av-kb="${ASSET_V.kb}">
 <header class="site-header"><div class="container"><div class="header-inner">
-  <a href="${url(L, langHome)}" class="logo" aria-label="${L === 'ar' ? 'معلوماتي، الرئيسية' : 'Maelumatii, home'}"><img src="/icons/icon-72x72.png" alt="" width="28" height="28" /><span>${tr ? 'Altın Fiyatları' : L === 'hi' ? 'सोने का भाव' : L === 'ur' ? 'سونے کا ریٹ' : L === 'id' ? 'Harga Emas' : L === 'bn' ? 'সোনার দাম' : L === 'tl' ? 'Presyo ng Ginto' : L === 'ms' ? 'Harga Emas' : en ? 'Maelumatii' : L === 'ar' ? 'معلوماتي' : 'أسعار الذهب اليوم'}</span></a>
+  <a href="${url(L, langHome)}" class="logo" aria-label="${L === 'ar' ? 'أسعار الذهب في الإمارات، الرئيسية' : 'UAE Gold Prices, home'}"><img src="/icons/icon-72x72.png" alt="" width="28" height="28" /><span>${tr ? 'Altın Fiyatları' : L === 'hi' ? 'सोने का भाव' : L === 'ur' ? 'سونے کا ریٹ' : L === 'id' ? 'Harga Emas' : L === 'bn' ? 'সোনার দাম' : L === 'tl' ? 'Presyo ng Ginto' : L === 'ms' ? 'Harga Emas' : en ? 'UAE Gold Prices' : L === 'ar' ? 'أسعار الذهب في الإمارات' : 'أسعار الذهب اليوم'}</span></a>
   ${toggle}
   <div class="header-side"><span class="header-time" id="live-time"></span>${toggleM}<button type="button" class="hdr-more" id="hdr-more" aria-expanded="false" aria-label="${L === 'ar' ? 'اللغة والدولة ونوع السعر' : L === 'de' ? 'Sprache, Land und Preisart' : L === 'es' ? 'Idioma, país y tipo de precio' : 'Language, country and price type'}">⚙</button><button type="button" class="theme-toggle" id="theme-toggle" aria-label="${L === 'ar' ? 'التبديل بين المظهر الداكن والفاتح' : L === 'de' ? 'Zwischen dunklem und hellem Design wechseln' : L === 'es' ? 'Cambiar entre tema oscuro y claro' : 'Switch between dark and light theme'}">🌙</button>${langSel}${cselect}</div>
 </div></div></header>
