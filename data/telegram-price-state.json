@@ -357,6 +357,20 @@
    "at": "2026-12-20T19:53:48.927Z",
    "status": "skipped",
    "reason": "closed day: 2026-12-20:04:03 already posted (message 8007), one card per closed day"
+  },
+  {
+   "key": "2026-12-21:04:03",
+   "day": "2026-12-21",
+   "slot": "2026-12-21T04:03:00.000Z",
+   "at": "2026-12-21T04:06:33.000Z",
+   "message_id": 8015,
+   "label": "وقت النشر: 7:06 ص",
+   "quote_at": "2026-12-21T04:06:30.548Z",
+   "quote_label": "سعر مرجعي حديث",
+   "visibility": {
+    "status": "confirmed",
+    "checked_at": "2026-12-21T04:06:33.575Z"
+   }
   }
  ],
  "channelHolds": [
