@@ -678,7 +678,7 @@ function layout(p, ctx) {
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="${tr ? 'tr_TR' : L === 'hi' ? 'hi_IN' : L === 'ur' ? 'ur_PK' : L === 'id' ? 'id_ID' : L === 'bn' ? 'bn_BD' : L === 'tl' ? 'tl_PH' : L === 'ms' ? 'ms_MY' : L === 'fr' ? 'fr_FR' : L === 'pt' ? 'pt_BR' : L === 'ja' ? 'ja_JP' : L === 'ko' ? 'ko_KR' : en ? 'en_AE' : 'ar_AE'}" />
-  <meta property="og:site_name" content="${tr ? 'Maelumatii — Altın Fiyatları' : en ? 'Maelumatii — Gold Prices Today' : L === 'fr' ? "Maelumatii — Cours de l'or" : L === 'pt' ? 'Maelumatii — Cotação do ouro' : L === 'ja' ? 'Maelumatii — 今日の金価格' : L === 'ko' ? 'Maelumatii — 오늘의 금시세' : 'معلوماتي — أسعار الذهب في الخليج'}" />
+  <meta property="og:site_name" content="${tr ? 'Maelumatii — Altın Fiyatları' : en ? 'Maelumatii' : L === 'fr' ? "Maelumatii — Cours de l'or" : L === 'pt' ? 'Maelumatii — Cotação do ouro' : L === 'ja' ? 'Maelumatii — 今日の金価格' : L === 'ko' ? 'Maelumatii — 오늘의 금시세' : 'معلوماتي'}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="${SITE}/icons/og-image-v2.png" />
   <link rel="manifest" href="/manifest.json" />
@@ -772,7 +772,7 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 </head>
 <body data-silver-country="${p.silverMarket||''}" data-ctry="${p.ctry || ctry}" data-market-zone="${MARKET_CONFIG[p.ctry || p.silverMarket || ctry]?.timezone||'Asia/Dubai'}" data-display-zone="" data-sub="${sub}"${p.fixed ? ' data-fixed="1"' : ''}${p.dollar ? ' data-dollar="1"' : ''} data-av-weight="${ASSET_V.weight}" data-av-resale="${ASSET_V.resale}" data-av-alerts="${ASSET_V.alerts}" data-av-assist="${ASSET_V.assist}" data-av-kb="${ASSET_V.kb}">
 <header class="site-header"><div class="container"><div class="header-inner">
-  <a href="${url(L, langHome)}" class="logo" aria-label="${L === 'ar' ? 'أسعار الذهب اليوم، الرئيسية' : 'Gold Prices Today, home'}"><img src="/icons/icon-72x72.png" alt="" width="28" height="28" /><span>${tr ? 'Altın Fiyatları' : L === 'hi' ? 'सोने का भाव' : L === 'ur' ? 'سونے کا ریٹ' : L === 'id' ? 'Harga Emas' : L === 'bn' ? 'সোনার দাম' : L === 'tl' ? 'Presyo ng Ginto' : L === 'ms' ? 'Harga Emas' : en ? 'Gold Prices Today' : 'أسعار الذهب اليوم'}</span></a>
+  <a href="${url(L, langHome)}" class="logo" aria-label="${L === 'ar' ? 'معلوماتي، الرئيسية' : 'Maelumatii, home'}"><img src="/icons/icon-72x72.png" alt="" width="28" height="28" /><span>${tr ? 'Altın Fiyatları' : L === 'hi' ? 'सोने का भाव' : L === 'ur' ? 'سونے کا ریٹ' : L === 'id' ? 'Harga Emas' : L === 'bn' ? 'সোনার দাম' : L === 'tl' ? 'Presyo ng Ginto' : L === 'ms' ? 'Harga Emas' : en ? 'Maelumatii' : L === 'ar' ? 'معلوماتي' : 'أسعار الذهب اليوم'}</span></a>
   ${toggle}
   <div class="header-side"><span class="header-time" id="live-time"></span>${toggleM}<button type="button" class="hdr-more" id="hdr-more" aria-expanded="false" aria-label="${L === 'ar' ? 'اللغة والدولة ونوع السعر' : L === 'de' ? 'Sprache, Land und Preisart' : L === 'es' ? 'Idioma, país y tipo de precio' : 'Language, country and price type'}">⚙</button><button type="button" class="theme-toggle" id="theme-toggle" aria-label="${L === 'ar' ? 'التبديل بين المظهر الداكن والفاتح' : L === 'de' ? 'Zwischen dunklem und hellem Design wechseln' : L === 'es' ? 'Cambiar entre tema oscuro y claro' : 'Switch between dark and light theme'}">🌙</button>${langSel}${cselect}</div>
 </div></div></header>
