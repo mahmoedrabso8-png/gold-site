@@ -49,8 +49,8 @@ export function ptPages(ctx) {
     lastmod: TODAY,
     alts: [['pt', '/pt/cotacao-do-ouro/'], ['en', '/en/brazil/'], ['x-default', '/en/brazil/']],
     crumbs: [['Cotação do ouro no Brasil', '/pt/cotacao-do-ouro/']],
-    title: 'Cotação do ouro hoje no Brasil: preço do grama em reais',
-    desc: 'Preço do ouro por grama em reais para 24k, 22k, 18k e 14k, calculado a partir da cotação internacional (XAU/USD) e do dólar comercial, com hora da fonte.',
+    title: 'Cotação do Ouro Hoje no Brasil (R$/g): 24K, 18K, Onça e Quilo',
+    desc: 'Veja o preço do grama do ouro hoje em reais (BRL) para ouro 24k (999), 22k, 18k (750) e 14k, além da onça e do quilo — calculado ao vivo pela cotação XAU/USD e dólar comercial.',
     body: `<div class="hero"><h1>Cotação do ouro hoje (R$ por grama)</h1><p class="hero-sub">Preço do ouro 24k (999) e 18k (750) em reais, calculado a partir da cotação internacional (XAU/USD) e do dólar comercial.</p><div class="update-badge"><span class="update-dot"></span>Ao vivo — com hora da fonte e estado de atualização</div></div>
 <p id="price-error" class="error-box" hidden></p>
 <section class="card-section"><h2>Preço do ouro por grama e por quilate</h2><div class="table-wrap"><table class="data-table">

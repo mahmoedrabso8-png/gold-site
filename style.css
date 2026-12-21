@@ -447,3 +447,29 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
 .hl-card span{font-size:.78rem;color:var(--t2)}
 .hl-card strong{font-size:1.05rem;color:var(--g3);direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
 .hl-card small{font-size:.7rem;color:var(--t3)}
+
+/* ── Mobile-first UAE homepage compaction & inline calculator ── */
+.k-retail{margin-top:6px;padding-top:5px;border-top:1px dashed var(--bb);font-size:.72rem;color:var(--t2)}
+.k-retail b{color:var(--t1);direction:ltr;font-variant-numeric:tabular-nums}
+.badge-diff{max-width:680px;margin:2px auto 4px;text-align:center;font-size:.7rem;opacity:.85}
+.market-settings{padding:10px 14px;margin:10px 0;gap:4px 12px;font-size:.74rem}
+.market-settings p{line-height:1.55;margin:0}
+.quick-calc h2{margin-bottom:12px}
+.qc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(min-width:720px){.qc-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.qc-grid label{display:flex;flex-direction:column;gap:4px;font-size:.76rem;color:var(--t2);font-weight:700}
+.qc-grid input,.qc-grid select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--bb);background:var(--bg);color:var(--t1);font:inherit;font-size:.88rem;font-weight:700}
+.qc-out{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--bc2);border:1px solid var(--bb);border-radius:12px;padding:12px 14px}
+.qc-out>div{display:flex;flex-direction:column;gap:2px}
+.qc-out span{font-size:.72rem;color:var(--t2)}
+.qc-out strong{font-size:1.25rem;color:var(--g3);direction:ltr;font-variant-numeric:tabular-nums}
+.qc-out small{font-size:.76rem;color:var(--t2);direction:ltr;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+  .hero{padding:14px 0 4px}
+  .hero h1{font-size:1.25rem;margin-bottom:4px}
+  .hero-sub{font-size:.78rem;margin:2px auto 4px}
+  .refresh-policy,.badge-diff{font-size:.66rem;margin:2px auto 6px;line-height:1.45}
+  .karat-grid{gap:8px;margin:8px 0 12px}
+  .karat-card{padding:11px 9px}
+  .k-price{font-size:1.32rem;margin:2px 0}
+}
