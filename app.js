@@ -66,17 +66,10 @@ async function sb(path,opts={}){
   if(!r.ok) throw new Error('db '+r.status);
   return opts.method==='POST'?null:r.json();
 }
-const latestRow=async()=>(await sb('/gold_prices?order=fetched_at.desc&limit=1&select=fetched_at,price_24k,raw_json'))[0]||null;
 async function rowBefore(ms){
   const t=new Date(Date.now()-ms).toISOString();
   return (await sb(`/gold_prices?fetched_at=lte.${t}&order=fetched_at.desc&limit=1&select=price_24k,fetched_at`))[0]||null;
 }
-function saveRow(g24,usd,sourceAt){
-  return sb('/gold_prices',{method:'POST',body:JSON.stringify({currency:'AED',
-    price_24k:+g24.toFixed(4),price_22k:+(g24*22/24).toFixed(4),price_21k:+(g24*21/24).toFixed(4),price_18k:+(g24*18/24).toFixed(4),
-    price_troy:+(g24*TROY).toFixed(4),raw_json:{priceUSD:usd,usdToAed:AED,source:'browser',sourceAt:sourceAt||null}})});
-}
-
 /* ── Live price ── */
 async function fetchLive(){
   let d=null;
@@ -94,21 +87,13 @@ async function fetchLive(){
   return {g24:d.price*AED/TROY,usd:d.price,at:d.updatedAt||null,sourceAt:d.updatedAt||null,fetchedAt:new Date().toISOString(),storedAt:null};
 }
 
+// The price a visitor sees comes from the site's own /api/gold, or from the quote printed in the page.
+// It is never read from the public database: anyone holding the page's key could have written that row.
 async function getPrice(){
-  let cached=null;
-  try{cached=await latestRow();}catch(e){}
-  const stored=cached?{g24:+cached.price_24k,at:cached.raw_json?.sourceAt||cached.fetched_at,sourceAt:cached.raw_json?.sourceAt||null,storedAt:cached.fetched_at,fetchedAt:new Date().toISOString()}:null;
-  // Sanity check: the stored row is public-writable, so ignore it when it is far from the price baked into this page at build time.
-  const ref=+(window.__G||0),sane=!!stored&&Number.isFinite(stored.g24)&&stored.g24>0&&(!(ref>0)||Math.abs(stored.g24/ref-1)<=0.10);
-  if(stored&&!sane){console.warn('Stored price rejected: too far from the reference');}
-  if(stored&&sane&&['LIVE','CLOSED'].includes(priceState(stored).state))return stored;
-  try{
-    const live=await fetchLive();
-    saveRow(live.g24,live.usd,live.sourceAt).catch(()=>{});
-    return live;
-  }catch(e){
-    if(stored&&sane) return stored;
-    if(stored&&window.__QUOTE&&ref>0)return {g24:ref,at:window.__QUOTE.sourceAt||null,sourceAt:window.__QUOTE.sourceAt||null,fetchedAt:new Date().toISOString(),storedAt:null};
+  try{return await fetchLive();}
+  catch(e){
+    const ref=+(window.__G||0),q=window.__QUOTE||{};
+    if(ref>0&&priceState({g24:ref,sourceAt:q.sourceAt}).usable)return {g24:ref,at:q.sourceAt||null,sourceAt:q.sourceAt||null,fetchedAt:new Date().toISOString(),storedAt:null};
     throw e;
   }
 }
@@ -262,13 +247,13 @@ function initQuickCalc(){
   setDgjg(saved);
 }
 async function loadRetail(){
-  const block=document.querySelector('[data-retail]');if(!block)return;
+  const block=document.querySelector('[data-retail]')||(document.querySelector('[data-retail-cell]')?document.createElement('div'):null);if(!block)return;
   const stamp=iso=>{const t=Date.parse(iso);if(!isFinite(t))return '—';const d=new Date(t+4*3600000),p=n=>String(n).padStart(2,'0');return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes());};
   const label=(state,iso)=>state==='live'?(EN?'State: current · read '+stamp(iso)+' (Dubai)':'الحالة: حديثة · قُرئت '+stamp(iso)+' (دبي)'):state==='delayed'?(EN?'State: delayed · last read '+stamp(iso)+' (Dubai)':'الحالة: متأخرة · آخر قراءة '+stamp(iso)+' (دبي)'):(EN?'State: last saved read · '+stamp(iso)+' (Dubai)':'الحالة: آخر قراءة محفوظة · '+stamp(iso)+' (دبي)');
   const apply=(karats,readAt,forceDelayed)=>{
     Object.keys(karats).forEach(k=>{const el=block.querySelector('[data-retail-k="'+k+'"]');if(el)el.textContent=Number(karats[k]).toFixed(2);});
     const readMs=Date.parse(readAt||block.dataset.readAt);
-    if(!forceDelayed||Date.now()-readMs<=48*3600000){$$('[data-retail-cell]').forEach(el=>{const v=Number(karats[el.dataset.retailCell]);if(v>0)el.textContent=v.toFixed(2);});setDgjg(karats);}
+    if(!forceDelayed||Date.now()-readMs<=48*3600000){$$('[data-retail-cell]').forEach(el=>{const v=Number(karats[el.dataset.retailCell])*(+(el.dataset.retailW||1));if(v>0)el.textContent=fmt(v);});setDgjg(karats);}
     if(readAt)block.dataset.readAt=readAt;
     const spot=G.g24>0?G.g24:0,ratio=spot?karats[24]/spot:null;
     const inBand=ratio!=null&&ratio>=1.015&&ratio<=1.035;
@@ -332,7 +317,7 @@ async function load(){
   }catch(e){
     initialLoading=false;
     G.stale=!priceState(G).usable;statusPrice();if(window.GoldAlerts)window.GoldAlerts.check();
-    if(err){err.hidden=false;err.textContent=EN?'Refresh failed. '+priceLabel(priceState(G).state,'en'):'تعذر التحديث. '+priceLabel(priceState(G).state,'ar');}
+    if(err){err.hidden=priceState(G).usable;err.textContent=EN?'Refresh failed. '+priceLabel(priceState(G).state,'en'):'تعذر التحديث. '+priceLabel(priceState(G).state,'ar');}
     if(G.g24){paint();labels();nisab();calc();zakat();}
   }finally{
     initialLoading=false;
@@ -347,6 +332,7 @@ async function spark(){
   try{
     const s=new Date(Date.now()-48*3600*1000).toISOString();
     rows=(await sb(`/gold_prices?fetched_at=gte.${s}&order=fetched_at.desc&limit=600&select=fetched_at,price_24k`)).reverse();
+    const ref=G.g24||+(window.__G||0);if(ref>0)rows=rows.filter(r=>Math.abs(r.price_24k/ref-1)<=0.10);
   }catch(e){}
   if(rows.length<2){const box=cv.closest('.card-section');if(box) box.hidden=true;return;}
   const ctx=cv.getContext('2d'),dpr=window.devicePixelRatio||1,W=cv.clientWidth||700,H=130;

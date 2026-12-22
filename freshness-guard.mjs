@@ -25,7 +25,6 @@ export const GUARD_INTERVAL_MIN = 10;        // this workflow's own cron
 export const GUARD_SKIP_MIN = 25;            // two and a half missed passes
 
 export const TARGETS = [
-  {name: 'uae', workflow: 'uaegold.yml', url: 'https://uaegoldprices.maelumatii.com/', meta: 'uaegold-build', format: 'iso'},
   {name: 'saudi', workflow: 'saudigold.yml', url: 'https://saudigoldprices.maelumatii.com/', meta: 'saudigold-build', format: 'compact'}
 ];
 
