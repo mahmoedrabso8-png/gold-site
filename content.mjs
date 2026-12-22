@@ -519,7 +519,7 @@ ${links(L, `gold-${k}k`)}`,
 <div class="field"><label for="c-mtype">${en?'Making charged':'حساب المصنعية'}</label><select id="c-mtype"><option value="gram">${en?'Per gram':'لكل غرام'}</option><option value="piece">${en?'For the piece':'إجمالي القطعة'}</option><option value="percent">${en?'% of gold value':'نسبة من الذهب'}</option></select></div>
 <div class="field"><label for="c-mc">${en?'Making (amount or %)':'المصنعية (مبلغ أو %)'}</label><input id="c-mc" type="number" inputmode="decimal" min="0" step="0.01" value="10" /></div>
 <div class="field"><label for="c-tax-rate">${en?'Invoice tax (%)':'ضريبة الفاتورة (%)'}</label><input id="c-tax-rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="5" /></div>
-<div class="field"><label for="c-tax-base">${en?'Tax applies to':'تُحسب الضريبة على'}</label><select id="c-tax-base"><option value="all">${en?'Gold + making':'الذهب والمصنعية'}</option><option value="making">${en?'Making only':'المصنعية فقط'}</option><option value="gold">${en?'Gold only':'قيمة الذهب فقط'}</option></select></div>
+<div class="field"><label for="c-tax-base">${en?'Tax applies to':'تُحسب الضريبة على'}</label><select id="c-tax-base"><option value="all">${en?'Gold + making':'ذهب + مصنعية'}</option><option value="making">${en?'Making only':'المصنعية فقط'}</option><option value="gold">${en?'Gold only':'قيمة الذهب فقط'}</option></select></div>
 </div>
 <details class="faq calc-more"><summary>${en?'Have a shop’s gram price or a discount?':'عندك سعر غرام من المحل أو خصم؟'}</summary><div class="form-grid two">
 <div class="field"><label for="c-rate">${en?'Shop gram price':'سعر غرام المحل'}</label><input id="c-rate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${en?'Blank = automatic':'فارغ = تلقائي'}" /></div>
@@ -1267,7 +1267,9 @@ ${links('en', '')}`,
     out.push({ lang: L, fixed: true, slug: 'gold-price-yesterday', alt: true, noindex: !yday,
       crumbs: [[en ? 'Gold rate yesterday' : 'سعر الذهب أمس', url(L, 'gold-price-yesterday')]],
       title: en ? 'Gold Rate Yesterday in UAE & Last 10 Days Prices (AED)' : 'سعر الذهب أمس في الإمارات وأسعار آخر 10 أيام بالدرهم',
-      desc: en ? 'Yesterday\'s closing gold rate in the UAE for 24K, 22K, 21K and 18K, compared with today\'s live price, plus the gold rate for the last 10 days.'
+      desc: prevRetail ? (en ? `Gold rate in the UAE on ${dd(prevRetail.day)}: 24K AED ${fmt(prevRetail.karats[24])}, 22K ${fmt(prevRetail.karats[22])}, 21K ${fmt(prevRetail.karats[21])}, 18K ${fmt(prevRetail.karats[18])} per gram in Dubai shops, next to today and the last 10 days.`
+        : `سعر الذهب في الإمارات يوم ${dd(prevRetail.day)}: عيار 24 بـ ${fmt(prevRetail.karats[24])} درهم في محلات دبي، عيار 22 بـ ${fmt(prevRetail.karats[22])}، عيار 21 بـ ${fmt(prevRetail.karats[21])}، عيار 18 بـ ${fmt(prevRetail.karats[18])}، مع سعر اليوم وآخر 10 أيام.`)
+        : en ? 'Yesterday\'s closing gold rate in the UAE for 24K, 22K, 21K and 18K, compared with today\'s live price, plus the gold rate for the last 10 days.'
         : 'سعر إغلاق الذهب أمس في الإمارات لعيار 24 و22 و21 و18 مقارنة بسعر اليوم المباشر، مع جدول أسعار الذهب لآخر 10 أيام.',
       body: `${hero(en ? 'Gold Rate Yesterday in UAE' : 'سعر الذهب أمس في الإمارات', yday ? (en ? `Closing prices for ${dd(yday.day)} and the last 10 days` : `أسعار الإغلاق يوم ${dd(yday.day)} وآخر 10 أيام`) : '', L)}
 ${errBox}
@@ -1275,7 +1277,7 @@ ${prevRetail ? `<section class="card-section"><h2>${en ? 'Dubai shop price: prev
 <thead><tr><th>${en ? 'Karat' : 'العيار'}</th><th>${dd(prevRetail.day)}</th><th>${en ? 'Now' : 'الآن'}</th><th>${en ? 'Change' : 'التغير'}</th></tr></thead><tbody>
 ${KS.map(k => `<tr><td><strong>${en ? k + 'K' : 'عيار ' + k}</strong></td><td class="n">${fmt(prevRetail.karats[k])}</td><td class="n">${retailCell(k)}</td><td class="n">${kChg(k)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">${en ? 'AED per gram. Suggested retail price published by the Dubai Jewellery Group (DGJG), before making charges and VAT.' : 'بالدرهم للغرام. سعر التجزئة المقترح من مجموعة دبي للذهب والمجوهرات (DGJG)، قبل المصنعية والضريبة.'}</p></section>
-` : ''}${yday ? `<section class="card-section"><h2>${en ? `Yesterday (${dd(yday.day)}) vs today` : `أمس (${dd(yday.day)}) مقارنة باليوم`}</h2><div class="table-wrap"><table class="data-table">
+` : ''}${yday ? `<section class="card-section"><h2>${en ? `Yesterday (${dd(yday.day)}) vs today` : `أمس (${dd(yday.day)}) مقارنة باليوم`}</h2><div class="table-wrap"><table class="data-table tight">
 <thead><tr><th>${en ? 'Karat' : 'العيار'}</th><th>${en ? 'Yesterday close, raw' : 'إغلاق أمس (خام)'}</th><th>${en ? 'Today, raw' : 'اليوم (خام)'}</th></tr></thead><tbody>
 ${KS.map(k => `<tr><td><a href="${url(L, 'gold-' + k + 'k')}"><strong>${en ? k + 'K' : 'عيار ' + k}</strong></a></td><td class="n">${fmt(yday.close * k / 24)}</td><td class="n">${P(k)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">${en ? 'AED per gram. Yesterday vs the day before' : 'بالدرهم للغرام. تغيّر أمس عن اليوم السابق'}: ${chgTxt(pc)}</p></section>
