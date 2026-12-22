@@ -15,7 +15,7 @@
 
 const OWNER = 'mahmoedrabso8-png';
 const REPO = 'gold-site';
-const WORKFLOWS = ['uaegold.yml', 'saudigold.yml'];
+const WORKFLOWS = ['saudigold.yml'];
 const REF = 'main';
 const MIN_AGE_MINUTES = 4;
 
