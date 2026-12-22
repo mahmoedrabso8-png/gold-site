@@ -21,8 +21,9 @@ on:
       - 'data/youtube-post-state.json'
       - 'data/uaegold-daily.json'
       - 'data/saudigold-daily.json'
+      - 'data/dgjg-history.json'
 permissions:
-  contents: read
+  contents: write   # the DGJG archive step commits one data file
   actions: write
 concurrency:
   group: deploy
@@ -39,6 +40,8 @@ jobs:
         run: node build.mjs
         env:
           WRITE_DB: '1'
+          # Server key for writing price history. While the secret is unset the build uses the public key.
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
       - name: Reconcile every karat page with its 24K value and with XAU
         run: node tests/reconcile.mjs
       - name: Keep ad intent chips off price copy
@@ -55,6 +58,21 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'mahmoedrabso' }} --branch=main
+      - name: Keep the DGJG price archive
+        # The source has no past prices to ask for, so a reading that is not committed is lost.
+        # Never blocks the deploy; a rejected push is a race with another workflow and is retried.
+        continue-on-error: true
+        run: |
+          git config user.name "dgjg-archive-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/dgjg-history.json
+          if git diff --cached --quiet; then echo "no new DGJG reading"; exit 0; fi
+          git commit -q -m "chore: dgjg price archive [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 4
+          done
+          exit 1
       - name: Notify IndexNow
         run: node scripts/indexnow.mjs || true
       - name: Morning safety net for the jobs digest
