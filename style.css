@@ -104,7 +104,7 @@ a.karat-card:hover{transform:translateY(-3px);border-color:rgba(233,184,0,.5);bo
 .note{margin-top:10px;font-size:.74rem;color:var(--t3)}
 
 /* Tables */
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;width:100%;display:block}
+.table-wrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;max-width:100%;width:100%;display:block}
 .data-table{width:100%;border-collapse:collapse;font-size:.84rem}
 .data-table th{background:var(--bc2);color:var(--g4);padding:9px 12px;text-align:start;font-weight:700;border-bottom:1px solid var(--bb);white-space:nowrap}
 .data-table td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
@@ -491,6 +491,8 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
 /* ── Price tables that stay tables on a phone, instead of one card per row ── */
 .tight th{white-space:normal;line-height:1.4;vertical-align:bottom}
 .tight td{font-variant-numeric:tabular-nums}
+/* These tables fit the screen, so their wrapper must not scroll: an ad placed after the table would be cut by it */
+.table-wrap:has(>.tight){overflow:visible}
 .card-section h3+.table-wrap{margin-top:4px}
 .day-line{margin:8px 0 6px;font-size:.88rem;line-height:1.75;color:var(--t1)}
 .oz-line{margin-top:14px;font-size:.86rem;line-height:1.8}
@@ -514,6 +516,7 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
   .tight th:first-child,.tight td:first-child{padding-inline-start:2px}
   .tight.wrap-first td:first-child{white-space:normal;line-height:1.5}
   .tight .carry-tag{display:block;font-size:.62rem;line-height:1.2}
+  .tight .chg{background:none;border:0;padding:0;font-size:.72rem}
   .hero .hero-sub{font-size:.84rem;line-height:1.65;color:var(--t1)}
   .meta-row{padding:9px 11px;gap:5px 12px;font-size:.74rem;justify-content:flex-start}
   .meta-row .btn-sm{margin-inline-start:auto}
@@ -529,3 +532,4 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
 .calc-more{margin:0 0 14px}.calc-more .form-grid{padding:12px 0 0;margin-bottom:8px}
 /* 16px keeps iPhones from zooming the page when a field is tapped */
 @media(max-width:720px){.field input,.field select{font-size:16px}.form-grid.two{gap:10px}.form-grid.two .field input,.form-grid.two .field select{padding-inline:10px}}
+@media(max-width:350px){.tight{font-size:.7rem}.tight th{font-size:.62rem;padding:6px 3px}.tight td{padding:8px 3px}}
