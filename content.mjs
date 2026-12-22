@@ -1,6 +1,7 @@
 import { retailBand } from './retail-source.mjs';
 import { fillDesc } from './edge-core.mjs';
-import { dgjgTable } from './dgjg-history.mjs';
+import { dgjgPrevious, dgjgTable } from './dgjg-history.mjs';
+import { dgjgCell, dgjgChange, dgjgSentence, dgjgState } from './dgjg-move.mjs';
 import { vnPremium } from './vn-source.mjs';
 import { travelPages, TRAVEL_CATALOG } from './travel-content.mjs';
 import { seoPages, SEO_CATALOG } from './seo-content.mjs';
@@ -22,6 +23,7 @@ import { euroCountryNote } from './euro-country-notes.mjs';
 import { quoteToolPages } from './quote-tools-content.mjs';
 import { portfolioPages } from './portfolio-content.mjs';
 import { homeTools, bullionStrip } from './home-components.mjs';
+import { uaePages } from './uae-content.mjs';
 import { articleLibrary, articleBody, relatedArticles } from './article-discovery.mjs';
 import { weightPages } from './weight-content.mjs';
 import { resalePages } from './resale-content.mjs';
@@ -126,7 +128,17 @@ export function pages(ctx) {
   // stays in the retail block below, where its own date is printed beside it.
   const RETAIL_MAX_AGE_MS = 48 * 3600000;
   const freshRetail = ctx.retail && ctx.retail.karats && (!ctx.retail.stale || Date.now() - Date.parse(ctx.retail.readAt) <= RETAIL_MAX_AGE_MS) ? ctx.retail.karats : null;
-  const retailCell = (k, w = 1) => freshRetail && freshRetail[k] > 0 ? `<bdi data-retail-cell="${k}"${w !== 1 ? ` data-retail-w="${w}"` : ''}>${fmt(Number(freshRetail[k]) * w)}</bdi>` : '—';
+  // mc = making charge per gram, pct = tax on the whole: the browser and the edge function re-derive the same figure.
+  const retailCell = (k, w = 1, { mc = 0, pct = 0 } = {}) => {
+    const a = { 'data-retail-cell': k, ...(w !== 1 && { 'data-retail-w': w }), ...(mc && { 'data-retail-mc': mc }), ...(pct && { 'data-retail-pct': pct }) };
+    const v = dgjgCell(n => a[n], freshRetail);
+    return v ? `<bdi ${Object.entries(a).map(([n, x]) => `${n}="${x}"`).join(' ')}>${v}</bdi>` : '—';
+  };
+  // Up or down against the previous day's Dubai shop price. Empty until the archive holds a day to compare with.
+  const readMs = freshRetail ? Date.parse(ctx.retail.readAt) : NaN;
+  const prevRetail = freshRetail ? dgjgPrevious(ctx.dgjgHistory, readMs) : null;
+  const kChg = k => { const c = dgjgChange(freshRetail, prevRetail, k); return c ? `<span class="k-chg ${c.dir}" data-k-chg="${k}">${c.text}</span>` : ''; };
+  const dayMove = (L, k) => { const t = freshRetail && dgjgSentence(L, freshRetail, prevRetail, readMs, k); return t ? `<span data-day-move="${k}">${t}</span>` : null; };
   // Snippets with the numbers in them. {d} = the quote's day in Dubai, {r21} = raw 21K, {s21} = DGJG shop price.
   // The same template travels in the page (data-live), so the edge function can refill it on each request.
   const liveDesc = (L, shop, raw, plain) => {
@@ -139,10 +151,9 @@ export function pages(ctx) {
     const r = freshRetail;
     const en = L === 'en';
     return `<div class="karat-grid">${KS.map(k => `<a class="karat-card" href="${url(L, 'gold-' + k + 'k')}">
-  <span class="karat-badge">${en ? k + 'K' : 'عيار ' + k}</span>
-  <div class="karat-label"><bdi>${K[k].purity}</bdi></div>
+  <div class="k-top"><span class="karat-badge">${en ? k + 'K' : 'عيار ' + k}</span><span class="karat-label"><bdi>${K[k].purity}</bdi></span></div>
   ${r && r[k] > 0
-    ? `<div class="k-cap">${en ? 'Dubai shop price' : 'سعر محلات دبي'}</div><div class="k-price">${retailCell(k)}</div><div class="k-raw"><span>${en ? 'Raw, live' : 'الخام المباشر'}</span> <b>${P(k)}</b></div>`
+    ? `<div class="k-cap">${en ? 'Dubai shop price' : 'سعر محلات دبي'}</div><div class="k-line"><div class="k-price">${retailCell(k)}</div>${kChg(k)}</div><div class="k-raw"><span>${en ? 'Raw, live' : 'الخام المباشر'}</span> <b>${P(k)}</b></div>`
     : `<div class="k-cap">${en ? 'Raw gold, live' : 'الذهب الخام المباشر'}</div><div class="k-price">${P(k)}</div><div class="k-usd">$${P(k, 1, { cur: 'usd' })}</div>`}
   <div class="k-unit">${en ? 'AED per gram' : 'درهم للغرام'}</div></a>`).join('')}</div>`;
   };
@@ -170,13 +181,6 @@ export function pages(ctx) {
   };
   // ── سعر التجزئة المقترح (DGJG) — سطر منفصل عن سعر الذهب الخام ──
   const RK = [24, 22, 21, 18, 14];
-  const pad2 = n => String(n).padStart(2, '0');
-  const dubaiStamp = iso => {
-    const t = Date.parse(iso);
-    if (!Number.isFinite(t)) return '—';
-    const d = new Date(t + 4 * 3600000);
-    return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
-  };
   const retailLine = L => {
     if (L !== 'ar' && L !== 'en') return '';
     const r = ctx.retail;
@@ -184,20 +188,15 @@ export function pages(ctx) {
     const en = L === 'en';
     const band = retailBand(r.karats[24], Number(ctx.g24) || 0);
     const state = r.stale ? 'stale' : (band.inBand ? 'live' : 'delayed');
-    const chips = RK.filter(k => r.karats[k] > 0).map(k => `<div class="retail-chip"><span class="rc-k">${en ? k + 'K' : 'عيار ' + k}</span><span class="rc-v"><bdi data-retail-k="${k}">${Number(r.karats[k]).toFixed(2)}</bdi> <span class="rc-u">${en ? 'AED/g' : 'د.إ/غرام'}</span></span></div>`).join('');
-    const stamp = dubaiStamp(r.readAt);
-    const stateText = state === 'live'
-      ? (en ? `State: current · read ${stamp} (Dubai)` : `الحالة: حديثة · قُرئت ${stamp} (دبي)`)
-      : state === 'delayed'
-        ? (en ? `State: delayed · last read ${stamp} (Dubai)` : `الحالة: متأخرة · آخر قراءة ${stamp} (دبي)`)
-        : (en ? `State: last saved read · ${stamp} (Dubai)` : `الحالة: آخر قراءة محفوظة · ${stamp} (دبي)`);
+    const table = dgjgTable(ctx.dgjgHistory, L);
+    const chips = table ? '' : `<div class="retail-chips">${RK.filter(k => r.karats[k] > 0).map(k => `<div class="retail-chip"><span class="rc-k">${en ? k + 'K' : 'عيار ' + k}</span><span class="rc-v"><bdi data-retail-k="${k}">${Number(r.karats[k]).toFixed(2)}</bdi> <span class="rc-u">${en ? 'AED/g' : 'د.إ/غرام'}</span></span></div>`).join('')}</div>`;
+    const k14 = table && r.karats[14] > 0 ? (en ? ` 14K: <bdi data-retail-k="14">${Number(r.karats[14]).toFixed(2)}</bdi> AED.` : ` عيار 14: <bdi data-retail-k="14">${Number(r.karats[14]).toFixed(2)}</bdi> درهم.`) : '';
     const bandText = band.ratio == null ? '' : (en ? `Retail 24K vs raw spot: ${((band.ratio - 1) * 100).toFixed(2)}% (expected 1.5%–3.5%)` : `فارق التجزئة عن سعر الذهب الخام: ${((band.ratio - 1) * 100).toFixed(2)}% (المتوقع 1.5%–3.5%)`);
     return `<section class="card-section retail-block" data-retail data-state="${state}" data-read-at="${r.readAt}">
-<h2>${en ? 'Suggested retail price — Dubai Jewellery Group' : 'سعر التجزئة المقترح — مجموعة دبي للذهب والمجوهرات'}</h2>
-<div class="retail-chips">${chips}</div>
-<p class="note" data-retail-note>${en ? 'Suggested retail price published by DGJG (dubaicityofgold.com). It is not the spot price and it is a separate line: the raw gold figures on this page are not derived from it.' : 'سعر تجزئة مقترح منشور من DGJG (dubaicityofgold.com)، وليس سعر السوق الفوري، وهو سطر منفصل تماماً: أرقام الذهب الخام في هذه الصفحة لا تُحسب منه.'}</p>
-<p class="note" data-retail-state>${stateText}</p>
-<p class="note" data-retail-band>${bandText}</p>
+<h2>${table ? (en ? 'Dubai shop price: morning, afternoon and evening' : 'سعر محلات دبي صباحاً وظهراً ومساءً') : (en ? 'Dubai shop price (DGJG)' : 'سعر محلات دبي المعلن (DGJG)')}</h2>
+${table}${chips}
+<p class="note" data-retail-note>${en ? 'Suggested retail price published by the Dubai Jewellery Group, DGJG (dubaicityofgold.com), before making charges and VAT.' : 'سعر التجزئة المقترح الذي تنشره مجموعة دبي للذهب والمجوهرات DGJG (dubaicityofgold.com)، قبل المصنعية والضريبة.'}${k14}</p>
+<p class="note"><span data-retail-state>${dgjgState(L, state, Date.parse(r.readAt))}</span> · <span data-retail-band>${bandText}</span></p>
 </section>`;
   };
   // ── فيتنام: سعر سوق SJC مقابل السعر العالمي ──
@@ -257,44 +256,46 @@ export function pages(ctx) {
       ['gold-price-usd', 'سعر الذهب عالمياً', 'الأونصة بالدولار مباشر'], ['dollar', 'سعر الدولار اليوم', 'مباشر بكل العملات'], ['silver', 'سعر الفضة اليوم', 'الغرام والأونصة والكيلو'],
       ['gcc', 'أسعار الذهب في الخليج', 'مقارنة بين 6 دول'], ['saudi', 'سعر الذهب في السعودية', 'بالريال السعودي'], ['kuwait', 'سعر الذهب في الكويت', 'بالدينار الكويتي'],
       ['qatar', 'سعر الذهب في قطر', 'بالريال القطري'], ['oman', 'سعر الذهب في عُمان', 'بالريال العُماني'], ['bahrain', 'سعر الذهب في البحرين', 'بالدينار البحريني'], ['egypt', 'سعر الذهب في مصر', 'بالجنيه المصري'], ['iraq', 'سعر الذهب في العراق', 'بالدينار العراقي'], ['jordan', 'سعر الذهب في الأردن', 'بالدينار الأردني'], ['morocco', 'سعر الذهب في المغرب', 'بالدرهم المغربي'], ['algeria', 'سعر الذهب في الجزائر', 'بالدينار الجزائري'], ['lebanon', 'سعر الذهب في لبنان', 'بالليرة والدولار'], ['tunisia', 'سعر الذهب في تونس', 'بالدينار التونسي'], ['libya', 'سعر الذهب في ليبيا', 'بالدينار الليبي'], ['yemen', 'سعر الذهب في اليمن', 'بالريال اليمني'],
-      ['gold-bars', 'أسعار السبائك', 'من 1 غرام إلى 1 كيلو'], ['used-gold-price', 'سعر الذهب المستعمل', 'بيع وشراء حسب العيار'], ['gold-calculator', 'حاسبة الذهب', 'بالمصنعية والضريبة'], ['gold-dca-calculator', 'حاسبة الادخار الشهري بالذهب', 'خطة شراء السبائك شهرياً (DCA)'], ['gold-resale-calculator', 'حاسبة بيع الذهب', 'قارن صافي العروض ونقطة التعادل'], ['gold-weight-converter', 'محول الوزن والنقاء', 'غرام وأونصة وذهب خالص'], ['zakat-calculator', 'حاسبة زكاة الذهب', 'النصاب وقيمة الزكاة'],
+      ['gold-bars', 'أسعار السبائك', 'من 1 غرام إلى 1 كيلو'], ['used-gold-price', 'سعر الذهب المستعمل', 'بيع وشراء حسب العيار'], ['gold-coin-price', 'سعر الجنيه الذهب', '8 غرام عيار 21 و22'], ['uae-gold-markets', 'أبوظبي والشارقة ودبي', 'السعر وأسواق الذهب'], ['gold-calculator', 'حاسبة الذهب', 'بالمصنعية والضريبة'], ['gold-dca-calculator', 'حاسبة الادخار الشهري بالذهب', 'خطة شراء السبائك شهرياً (DCA)'], ['gold-resale-calculator', 'حاسبة بيع الذهب', 'قارن صافي العروض ونقطة التعادل'], ['gold-weight-converter', 'محول الوزن والنقاء', 'غرام وأونصة وذهب خالص'], ['zakat-calculator', 'حاسبة زكاة الذهب', 'النصاب وقيمة الزكاة'],
       ['gold-price-yesterday', 'سعر الذهب أمس', 'وآخر 10 أيام'], ['weekly-gold-report', 'التقرير الأسبوعي للذهب', 'أعلى وأدنى سعر وتغير 7 و30 يوماً'], ['gold-forecast', 'توقعات الذهب', 'الاتجاه والعوامل المؤثرة'], ['history', 'أرشيف الأسعار', 'سعر الذهب يوماً بيوم'], ['embed', 'تضمين ويدجت الذهب', 'أضف الأسعار الحية لموقعك مجاناً'],
       ['articles', 'مقالات وأدلة الذهب', 'شروحات الشراء والادخار والزكاة']],
     en: [['assistant', 'Gold price assistant', 'Ask any gold or currency question'], ['gold-22k', '22K gold rate', 'Popular for Indian jewellery'], ['gold-24k', '24K gold rate', 'Pure gold & bars'], ['gold-21k', '21K gold rate', 'Gulf jewellery'], ['gold-18k', '18K gold rate', 'Diamond jewellery'],
       ['gold-price-usd', 'Gold price in USD', 'Live ounce XAU/USD'], ['dollar', 'US dollar rate', 'Live vs 40 currencies'], ['silver', 'Silver price', 'Per gram, ounce & kg'],
       ['gcc', 'Gulf gold prices', 'Compare 6 countries'], ['saudi', 'Gold price in Saudi Arabia', 'In SAR'], ['kuwait', 'Gold price in Kuwait', 'In KWD'],
       ['qatar', 'Gold price in Qatar', 'In QAR'], ['oman', 'Gold price in Oman', 'In OMR'], ['bahrain', 'Gold price in Bahrain', 'In BHD'], ['egypt', 'Gold price in Egypt', 'In EGP'], ['india', 'Gold rate in India', 'In INR, 22K & 24K'], ['pakistan', 'Gold rate in Pakistan', 'In PKR, per tola'], ['bangladesh', 'Gold price in Bangladesh', 'In BDT'], ['turkey', 'Gold price in Turkey', 'Gram altın in TRY'], ['usa', 'Gold price in USA', 'In USD'], ['uk', 'Gold price in UK', 'In GBP'], ['canada', 'Gold price in Canada', 'In CAD'], ['australia', 'Gold price in Australia', 'In AUD'], ['philippines', 'Gold price in Philippines', 'In PHP'], ['malaysia', 'Gold price in Malaysia', 'Emas 916 in MYR'], ['nepal', 'Gold price in Nepal', 'In NPR, per tola'], ['southafrica', 'Gold price in South Africa', 'Krugerrand in ZAR'], ['iraq', 'Gold price in Iraq', 'In IQD'], ['jordan', 'Gold price in Jordan', 'In JOD'], ['morocco', 'Gold price in Morocco', 'In MAD'], ['algeria', 'Gold price in Algeria', 'In DZD'], ['indonesia', 'Gold price in Indonesia', 'Antam bars in IDR'], ['thailand', 'Gold price in Thailand', 'Per baht weight, THB'], ['vietnam', 'Gold price in Vietnam', 'SJC bars in VND'], ['singapore', 'Gold price in Singapore', 'GST-free IPM in SGD'], ['srilanka', 'Gold price in Sri Lanka', 'In LKR'], ['germany', 'Gold price in Germany', 'VAT-free bullion, EUR'], ['japan', 'Gold price in Japan', 'In JPY'], ['switzerland', 'Gold price in Switzerland', 'Home of PAMP, CHF'], ['nigeria', 'Gold price in Nigeria', 'In NGN'], ['ghana', 'Gold price in Ghana', 'The Gold Coast, GHS'], ['kenya', 'Gold price in Kenya', 'In KES'], ['mexico', 'Gold price in Mexico', 'Centenario in MXN'], ['brazil', 'Gold price in Brazil', 'Ouro 18K in BRL'], ['china', 'Gold price in China', '999 gold in CNY'], ['france', 'Gold price in France', 'Napoleon coins, EUR'], ['italy', 'Gold price in Italy', '18K standard, EUR'], ['spain', 'Gold price in Spain', 'Oro de ley, EUR'], ['lebanon', 'Gold price in Lebanon', 'In LBP & USD'], ['tunisia', 'Gold price in Tunisia', 'In TND'], ['libya', 'Gold price in Libya', 'In LYD'], ['yemen', 'Gold price in Yemen', 'In YER'], ['gold-rate-inr', 'Gold rate in INR', 'Dubai price in rupees'], ['gold-rate-pkr', 'Gold rate in PKR', 'Per tola in rupees'],
-      ['gold-bars', 'Gold bar prices', '1 g to 1 kg, tola bars'], ['used-gold-price', 'Used gold price', 'Sell and buy by karat'], ['gold-calculator', 'Gold calculator', 'With making charges & VAT'], ['gold-dca-calculator', 'Gold monthly savings (DCA)', 'Plan monthly gold bar accumulation'], ['gold-resale-calculator', 'Resale calculator', 'Compare net offers & break-even'], ['gold-weight-converter', 'Weight & purity', 'Grams, troy ounces & fine gold'], ['gold-price-yesterday', 'Last 10 days', 'Yesterday\'s gold rate'], ['weekly-gold-report', 'Weekly gold report', '7-day & 30-day high, low & change'], ['zakat-calculator', 'Zakat calculator', 'Nisab and zakat due'], ['embed', 'Embed gold widget', 'Free live gold ticker for your site'],
+      ['gold-bars', 'Gold bar prices', '1 g to 1 kg, tola bars'], ['used-gold-price', 'Used gold price', 'Sell and buy by karat'], ['gold-coin-price', 'Gold coin price', '8 g pavan and sovereign'], ['uae-gold-markets', 'Abu Dhabi, Sharjah, Dubai', 'Rate and gold souks'], ['gold-calculator', 'Gold calculator', 'With making charges & VAT'], ['gold-dca-calculator', 'Gold monthly savings (DCA)', 'Plan monthly gold bar accumulation'], ['gold-resale-calculator', 'Resale calculator', 'Compare net offers & break-even'], ['gold-weight-converter', 'Weight & purity', 'Grams, troy ounces & fine gold'], ['gold-price-yesterday', 'Last 10 days', 'Yesterday\'s gold rate'], ['weekly-gold-report', 'Weekly gold report', '7-day & 30-day high, low & change'], ['zakat-calculator', 'Zakat calculator', 'Nisab and zakat due'], ['embed', 'Embed gold widget', 'Free live gold ticker for your site'],
       ['articles', 'Gold guides & articles', 'Buying tips, karats and why prices rise']]
   };
   const COUNTRY_SLUGS = ['saudi','kuwait','qatar','oman','bahrain','egypt','iraq','jordan','morocco','algeria','lebanon','tunisia','libya','yemen','india','pakistan','bangladesh','turkey','usa','uk','canada','australia','philippines','malaysia','nepal','southafrica','indonesia','thailand','vietnam','singapore','srilanka','germany','japan','switzerland','nigeria','ghana','kenya','mexico','brazil','china','france','italy','spain'];
-  const links = (L, skip) => `<section class="card-section"><h2>${L === 'en' ? 'More gold prices & tools' : 'أسعار وأدوات أخرى'}</h2><div class="links-grid">${LINKS[L].filter(l => !/calculator|weight-converter|portfolio/.test(skip||'') || ['assistant','gold-22k','gold-24k','gold-21k','gold-18k','gold-price-usd','gold-bars','gold-calculator','gold-resale-calculator','gold-weight-converter','zakat-calculator','articles'].includes(l[0])).filter(l => l[0] !== skip && (!COUNTRY_SLUGS.includes(l[0]) || (skip !== '' && (L === 'en' ? ['saudi','kuwait','egypt','india','pakistan'] : ['saudi','kuwait','qatar','egypt']).includes(l[0])))).filter((l, i, a) => a.findIndex(m => m[0] === l[0]) === i).map(([s, n, d]) => `<a class="link-card" href="${url(L, s)}">${n}<span>${d}</span></a>`).join('')}<a class="link-card" href="${url(L, 'countries')}">${L === 'en' ? 'All countries' : 'كل الدول'}<span>${L === 'en' ? 'Gold price by country' : 'سعر الذهب حسب الدولة'}</span></a></div></section>`;
+  const links = (L, skip) => `<section class="card-section"><h2>${L === 'en' ? 'More gold prices & tools' : 'أسعار وأدوات أخرى'}</h2><div class="links-grid links-compact">${LINKS[L].filter(l => !/calculator|weight-converter|portfolio/.test(skip||'') || ['assistant','gold-22k','gold-24k','gold-21k','gold-18k','gold-price-usd','gold-bars','gold-calculator','gold-resale-calculator','gold-weight-converter','zakat-calculator','articles'].includes(l[0])).filter(l => l[0] !== skip && (!COUNTRY_SLUGS.includes(l[0]) || (skip !== '' && (L === 'en' ? ['saudi','kuwait','egypt','india','pakistan'] : ['saudi','kuwait','qatar','egypt']).includes(l[0])))).filter((l, i, a) => a.findIndex(m => m[0] === l[0]) === i).map(([s, n, d]) => `<a class="link-card" href="${url(L, s)}">${n}<span>${d}</span></a>`).join('')}<a class="link-card" href="${url(L, 'countries')}">${L === 'en' ? 'All countries' : 'كل الدول'}<span>${L === 'en' ? 'Gold price by country' : 'سعر الذهب حسب الدولة'}</span></a></div></section>`;
   const why = L => L === 'en'
     ? `<section class="card-section"><h2>Why is the shop price higher than this price?</h2><div class="prose">
-<p>This site shows the <strong>raw gold price</strong> calculated from the global spot price (ounce in USD × 3.6725 ÷ 31.1035 g). Dubai jewellers announce their own daily rate per karat, which closely follows the spot price with a small difference. On top of that, a shop invoice adds:</p>
+<p>The page shows two prices: the <strong>Dubai shop price</strong> published by the Dubai Jewellery Group (DGJG), and the <strong>raw gold price</strong> calculated from the global spot price (ounce in USD × 3.6725 ÷ 31.1035 g). The shop price sits slightly above raw gold. On top of it, an invoice adds:</p>
 <ul><li><strong>Making charges</strong> — usually a few dirhams up to 15+ AED per gram depending on the design.</li><li><strong>5% VAT</strong> on jewellery (qualifying investment metals need at least 99% purity and a form tradeable in global bullion markets for zero-rating).</li></ul>
 <p>Use the <a href="/en/gold-calculator/">gold calculator</a> to add making charges and VAT and see the final price.</p>
 <p>Related: <a href="/en/gold-24k/">24K gold rate</a> · <a href="/en/gold-22k/">22K gold rate</a> · <a href="/en/gold-18k/">18K gold rate</a> · <a href="/en/gold-bars/">gold bar prices</a> · <a href="/en/silver/">silver price</a> · <a href="/en/saudi/">gold price in Saudi Arabia</a> · <a href="/en/gcc/">Gulf gold prices</a> · <a href="https://tools.maelumatii.com/en/calc/vat/">GCC VAT calculator (5% / 15%)</a>.</p></div></section>`
     : `<section class="card-section"><h2>لماذا يختلف سعر المحل عن السعر المعروض هنا؟</h2><div class="prose">
-<p>نعرض هنا <strong>سعر الذهب الخام</strong> محسوباً من السعر العالمي (سعر الأونصة بالدولار × 3.6725 ÷ 31.1035 غرام). محلات الذهب في دبي تعلن سعراً يومياً لكل عيار يتبع السعر العالمي مع فرق بسيط، ثم تُضاف إلى الفاتورة:</p>
+<p>تعرض الصفحة سعرين: <strong>سعر محلات دبي</strong> الذي تنشره مجموعة دبي للذهب والمجوهرات (DGJG)، و<strong>سعر الذهب الخام</strong> المحسوب من السعر العالمي (سعر الأونصة بالدولار × 3.6725 ÷ 31.1035 غرام). سعر المحلات أعلى قليلاً من الخام، ثم تُضاف إلى الفاتورة:</p>
 <ul><li><strong>المصنعية (أجرة الصياغة)</strong> — من بضعة دراهم حتى 15 درهماً أو أكثر للغرام حسب التصميم.</li><li><strong>ضريبة القيمة المضافة 5%</strong> على المشغولات الذهبية (نسبة الصفر للمعادن الاستثمارية تتطلب نقاء 99% فأكثر وشكلاً قابلاً للتداول في أسواق السبائك العالمية).</li></ul>
 <p>استخدم <a href="/gold-calculator/">حاسبة الذهب</a> لإضافة المصنعية والضريبة ومعرفة السعر النهائي.</p>
 <p>مواضيع ذات صلة: <a href="/gold-24k/">سعر عيار 24</a> · <a href="/gold-bars/">سبائك الذهب</a> · <a href="/silver/">سعر الفضة</a> · <a href="/gcc/">أسعار الذهب في الخليج</a> · <a href="/zakat-calculator/">حاسبة الزكاة</a> · <a href="https://tools.maelumatii.com/calc/vat/">حاسبة الضريبة 5% و15%</a> · <a href="https://www.mawaqitak.tech/">مواقيت الصلاة</a> · <a href="/gold-price-yesterday/">سعر الذهب أمس</a>.</p></div></section>`;
   const sources = L => L === 'en'
     ? `<section class="card-section"><h2>Data source & method</h2><div class="trust-grid">
-<div class="trust-item"><strong>Spot price</strong>Swissquote (XAU/USD), based on international market prices.</div>
+<div class="trust-item"><strong>Dubai shop price</strong>Dubai Jewellery Group (DGJG), read from dubaicityofgold.com several times a day.</div>
+<div class="trust-item"><strong>Raw gold price</strong>Swissquote (XAU/USD), based on international market prices.</div>
 <div class="trust-item"><strong>USD/AED</strong>The dirham is officially pegged at 3.6725 per US dollar.</div>
 <div class="trust-item"><strong>Updates</strong>Refreshes every 5 minutes while the page is open and the source responds. Source time and freshness are shown.</div>
 <div class="trust-item"><strong>Formula</strong>(Ounce USD × 3.6725 ÷ 31.1035) × karat purity.</div>
 <div class="trust-item"><strong>Not included</strong>Making charges and VAT. For information only.</div>
-<div class="trust-item"><strong>Corrections</strong>Spotted an error? <a href="/contact/">Contact us</a>.</div></div></section>`
+<div class="trust-item"><strong>Corrections</strong>Spotted an error? <a href="/en/contact/">Contact us</a>. <a href="/en/methodology/">How prices are calculated</a>.</div></div><!--@@NOTES@@--></section>`
     : `<section class="card-section"><h2>مصدر البيانات وطريقة الحساب</h2><div class="trust-grid">
-<div class="trust-item"><strong>السعر العالمي</strong>Swissquote (XAU/USD)، بناءً على أسعار السوق العالمية للذهب.</div>
+<div class="trust-item"><strong>سعر محلات دبي</strong>مجموعة دبي للذهب والمجوهرات (DGJG)، نقرؤه من dubaicityofgold.com عدة مرات يومياً.</div>
+<div class="trust-item"><strong>سعر الذهب الخام</strong>Swissquote (XAU/USD)، بناءً على أسعار السوق العالمية للذهب.</div>
 <div class="trust-item"><strong>الدولار مقابل الدرهم</strong>الدرهم مربوط رسمياً بالدولار عند 3.6725.</div>
 <div class="trust-item"><strong>التحديث</strong>تحديث تلقائي كل 5 دقائق أثناء فتح الصفحة واستجابة المصدر. يظهر وقت المصدر وحالة السعر.</div>
 <div class="trust-item"><strong>المعادلة</strong>(سعر الأونصة بالدولار × 3.6725 ÷ 31.1035) × نسبة العيار.</div>
 <div class="trust-item"><strong>غير مشمول</strong>المصنعية وضريبة القيمة المضافة. الأسعار للاطلاع فقط.</div>
-<div class="trust-item"><strong>التصحيح</strong>لاحظت خطأ؟ <a href="/contact/">راسلنا</a> ونراجعه فوراً. <a href="/about/">من نحن</a></div></div></section>`;
+<div class="trust-item"><strong>التصحيح</strong>لاحظت خطأ؟ <a href="/contact/">راسلنا</a> ونراجعه فوراً. <a href="/about/">من نحن</a> · <a href="/methodology/">المنهجية</a></div></div><!--@@NOTES@@--></section>`;
   const hero = (h1, sub, L) => `<div class="hero"><h1>${h1}</h1><p class="hero-sub">${sub}</p><div class="update-badge"><span class="update-dot"></span>${L === 'en' ? 'Live — with source time and freshness status' : L === 'tr' ? 'Canlı — her 5 dakikada güncellenir' : L === 'hi' ? 'लाइव — हर 5 मिनट में अपडेट' : L === 'ur' ? 'لائیو — ہر 5 منٹ میں تازہ کاری' : L === 'id' ? 'Langsung — diperbarui setiap 5 menit' : L === 'bn' ? 'লাইভ — প্রতি ৫ মিনিটে হালনাগাদ' : L === 'tl' ? 'Live — ina-update kada 5 minuto' : L === 'ms' ? 'Langsung — dikemas kini setiap 5 minit' : 'مباشر — يُحدَّث كل 5 دقائق'}</div></div>`;
   const TG_CHANNEL = 'https://t.me/emaratijob';
   const share = (L, slug, title) => {
@@ -311,19 +312,41 @@ export function pages(ctx) {
   // ── شراء الجديد وبيع المستعمل: السعر المعلن مقابل قيمة المعدن. الخصم أمثلة حسابية وليس سعر محل ──
   const usedTable = L => {
     const en = L === 'en';
-    return `<div class="table-wrap"><table class="data-table">
-<thead><tr><th>${en ? 'Karat' : 'العيار'}</th>${freshRetail ? `<th>${en ? 'Buying new (DGJG)' : 'شراء جديد (محلات دبي)'}</th>` : ''}<th>${en ? 'Metal value when selling' : 'قيمة الذهب عند البيع'}</th><th>${en ? 'If the shop deducts 3%' : 'لو خصم المحل 3%'}</th><th>${en ? 'If it deducts 7%' : 'لو خصم المحل 7%'}</th></tr></thead><tbody>
+    return `<div class="table-wrap"><table class="data-table tight google-anno-skip">
+<thead><tr><th>${en ? 'Karat' : 'العيار'}</th>${freshRetail ? `<th>${en ? 'Buying new' : 'شراء جديد'}</th>` : ''}<th>${en ? 'Metal value when selling' : 'قيمة الذهب عند البيع'}</th><th>${en ? 'Less 3%' : 'بعد خصم 3%'}</th><th>${en ? 'Less 7%' : 'بعد خصم 7%'}</th></tr></thead><tbody>
 ${[21, 22, 18, 24].map(k => `<tr><td><strong>${en ? k + 'K' : 'عيار ' + k}</strong></td>${freshRetail ? `<td class="n">${retailCell(k)}</td>` : ''}<td class="n">${P(k)}</td><td class="n">${P(k, 0.97)}</td><td class="n">${P(k, 0.93)}</td></tr>`).join('')}
-</tbody></table></div><p class="note" data-nosnippet>${en ? 'AED per gram. The deductions are worked examples, not an official rate or a shop offer: each buyer sets its own.' : 'الأسعار بالدرهم للغرام. نسب الخصم أمثلة حسابية وليست نسبة رسمية ولا عرض محل؛ كل محل يحدد خصمه.'}</p>`;
+</tbody></table></div><p class="note" data-nosnippet>${en ? 'AED per gram. Buying new is the Dubai shop price before making charges. The deductions are worked examples, not an official rate or a shop offer: each buyer sets its own.' : 'الأسعار بالدرهم للغرام. الشراء الجديد هو سعر محلات دبي قبل المصنعية. نسب الخصم أمثلة حسابية وليست نسبة رسمية ولا عرض محل؛ كل محل يحدد خصمه.'}</p>`;
   };
   const usedSection = L => L === 'en'
     ? `<section class="card-section"><h2>Used gold price in the UAE today: buy and sell</h2>${usedTable('en')}<p class="note"><a href="/en/used-gold-price/">Used gold price page: how shops value your piece</a></p></section>`
     : `<section class="card-section"><h2>سعر الذهب المستعمل اليوم في الإمارات: بيع وشراء</h2>${usedTable('ar')}<p class="note"><a href="/used-gold-price/">صفحة سعر الذهب المستعمل: كيف يقيّم المحل قطعتك</a></p></section>`;
+  // What a gram costs at the till: shop price + making charge, then 5% VAT. Raw gold when no shop price is fresh.
+  const tillCell = (k, mc, w = 1) => freshRetail ? retailCell(k, w, { mc, pct: 5 }) : P(k, w, { mc, pct: 5 });
+  const MK = [5, 10, 20, 30];
+  const tillTable = L => {
+    const en = L === 'en';
+    return `<div class="table-wrap"><table class="data-table tight google-anno-skip">
+<thead><tr><th>${en ? 'Making charge' : 'المصنعية للغرام'}</th>${MK.map(m => `<th>${en ? m + ' AED' : m + ' درهم'}</th>`).join('')}</tr></thead><tbody>
+${[21, 22, 18].map(k => `<tr><td><strong>${en ? k + 'K' : 'عيار ' + k}</strong></td>${MK.map(m => `<td class="n">${tillCell(k, m)}</td>`).join('')}</tr>`).join('')}
+</tbody></table></div><p class="note" data-nosnippet>${en ? `AED per gram, 5% VAT included, on ${freshRetail ? 'the Dubai shop price' : 'the raw gold price'}. The making charges are examples; ask the shop for its own.` : `بالدرهم للغرام شاملاً ضريبة 5%، على أساس ${freshRetail ? 'سعر محلات دبي' : 'سعر الذهب الخام'}. قيم المصنعية أمثلة، واسأل المحل عن مصنعيته.`}</p>`;
+  };
+  // Gold coins sold in the UAE. w = grams; the half and full sovereign weights are the Royal Mint's.
+  const COINS = [[8, 21, 'جنيه ذهب 8 غرام عيار 21', '8 g gold pound, 21K'], [8, 22, 'جنيه ذهب 8 غرام عيار 22 (بافان)', '8 g coin, 22K (1 pavan)'], [7.98, 22, 'الجنيه الإنجليزي (سوفرين) 7.98 غرام', 'British sovereign, 7.98 g 22K'], [4, 21, 'نصف جنيه 4 غرام عيار 21', 'Half pound, 4 g 21K']];
+  const coinTable = (L, rows, vat) => {
+    const en = L === 'en';
+    return `<div class="table-wrap"><table class="data-table tight wrap-first google-anno-skip">
+<thead><tr><th>${en ? 'Coin' : 'العملة'}</th>${freshRetail ? `<th>${en ? 'At the Dubai rate' : 'بسعر محلات دبي'}</th>` : ''}${vat ? `<th>${en ? '+ 5% VAT' : 'مع ضريبة 5%'}</th>` : ''}<th>${en ? 'Raw value' : 'القيمة الخام'}</th></tr></thead><tbody>
+${rows.map(([w, k, a, e]) => `<tr><td>${en ? e : a}</td>${freshRetail ? `<td class="n">${retailCell(k, w)}</td>` : ''}${vat ? `<td class="n">${tillCell(k, 0, w)}</td>` : ''}<td class="n">${P(k, w)}</td></tr>`).join('')}
+</tbody></table></div>`;
+  };
+  const coinSection = L => L === 'en'
+    ? `<section class="card-section"><h2>Gold coin price in the UAE today</h2>${coinTable('en', COINS.slice(0, 3))}<p class="note" data-nosnippet>AED, before the shop's premium and VAT. <a href="/en/gold-coin-price/">All coins and how they are priced</a></p></section>`
+    : `<section class="card-section"><h2>سعر الجنيه الذهب اليوم في الإمارات</h2>${coinTable('ar', COINS.slice(0, 3))}<p class="note" data-nosnippet>بالدرهم، قبل علاوة المحل والضريبة. <a href="/gold-coin-price/">كل العملات وطريقة حساب سعرها</a></p></section>`;
   const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.goldprices.today';
   const PREF_URL = 'https://www.google.com/preferences/source?q=maelumatii.com';
   const followStrip = L => {
     const en = L === 'en';
-    return `<div class="follow-strip"><a href="${PREF_URL}" target="_blank" rel="noopener">⭐ ${en ? 'Add us as a preferred source on Google' : 'أضفنا كمصدر مفضّل في جوجل'}</a><a href="${PLAY_URL}" target="_blank" rel="noopener">📱 ${en ? 'Gold price app for Android' : 'تطبيق أسعار الذهب لأندرويد'}</a></div>`;
+    return `<div class="follow-strip"><a href="${TG_CHANNEL}" target="_blank" rel="noopener">📢 ${en ? 'Daily price on Telegram' : 'السعر يومياً على تيليجرام'}</a><a href="${PLAY_URL}" target="_blank" rel="noopener">📱 ${en ? 'Android app' : 'تطبيق أندرويد'}</a><a href="${PREF_URL}" target="_blank" rel="noopener">⭐ ${en ? 'Prefer us on Google' : 'فضّلنا في جوجل'}</a></div>`;
   };
 
   // ── الصفحة الرئيسية (تركيز كامل 100% على الإمارات) ────────────────────────────────────
@@ -331,31 +354,35 @@ ${[21, 22, 18, 24].map(k => `<tr><td><strong>${en ? k + 'K' : 'عيار ' + k}</
   out.push({ lang: 'ar', slug: '', alt: true,
     title: 'سعر الذهب اليوم في الإمارات: عيار 21 و24 مباشر بالدرهم',
     ...liveDesc('ar', 'سعر الذهب في الإمارات {d}: عيار 24 بـ {s24} درهم في محلات دبي (خام {r24})، عيار 22 بـ {s22}، عيار 21 بـ {s21} (خام {r21})، عيار 18 بـ {s18} للغرام.', 'سعر الذهب في الإمارات {d}: عيار 24 بـ {r24} درهم، عيار 22 بـ {r22}، عيار 21 بـ {r21}، عيار 18 بـ {r18} للغرام الخام، مع أسعار محلات دبي.', 'أسعار الذهب اليوم في الإمارات ودبي وأبوظبي والشارقة بالدرهم والدولار مباشرة: عيار 21 و24 و22 و18 للغرام (خام وتجزئة محلات دبي DGJG)، السبائك وبيع الذهب وحاسبة المصنعية.'),
-    body: `${hero('سعر الذهب اليوم في الإمارات ودبي بالدرهم', 'السعر المعلن لمحلات دبي (DGJG) وسعر الذهب الخام المباشر، بالدرهم للغرام', 'ar')}
+    body: `${hero('سعر الذهب اليوم في الإمارات ودبي بالدرهم', dayMove('ar', 21) || 'السعر المعلن لمحلات دبي (DGJG) وسعر الذهب الخام المباشر، بالدرهم للغرام', 'ar')}
 ${errBox}${karatCards('ar')}
-<section class="card-section"><h2>جدول أسعار الذهب في الإمارات اليوم (خام ومحلات دبي)</h2><div class="table-wrap"><table class="data-table">
-<thead><tr><th>العيار</th><th>خام (درهم)</th>${dgK ? '<th>محلات دبي DGJG</th>' : ''}<th>بالدولار</th><th>10 غرام (درهم)</th><th>التولة (درهم)</th></tr></thead><tbody>
-${KS.map(k => `<tr><td><a href="${url('ar', 'gold-' + k + 'k')}"><strong>عيار ${k}</strong></a> <span class="sub"><bdi>${K[k].purity}</bdi></span></td><td class="n">${P(k)}</td>${dgK ? `<td class="n">${retailCell(k)}</td>` : ''}<td class="n">$${P(k, 1, { cur: 'usd' })}</td><td class="n">${P(k, 10)}</td><td class="n">${P(k, TOLA)}</td></tr>`).join('')}
-</tbody></table></div>
-<div class="table-wrap"><table class="data-table">
-<thead><tr><th>الوحدة</th><th>بالدرهم</th><th>بالدولار</th></tr></thead><tbody>
-<tr><td><strong>سعر أونصة الذهب اليوم في الإمارات (عيار 24)</strong></td><td class="n">${P(24, ctx.TROY)}</td><td class="n">$${P(24, ctx.TROY, { cur: 'usd' })}</td></tr>
-</tbody></table></div><p class="note" data-nosnippet>السعر الخام بدون مصنعية أو ضريبة، وعمود محلات دبي يوضح السعر المقترح من مجموعة دبي للذهب والمجوهرات (DGJG). التولة = 11.664 غرام · الأونصة = 31.1035 غرام.</p></section>
-${followStrip('ar')}
-${quickUaeCalc('ar')}
 ${metaRow('ar')}
+<section class="card-section"><h2>جدول أسعار الذهب في الإمارات اليوم (خام ومحلات دبي)</h2><div class="table-wrap"><table class="data-table tight google-anno-skip">
+<thead><tr><th>العيار</th>${dgK ? '<th>محلات دبي</th>' : ''}${prevRetail ? '<th>عن اليوم السابق</th>' : ''}<th>الخام</th><th>الخام بالدولار</th></tr></thead><tbody>
+${KS.map(k => `<tr><td><a href="${url('ar', 'gold-' + k + 'k')}"><strong>عيار ${k}</strong></a></td>${dgK ? `<td class="n">${retailCell(k)}</td>` : ''}${prevRetail ? `<td class="n">${kChg(k)}</td>` : ''}<td class="n">${P(k)}</td><td class="n">$${P(k, 1, { cur: 'usd' })}</td></tr>`).join('')}
+</tbody></table></div>
+<h3>أسعار 10 غرام والتولة والأونصة (ذهب خام)</h3><div class="table-wrap"><table class="data-table tight google-anno-skip">
+<thead><tr><th>العيار</th><th>10 غرام</th><th>التولة</th><th>الأونصة</th></tr></thead><tbody>
+${KS.map(k => `<tr><td><strong>عيار ${k}</strong></td><td class="n">${P(k, 10)}</td><td class="n">${P(k, TOLA)}</td><td class="n">${P(k, ctx.TROY)}</td></tr>`).join('')}
+</tbody></table></div>
+<p class="oz-line"><strong>سعر أونصة الذهب اليوم في الإمارات (عيار 24):</strong> <bdi>${P(24, ctx.TROY)}</bdi> درهم = <bdi>$${P(24, ctx.TROY, { cur: 'usd' })}</bdi></p>
+<p class="note" data-nosnippet>كل الأسعار بالدرهم وقبل المصنعية والضريبة. سعر محلات دبي مقترح من مجموعة دبي للذهب والمجوهرات (DGJG)، والخام هو السعر العالمي محوّلاً للدرهم، وكلاهما ليس عرض محل. التولة = 11.664 غرام · الأونصة = 31.1035 غرام.</p></section>
+${quickUaeCalc('ar')}
+${followStrip('ar')}
+<section class="card-section"><h2>سعر الذهب بالمصنعية والضريبة في الإمارات اليوم</h2>${tillTable('ar')}<p class="note"><a href="/articles/making-charges-guide/">كيف تقل المصنعية التي تدفعها</a></p></section>
 ${usedSection('ar')}
 ${retailLine('ar')}
-${dgjgTable(ctx.dgjgHistory, 'ar')}
+
+<!--@@TOP-HISTORY@@-->
+${spark('ar')}
+${coinSection('ar')}
 ${bullionStrip('ar',ctx)}
-${homeTools('ar',ctx)}
 <section class="card-section"><h2>سعر الذهب اليوم في دبي وأبوظبي والشارقة وسعر بيع الذهب المستعمل</h2><div class="prose">
-<p><strong>أسعار الذهب في دبي وأبوظبي والشارقة وعجمان</strong> تتبع نفس السعر الأساسي للغرام لأن الدرهم مربوط بالدولار عند 3.6725؛ والفرق بين المحلات يكون في <strong>المصنعية</strong>. إذا كانت المصنعية 5 دراهم للغرام يصبح غرام عيار 21 نحو <bdi>${P(21, 1, { mc: 5 })} درهم</bdi>، وبمصنعية 10 دراهم نحو <bdi>${P(21, 1, { mc: 10 })} درهم</bdi>، وبمصنعية 15 درهماً نحو <bdi>${P(21, 1, { mc: 15 })} درهم</bdi> (قبل ضريبة 5% على المشغولات).</p>
+<p><strong>أسعار الذهب في دبي وأبوظبي والشارقة وعجمان</strong> تتبع نفس السعر الأساسي للغرام لأن الدرهم مربوط بالدولار عند 3.6725؛ والفرق بين المحلات يكون في <strong>المصنعية</strong>. إذا كانت المصنعية 10 دراهم للغرام يصل غرام عيار 21 في المحل إلى نحو <bdi>${tillCell(21, 10)} درهم</bdi> شاملاً الضريبة، وبمصنعية 20 درهماً نحو <bdi>${tillCell(21, 20)} درهم</bdi>. راجع <a href="/uae-gold-markets/">أسواق الذهب وأسعارها في كل إمارة</a>.</p>
 <p><strong>سعر بيع الذهب المستعمل في الإمارات اليوم:</strong> عند البيع يقيّم التاجر وزن الذهب الصافي (بعد استبعاد الفصوص) على أساس السعر الخام للعيار — عيار 21 نحو <bdi>${P(21)} درهم</bdi> وعيار 24 نحو <bdi>${P(24)} درهم</bdi> وعيار 18 نحو <bdi>${P(18)} درهم</bdi> — مع خصم هامش الشراء الخاص بالمحل. لحساب صافي العرض قارن بين أكثر من تاجر عبر <a href="/gold-shop-comparison/">مقارنة عروض المحلات</a> أو <a href="/gold-resale-calculator/">حاسبة بيع الذهب</a>.</p>
 <p>تفاصيل كل عيار في الإمارات: <a href="/gold-21k/">سعر عيار 21</a> · <a href="/gold-24k/">عيار 24</a> · <a href="/gold-22k/">عيار 22</a> · <a href="/gold-18k/">عيار 18</a> · <a href="/gold-bars/">أسعار السبائك والتولة</a>.</p></div></section>
-
-<!--@@HISTORY@@-->
-${spark('ar')}${why('ar')}${links('ar', '')}
+${homeTools('ar',ctx)}
+${why('ar')}${links('ar', '')}
 <section class="card-section"><h2>مقالات وأدلة عن الذهب</h2><div class="links-grid">${ARTICLES.slice().sort((a,b)=>(b.datePublished||'').localeCompare(a.datePublished||'')).slice(0,6).map(a => `<a class="link-card" href="/articles/${a.slug}/">${a.h1}<span>${a.teaser}</span></a>`).join('')}</div></section>
 
 <section class="card-section"><h2>دليل سعر الذهب في الإمارات</h2><div class="prose">
@@ -368,10 +395,11 @@ ${sources('ar')}`,
       ['كم سعر غرام الذهب عيار 21 في الإمارات اليوم؟', 'يظهر في أعلى الصفحة سعر غرام عيار 21 المعلن لمحلات دبي (DGJG) ومعه سعر الذهب الخام المباشر، ثم السعر بالدولار في الجدول. الرقمان قبل المصنعية وضريبة 5%.'],
       ['كم سعر الذهب عيار 18 في الإمارات اليوم؟', 'يظهر سعر غرام عيار 18 محدَّثاً في جدول الأسعار أعلاه، بالسعر الخام وسعر محلات دبي وبالدولار، قبل المصنعية وضريبة 5%. ويُستخدم عيار 18 غالباً في مجوهرات الألماس.'],
       ['كم سعر الذهب عيار 21 بالدولار اليوم؟', 'سعر غرام عيار 21 بالدولار = (سعر الأونصة بالدولار ÷ 31.1035) × 0.875، ويظهر محدَّثاً بالدولار في جدول الأسعار أعلاه.'],
-      ['كم سعر الذهب في الإمارات بالمصنعية؟', 'أضف المصنعية للغرام إلى سعر الغرام ثم اضرب في الوزن، وأضف ضريبة 5% على المشغولات. المصنعية تبدأ من بضعة دراهم وتصل إلى 15 درهماً أو أكثر حسب التصميم، ويمكنك الحساب بدقة من حاسبة الذهب.'],
+      ['كم سعر الذهب في الإمارات بالمصنعية؟', 'أضف المصنعية للغرام إلى سعر الغرام في محلات دبي ثم اضرب في الوزن، وأضف ضريبة 5% على المشغولات. يعرض جدول المصنعية في هذه الصفحة سعر الغرام النهائي لأربع قيم من المصنعية، ويمكنك إدخال أرقامك في حاسبة الذهب.'],
+      ['كم سعر الجنيه الذهب في الإمارات اليوم؟', 'الجنيه الذهب المنتشر وزنه 8 غرام عيار 21، فقيمته = 8 × سعر غرام عيار 21. يظهر سعره محدَّثاً في جدول الجنيه الذهب بهذه الصفحة، ويضيف المحل علاوة، وتُضاف ضريبة 5% لأن نقاءه أقل من 99%.'],
       ['كيف يُحسب سعر غرام الذهب بالدرهم؟', 'سعر غرام عيار 24 = سعر الأونصة بالدولار × 3.6725 ÷ 31.1035. ثم يُضرب في نسبة العيار، أي العيار ÷ 24: 22 ÷ 24 لعيار 22 (نحو 0.917 أو 91.7% بعد التقريب)، و21 ÷ 24 لعيار 21 (0.875)، و18 ÷ 24 لعيار 18 (0.75).'],
       ['هل السعر المعروض يشمل المصنعية والضريبة؟', 'لا. السعر الخام وسعر محلات دبي المعلن كلاهما للغرام فقط. في المحل تُضاف المصنعية حسب القطعة، وضريبة القيمة المضافة 5% على المشغولات الذهبية.'],
-      ['هل أسعار الذهب مرتفعة اليوم في الإمارات؟', 'تجد بجوار وقت التحديث نسبة التغيّر مقارنة بإغلاق اليوم السابق: السهم الصاعد يعني أن السعر أعلى من الأمس، والهابط يعني أنه أقل. ويعرض جدول تاريخ الأسعار حركة آخر 30 يوماً.'],
+      ['هل أسعار الذهب مرتفعة اليوم في الإمارات؟', 'الجملة أسفل عنوان الصفحة تجيب مباشرة: هل السعر في محلات دبي أعلى أو أقل من أمس وبكم درهم. وبجوار سعر كل عيار سهم يوضح الفرق، ويعرض جدول تاريخ الأسعار حركة آخر 30 يوماً.'],
       ['ما الفرق بين سعر الذهب الخام وسعر محلات دبي؟', 'الخام هو السعر العالمي محوّلاً للدرهم. وسعر محلات دبي هو السعر المقترح الذي تنشره مجموعة دبي للذهب والمجوهرات، ويكون عادةً أعلى قليلاً. والمصنعية والضريبة تُضافان بعد ذلك.'],
       ['ما الفرق بين عيار 24 و22 و21 و18؟', 'نسبة الذهب الخالص: عيار 24 = 99.99%، عيار 22 = 91.7%، عيار 21 = 87.5%، عيار 18 = 75%. كلما زاد العيار زاد السعر وقلّت صلابة الذهب.'],
       ['هل سعر الذهب في دبي مختلف عن أبوظبي والشارقة؟', 'السعر الأساسي للذهب واحد تقريباً في كل الإمارات لأنه يتبع السعر العالمي، والفرق يكون في المصنعية والعروض بين المحلات.'],
@@ -381,31 +409,35 @@ ${sources('ar')}`,
   out.push({ lang: 'en', slug: '', alt: true,
     title: 'Gold Rate in Dubai & UAE Today (AED): 24K, 22K, 21K, 18K',
     ...liveDesc('en', 'Gold rate in Dubai & UAE, {d}: 24K AED {s24} in Dubai shops (raw {r24}), 22K {s22}, 21K {s21} (raw {r21}), 18K {s18} per gram.', 'UAE gold rate, {d}: 24K AED {r24}, 22K AED {r22}, 21K AED {r21}, 18K AED {r18} per gram (raw), plus Dubai retail prices.', 'Today\'s live gold rate in the UAE, Dubai, Abu Dhabi and Sharjah in AED & USD: 24K, 22K, 21K and 18K raw spot & Dubai DGJG retail, gold bars, tola and VAT calculator.'),
-    body: `${hero('Gold Rate in UAE & Dubai Today', 'Dubai shop price (DGJG) and live raw gold, in AED per gram', 'en')}
+    body: `${hero('Gold Rate in UAE & Dubai Today', dayMove('en', 22) || 'Dubai shop price (DGJG) and live raw gold, in AED per gram', 'en')}
 ${errBox}${karatCards('en')}
-<section class="card-section"><h2>UAE & Dubai gold price table today</h2><div class="table-wrap"><table class="data-table">
-<thead><tr><th>Karat</th><th>Raw (AED)</th>${dgK ? '<th>Dubai DGJG</th>' : ''}<th>USD / g</th><th>10g (AED)</th><th>1 Tola (AED)</th></tr></thead><tbody>
-${KS.map(k => `<tr><td><a href="${url('en', 'gold-' + k + 'k')}"><strong>${k}K</strong></a> <span class="sub"><bdi>${K[k].purity}</bdi></span></td><td class="n">${P(k)}</td>${dgK ? `<td class="n">${retailCell(k)}</td>` : ''}<td class="n">$${P(k, 1, { cur: 'usd' })}</td><td class="n">${P(k, 10)}</td><td class="n">${P(k, TOLA)}</td></tr>`).join('')}
-</tbody></table></div>
-<div class="table-wrap"><table class="data-table">
-<thead><tr><th>Unit</th><th>AED</th><th>USD</th></tr></thead><tbody>
-<tr><td><strong>Gold ounce price in the UAE today (24K)</strong></td><td class="n">${P(24, ctx.TROY)}</td><td class="n">$${P(24, ctx.TROY, { cur: 'usd' })}</td></tr>
-</tbody></table></div><p class="note" data-nosnippet>Raw gold excludes making charges and VAT; Dubai DGJG shows suggested retail by Dubai Gold & Jewellery Group. 1 tola = 11.664 g · 1 troy ounce = 31.1035 g.</p></section>
-${followStrip('en')}
-${quickUaeCalc('en')}
 ${metaRow('en')}
+<section class="card-section"><h2>UAE & Dubai gold price table today</h2><div class="table-wrap"><table class="data-table tight google-anno-skip">
+<thead><tr><th>Karat</th>${dgK ? '<th>Dubai shops</th>' : ''}${prevRetail ? '<th>vs previous day</th>' : ''}<th>Raw</th><th>Raw in USD</th></tr></thead><tbody>
+${KS.map(k => `<tr><td><a href="${url('en', 'gold-' + k + 'k')}"><strong>${k}K</strong></a></td>${dgK ? `<td class="n">${retailCell(k)}</td>` : ''}${prevRetail ? `<td class="n">${kChg(k)}</td>` : ''}<td class="n">${P(k)}</td><td class="n">$${P(k, 1, { cur: 'usd' })}</td></tr>`).join('')}
+</tbody></table></div>
+<h3>10 grams, tola and ounce (raw gold)</h3><div class="table-wrap"><table class="data-table tight google-anno-skip">
+<thead><tr><th>Karat</th><th>10 g</th><th>1 tola</th><th>1 ounce</th></tr></thead><tbody>
+${KS.map(k => `<tr><td><strong>${k}K</strong></td><td class="n">${P(k, 10)}</td><td class="n">${P(k, TOLA)}</td><td class="n">${P(k, ctx.TROY)}</td></tr>`).join('')}
+</tbody></table></div>
+<p class="oz-line"><strong>Gold ounce price in the UAE today (24K):</strong> <bdi>${P(24, ctx.TROY)}</bdi> AED = <bdi>$${P(24, ctx.TROY, { cur: 'usd' })}</bdi></p>
+<p class="note" data-nosnippet>All prices are in AED, before making charges and VAT. The shop price is the suggested rate published by the Dubai Jewellery Group (DGJG); raw gold is the global price converted to AED. Neither is a shop quote. 1 tola = 11.664 g · 1 troy ounce = 31.1035 g.</p></section>
+${quickUaeCalc('en')}
+${followStrip('en')}
+<section class="card-section"><h2>Gold price in the UAE with making charges and VAT</h2>${tillTable('en')}</section>
 ${usedSection('en')}
 ${retailLine('en')}
-${dgjgTable(ctx.dgjgHistory, 'en')}
-${bullionStrip('en',ctx)}
-${homeTools('en',ctx)}
-<section class="card-section"><h2>21K & 22K gold price in Dubai, Abu Dhabi & Sharjah with making charges</h2><div class="prose">
-<p class="google-anno-skip">The <strong>21K gold price in US dollars</strong> today is about <bdi>$${P(21, 1, { cur: 'usd' })}</bdi> per gram, 24K is about <bdi>$${P(24, 1, { cur: 'usd' })}</bdi>, and the global ounce price is <bdi>$${P(24, ctx.TROY, { cur: 'usd' })}</bdi>. <strong>Gold price in the UAE with making charges:</strong> at 5 AED per gram of making charge, 21K comes to about <bdi>${P(21, 1, { mc: 5 })} AED</bdi> per gram, at 10 AED about <bdi>${P(21, 1, { mc: 10 })} AED</bdi>, and at 15 AED about <bdi>${P(21, 1, { mc: 15 })} AED</bdi> (before the 5% VAT on jewellery). Compare two quotes side by side with the <a href="/en/gold-shop-comparison/">shop comparison tool</a> or use the <a href="/en/gold-calculator/">full gold calculator</a>.</p></div></section>
-<section class="card-section"><h2>Gold rate today in UAE: 18K, 21K, 22K and 24K</h2><div class="prose">
-<p>The gold price for today in the UAE is about <bdi>${P(24)} AED</bdi> per gram for 24K, <bdi>${P(22)} AED</bdi> for 22K, <bdi>${P(21)} AED</bdi> for 21K and <bdi>${P(18)} AED</bdi> for 18K. Open the page for your karat: <a href="/en/gold-24k/">24K gold rate</a> · <a href="/en/gold-22k/">22K gold rate</a> · <a href="/en/gold-21k/">21K gold rate</a> · <a href="/en/gold-18k/">18K gold rate</a>.</p></div></section>
 
-<!--@@HISTORY@@-->
-${spark('en')}${why('en')}
+<!--@@TOP-HISTORY@@-->
+${spark('en')}
+${coinSection('en')}
+${bullionStrip('en',ctx)}
+<section class="card-section"><h2>21K & 22K gold price in Dubai, Abu Dhabi & Sharjah with making charges</h2><div class="prose">
+<p class="google-anno-skip">The base price is the same in every emirate; shops differ in the making charge. At 10 AED per gram, 22K comes to about <bdi>${tillCell(22, 10)} AED</bdi> per gram at the till with 5% VAT, and 21K to about <bdi>${tillCell(21, 10)} AED</bdi>. At 20 AED, 22K is about <bdi>${tillCell(22, 20)} AED</bdi>. In dollars, raw 21K is about <bdi>$${P(21, 1, { cur: 'usd' })}</bdi> per gram and the global ounce is <bdi>$${P(24, ctx.TROY, { cur: 'usd' })}</bdi>. See the <a href="/en/uae-gold-markets/">gold markets in each emirate</a>, compare two quotes with the <a href="/en/gold-shop-comparison/">shop comparison tool</a>, or use the <a href="/en/gold-calculator/">full gold calculator</a>.</p></div></section>
+<section class="card-section"><h2>Gold rate today in UAE: 18K, 21K, 22K and 24K</h2><div class="prose">
+<p>${dgK ? `In Dubai shops the gold rate today is <bdi>${retailCell(24)} AED</bdi> per gram for 24K, <bdi>${retailCell(22)} AED</bdi> for 22K, <bdi>${retailCell(21)} AED</bdi> for 21K and <bdi>${retailCell(18)} AED</bdi> for 18K. ` : ''}Raw gold is about <bdi>${P(24)} AED</bdi> per gram for 24K and <bdi>${P(22)} AED</bdi> for 22K. Open the page for your karat: <a href="/en/gold-24k/">24K gold rate</a> · <a href="/en/gold-22k/">22K gold rate</a> · <a href="/en/gold-21k/">21K gold rate</a> · <a href="/en/gold-18k/">18K gold rate</a>.</p></div></section>
+${homeTools('en',ctx)}
+${why('en')}
 <section class="card-section"><h2>Gold guides & articles</h2><div class="links-grid">${ARTICLES_EN.slice().sort((a,b)=>(b.datePublished||'').localeCompare(a.datePublished||'')).slice(0,6).map(a => `<a class="link-card" href="/en/articles/${a.slug}/">${a.h1}<span>${a.teaser}</span></a>`).join('')}</div></section>
 ${links('en', '')}
 
@@ -419,6 +451,8 @@ ${sources('en')}`,
       ['What is the gold rate today in the UAE?', 'The live gold rate per gram in AED is at the top of this page for 24K, 22K, 21K and 18K: the Dubai shop price published by DGJG, with the live raw gold price beside it. Both are before making charges and 5% VAT.'],
       ['What is the 22K gold rate in Dubai today?', 'The 22K card at the top of this page shows the Dubai shop price published by DGJG and the live raw gold price, per gram in AED. Neither includes making charges or VAT.'],
       ['How is the gold price per gram in AED calculated?', '24K price per gram = ounce price in USD × 3.6725 ÷ 31.1035. Multiply by the karat purity, which is karat ÷ 24: 22 ÷ 24 for 22K (about 0.917, or 91.7% rounded), 21 ÷ 24 for 21K (0.875) and 18 ÷ 24 for 18K (0.75).'],
+      ['Is the gold price up or down in the UAE today?', 'The line under the page title answers it: whether the Dubai shop price is higher or lower than yesterday, and by how many dirhams. The arrow beside each karat shows the same change.'],
+      ['How much is an 8 gram gold coin (1 pavan) in the UAE?', 'An 8 gram 22K coin is worth 8 × the 22K gram rate. The coin table on this page shows it live, at the Dubai rate and as raw gold. Shops add a premium, and 5% VAT applies because 22K is below 99% purity.'],
       ['Does the price include making charges and VAT?', 'No. The raw price and the Dubai shop price are both per gram of gold. Shops add making charges per piece and 5% VAT on jewellery.'],
       ['Is the gold rate the same in Dubai, Abu Dhabi and Sharjah?', 'The base gold rate is practically the same across the UAE because it follows the global price; differences come from making charges and shop offers.'],
       ['How many grams is one tola?', 'One tola is about 11.664 grams. The popular "10 tola" gold bar weighs about 116.64 grams.']
@@ -429,9 +463,7 @@ ${sources('en')}`,
   for (const L of ['ar', 'en']) for (const k of KS) {
     const d = K[k][L], en = L === 'en';
     const rows = [...WEIGHTS.map(w => [en ? `${w} g` : `${w} غرام`, w]), [en ? '1 tola (11.66 g)' : 'تولة (11.66 غ)', TOLA], [en ? '1 ounce (31.1 g)' : 'أونصة (31.1 غ)', ctx.TROY]];
-    const table = k === 24
-      ? `<thead><tr><th>${en ? 'Weight' : 'الوزن'}</th><th>${en ? 'Price (AED)' : 'السعر (درهم)'}</th><th>${en ? 'Price (USD)' : 'السعر (دولار)'}</th></tr></thead><tbody>${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(k, w)}</td><td class="n">$${P(k, w, { cur: 'usd' })}</td></tr>`).join('')}</tbody>`
-      : `<thead><tr><th>${en ? 'Weight' : 'الوزن'}</th><th>${en ? 'Gold price (AED)' : 'سعر الذهب (درهم)'}</th><th>${en ? '+ making 3 AED/g' : '+ مصنعية 3 د/غ'}</th><th>${en ? '+ making 15 AED/g' : '+ مصنعية 15 د/غ'}</th></tr></thead><tbody>${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(k, w)}</td><td class="n">${P(k, w, { mc: 3 })}</td><td class="n">${P(k, w, { mc: 15 })}</td></tr>`).join('')}</tbody>`;
+    const table = `<thead><tr><th>${en ? 'Weight' : 'الوزن'}</th><th>${en ? 'Raw gold' : 'الذهب الخام'}</th>${freshRetail ? `<th>${en ? 'Dubai shops' : 'محلات دبي'}</th>` : ''}<th>${k === 24 ? (en ? 'Raw in USD' : 'الخام بالدولار') : (en ? 'With making & VAT*' : 'بالمصنعية والضريبة*')}</th></tr></thead><tbody>${rows.map(([n, w]) => `<tr><td>${n}</td><td class="n">${P(k, w)}</td>${freshRetail ? `<td class="n">${retailCell(k, w)}</td>` : ''}<td class="n">${k === 24 ? '$' + P(k, w, { cur: 'usd' }) : tillCell(k, 10, w)}</td></tr>`).join('')}</tbody>`;
     const title = en ? `${k}K Gold Rate in UAE Today — Price per Gram in AED` : `سعر الذهب عيار ${k} اليوم في الإمارات بالدرهم`;
     out.push({ lang: L, slug: `gold-${k}k`, alt: true,
       crumbs: [[en ? `${k}K gold rate` : `سعر عيار ${k}`, url(L, `gold-${k}k`)]],
@@ -445,12 +477,14 @@ ${sources('en')}`,
         : `سعر غرام الذهب عيار ${k} اليوم في الإمارات ودبي بالدرهم والدولار، مع وقت المصدر وحالة حداثة السعر، مع جدول أسعار من 1 إلى 100 غرام والتولة والأونصة${k === 24 ? '' : ' وتقدير السعر بالمصنعية'}.`),
       body: `${hero(en ? `${k}K Gold Rate in UAE Today` : `سعر الذهب عيار ${k} اليوم في الإمارات`, en ? `${d.label} · ${K[k].purity} purity · hallmark ${K[k].mark} — used for ${d.use}` : `${d.label} · نقاء ${K[k].purity} · ختم ${K[k].mark} — يُستخدم في ${d.use}`, L)}
 ${errBox}
-<div class="big-price">${freshRetail && freshRetail[k] > 0 ? `<div class="u">${en ? `${k}K gram in Dubai shops (DGJG)` : `سعر غرام عيار ${k} في محلات دبي (DGJG)`}</div><div class="v">${retailCell(k)} <span style="font-size:.45em">AED</span></div><div class="u raw-line">${en ? 'Raw gold, live' : 'الذهب الخام المباشر'}: <strong>${P(k)} AED</strong></div>` : `<div class="u">${en ? `${k}K — price per gram` : `سعر غرام عيار ${k}`}</div><div class="v">${P(k)} <span style="font-size:.45em">AED</span></div>`}<div class="s">≈ $${P(k, 1, { cur: 'usd' })} USD</div><div class="s">${en ? 'Raw gold is the global price converted to AED, before making charges and VAT' : 'الخام هو السعر العالمي محوّلاً للدرهم، قبل المصنعية والضريبة'}</div>${chg}
-<div class="note">${en ? 'Updated' : 'آخر تحديث'}: ${updated(L)} · <button class="btn-sm" id="refresh" type="button">↻ ${en ? 'Refresh' : 'تحديث'}</button></div></div>
+<div class="big-price">${freshRetail && freshRetail[k] > 0 ? `<div class="u">${en ? `${k}K gram in Dubai shops (DGJG)` : `سعر غرام عيار ${k} في محلات دبي (DGJG)`}</div><div class="v">${retailCell(k)} <span style="font-size:.45em">AED</span></div>${dayMove(L, k) ? `<p class="day-line">${dayMove(L, k)}</p>` : ''}<div class="u raw-line">${en ? 'Raw gold, live' : 'الذهب الخام المباشر'}: <strong><bdi>${P(k)}</bdi> ${en ? 'AED' : 'درهم'}</strong> = <strong><bdi>$${P(k, 1, { cur: 'usd' })}</bdi></strong></div>` : `<div class="u">${en ? `${k}K — price per gram` : `سعر غرام عيار ${k}`}</div><div class="v">${P(k)} <span style="font-size:.45em">AED</span></div><div class="s">≈ $${P(k, 1, { cur: 'usd' })} USD</div>`}${chg}
+<div class="note">${en ? 'Before making charges and VAT' : 'قبل المصنعية والضريبة'} · ${en ? 'Updated' : 'آخر تحديث'}: ${updated(L)} · <button class="btn-sm" id="refresh" type="button">↻ ${en ? 'Refresh' : 'تحديث'}</button></div></div>
 
 ${retailLine(L)}
-<section class="card-section"><h2>${en ? `${k}K gold price by weight` : `سعر الذهب عيار ${k} حسب الوزن`}</h2><div class="table-wrap"><table class="data-table">${table}</table></div>
-<p class="note">${en ? 'Making-charge columns are estimates; actual charges depend on the shop and design. VAT (5% on jewellery) not included.' : 'أعمدة المصنعية تقديرية، والمصنعية الفعلية تختلف حسب المحل والتصميم. لا تشمل ضريبة القيمة المضافة (5% على المشغولات).'}</p></section>
+<section class="card-section"><h2>${en ? `${k}K gold price by weight` : `سعر الذهب عيار ${k} حسب الوزن`}</h2><div class="table-wrap"><table class="data-table tight google-anno-skip">${table}</table></div>
+<p class="note">${k === 24 ? (en ? 'AED. The Dubai shop column is the DGJG 24K gram rate times the weight, not a bar offer: dealers add a premium.' : 'بالدرهم. عمود محلات دبي هو سعر غرام عيار 24 المعلن من DGJG مضروباً في الوزن، وليس عرض سبيكة؛ التاجر يضيف علاوة.') : (en ? `* ${freshRetail ? 'Dubai shop price' : 'Raw gold'} plus a 10 AED per gram making charge, then 5% VAT. The real making charge depends on the shop and the design. <a href="/en/gold-calculator/">Use your own numbers</a>.` : `* ${freshRetail ? 'سعر محلات دبي' : 'سعر الذهب الخام'} مع مصنعية 10 دراهم للغرام ثم ضريبة 5%. المصنعية الفعلية تختلف حسب المحل والتصميم. <a href="/gold-calculator/">احسب بأرقامك</a>.`)}</p></section>
+<!--@@TOP-HISTORY@@-->
+<!--@@NOTES@@-->
 <section class="card-section"><h2>${en ? `About ${k}K gold` : `عن الذهب عيار ${k}`}</h2><div class="prose">${d.about}
 <h3>${en ? 'How the price is calculated' : 'طريقة حساب السعر'}</h3>
 <p>${en ? `${k}K price per gram = (ounce price in USD × 3.6725 ÷ 31.1035) × ${(k / 24).toFixed(3)}.` : `سعر غرام عيار ${k} = (سعر الأونصة بالدولار × 3.6725 ÷ 31.1035) × ${(k / 24).toFixed(3)}.`}</p>
@@ -477,34 +511,36 @@ ${links(L, `gold-${k}k`)}`,
       crumbs:[[en?'Jewelry calculator':'حاسبة المجوهرات',url(L,'gold-calculator')]],
       schema:[{'@context':'https://schema.org','@type':'WebApplication',name:en?'Gold Jewelry Calculator':'حاسبة المجوهرات الذهبية',applicationCategory:'FinanceApplication',operatingSystem:'Any',inLanguage:L,url:ctx.SITE+url(L,'gold-calculator'),offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}}],
       body:`${hero(en?'Gold jewelry cost calculator':'حاسبة تكلفة المجوهرات الذهبية',en?'Choose your country, then enter the shop’s charges and tax.':'اختر الدولة، ثم أدخل مصنعية المحل والضريبة الفعلية.',L)}${errBox}
-<section class="card-section" id="calc"><h2>${en?'Build your estimate':'احسب التكلفة التقديرية'}</h2><div class="form-grid">
+<section class="card-section" id="calc" data-dgjg="${JSON.stringify(freshRetail || {}).replace(/"/g, '&quot;')}"><h2>${en?'Build your estimate':'احسب التكلفة التقديرية'}</h2><div class="form-grid two">
 <div class="field"><label for="c-cur">${en?'Country / currency':'الدولة / العملة'}</label><select id="c-cur">${mopts}</select></div>
-<div class="field"><label for="c-w">${en?'Gold weight, excluding stones (grams)':'وزن الذهب بدون الأحجار (غرام)'}</label><input id="c-w" type="number" inputmode="decimal" min="0" step="0.01" value="10" /></div>
+<div class="field" id="c-basis-field"><label for="c-basis">${en?'Gold price used':'سعر الذهب المستخدم'}</label><select id="c-basis"><option value="shop">${en?'Dubai shops':'محلات دبي'}</option><option value="raw">${en?'Raw gold':'الذهب الخام'}</option></select></div>
 <div class="field"><label for="c-k">${en?'Karat':'العيار'}</label><select id="c-k">${opt}</select></div>
-<div class="field"><label for="c-rate">${en?'Shop gram price (optional)':'سعر غرام المحل (اختياري)'}</label><input id="c-rate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${en?'Blank = live raw gold rate':'فارغ = سعر الذهب الخام المباشر'}" /></div>
-<div class="field"><label for="c-mtype">${en?'How is making charged?':'طريقة حساب المصنعية'}</label><select id="c-mtype"><option value="gram">${en?'Per gram':'لكل غرام'}</option><option value="piece">${en?'Total for this piece':'إجمالي القطعة'}</option><option value="percent">${en?'Percent of gold value':'نسبة من قيمة الذهب'}</option></select></div>
-<div class="field"><label for="c-mc">${en?'Making charge (currency or %, as selected)':'المصنعية (بالعملة أو % حسب الاختيار)'}</label><input id="c-mc" type="number" inputmode="decimal" min="0" step="0.01" value="0" /></div>
-<div class="field"><label for="c-tax-rate">${en?'Tax rate from your invoice (%)':'نسبة الضريبة من فاتورتك (%)'}</label><input id="c-tax-rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="0" /></div>
-<div class="field"><label for="c-tax-base">${en?'Tax applies to':'تُحسب الضريبة على'}</label><select id="c-tax-base"><option value="all">${en?'Gold + making charges':'الذهب والمصنعية'}</option><option value="making">${en?'Making charges only':'المصنعية فقط'}</option><option value="gold">${en?'Gold value only':'قيمة الذهب فقط'}</option></select></div>
-<div class="field"><label for="c-discount-mode">${en?'After-tax discount type':'نوع الخصم بعد الضريبة'}</label><select id="c-discount-mode"><option value="amount">${en?'Fixed invoice amount':'مبلغ من الفاتورة'}</option><option value="percent">${en?'Percent of tax-inclusive total':'نسبة من الإجمالي شامل الضريبة'}</option></select></div>
-<div class="field"><label for="c-discount">${en?'After-tax discount (amount or %)':'الخصم بعد الضريبة (مبلغ أو %)'}</label><input id="c-discount" type="number" inputmode="decimal" min="0" step="0.01" value="0" /></div>
+<div class="field"><label for="c-w">${en?'Grams, without stones':'الوزن بدون أحجار (غرام)'}</label><input id="c-w" type="number" inputmode="decimal" min="0" step="0.01" value="10" /></div>
+<div class="field"><label for="c-mtype">${en?'Making charged':'حساب المصنعية'}</label><select id="c-mtype"><option value="gram">${en?'Per gram':'لكل غرام'}</option><option value="piece">${en?'For the piece':'إجمالي القطعة'}</option><option value="percent">${en?'% of gold value':'نسبة من الذهب'}</option></select></div>
+<div class="field"><label for="c-mc">${en?'Making (amount or %)':'المصنعية (مبلغ أو %)'}</label><input id="c-mc" type="number" inputmode="decimal" min="0" step="0.01" value="10" /></div>
+<div class="field"><label for="c-tax-rate">${en?'Invoice tax (%)':'ضريبة الفاتورة (%)'}</label><input id="c-tax-rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="5" /></div>
+<div class="field"><label for="c-tax-base">${en?'Tax applies to':'تُحسب الضريبة على'}</label><select id="c-tax-base"><option value="all">${en?'Gold + making':'الذهب والمصنعية'}</option><option value="making">${en?'Making only':'المصنعية فقط'}</option><option value="gold">${en?'Gold only':'قيمة الذهب فقط'}</option></select></div>
 </div>
-<p class="note">${en?'The discount here is deducted after tax and does not recalculate tax. If your shop discounts before tax, enter the reduced gram/making charge and the invoice tax instead. Discount cannot exceed the invoice total.':'الخصم هنا يُطرح بعد الضريبة ولا يعيد حسابها. إذا خصم المحل قبل الضريبة، أدخل سعر الغرام أو المصنعية المخفضة والضريبة المطابقة للفاتورة. لا يتجاوز الخصم إجمالي الفاتورة.'}</p>
-<p class="note">${en?'Tax starts at 0 because rules differ by product and location. Enter the rate and tax base on the shop’s invoice. Zero here does not mean tax-exempt.':'تبدأ الضريبة بصفر لأن القواعد تختلف حسب المنتج والمكان. أدخل النسبة وأساس الحساب المكتوبين في فاتورة المحل. الصفر هنا لا يعني الإعفاء الضريبي.'}</p>
+<details class="faq calc-more"><summary>${en?'Have a shop’s gram price or a discount?':'عندك سعر غرام من المحل أو خصم؟'}</summary><div class="form-grid two">
+<div class="field"><label for="c-rate">${en?'Shop gram price':'سعر غرام المحل'}</label><input id="c-rate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${en?'Blank = automatic':'فارغ = تلقائي'}" /></div>
+<div class="field"><label for="c-discount-mode">${en?'After-tax discount type':'نوع الخصم بعد الضريبة'}</label><select id="c-discount-mode"><option value="amount">${en?'Fixed amount':'مبلغ ثابت'}</option><option value="percent">${en?'% of the total':'نسبة من الإجمالي'}</option></select></div>
+<div class="field"><label for="c-discount">${en?'Discount (amount or %)':'الخصم (مبلغ أو %)'}</label><input id="c-discount" type="number" inputmode="decimal" min="0" step="0.01" value="0" /></div>
+</div><p class="note">${en?'The discount here is deducted after tax and does not recalculate tax. If your shop discounts before tax, enter the reduced gram/making charge and the invoice tax instead. Discount cannot exceed the invoice total.':'الخصم هنا يُطرح بعد الضريبة ولا يعيد حسابها. إذا خصم المحل قبل الضريبة، أدخل سعر الغرام أو المصنعية المخفضة والضريبة المطابقة للفاتورة. لا يتجاوز الخصم إجمالي الفاتورة.'}</p></details>
 <div class="result" aria-live="polite">
-${[['c-pg',en?'Price per gram':'سعر الغرام'],['c-gold',en?'Gold value':'قيمة الذهب'],['c-make',en?'Making charges':'المصنعية'],['c-tax',en?'Tax':'الضريبة'],['c-discount-total',en?'After-tax discount':'الخصم بعد الضريبة'],['c-total',en?'Estimated total':'الإجمالي التقديري'],['c-final-gram',en?'Final cost per gram':'التكلفة النهائية للغرام']].map(([id,label])=>`<div class="result-row${id==='c-total'?' total':''}"><span>${label}</span><strong><span id="${id}">—</span> <span class="c-curl">AED</span></strong></div>`).join('')}
+${[['c-total',en?'Estimated total':'الإجمالي التقديري'],['c-final-gram',en?'Final cost per gram':'التكلفة النهائية للغرام'],['c-pg',en?'Gold price per gram':'سعر غرام الذهب'],['c-gold',en?'Gold value':'قيمة الذهب'],['c-make',en?'Making charges':'المصنعية'],['c-tax',en?'Tax':'الضريبة'],['c-discount-total',en?'After-tax discount':'الخصم بعد الضريبة']].map(([id,label])=>`<div class="result-row${id==='c-total'?' total':''}"><span>${label}</span><strong><span id="${id}">—</span> <span class="c-curl">AED</span></strong></div>`).join('')}
 <div class="result-row"><span>${en?'Estimated total in USD':'الإجمالي التقديري بالدولار'}</span><strong>$<span id="c-usd">—</span></strong></div></div>
+<p class="note">${en?'For the UAE the calculator starts from 5% VAT, the rate on jewellery, and an example making charge of 10 AED per gram. For other countries both start at 0 because rules differ. Enter the figures on the shop’s invoice; zero here does not mean tax-exempt.':'في الإمارات تبدأ الحاسبة بضريبة 5% المطبقة على المشغولات ومصنعية مثالية 10 دراهم للغرام. في باقي الدول تبدأ بصفر لأن القواعد تختلف. أدخل الأرقام المكتوبة في فاتورة المحل؛ والصفر هنا لا يعني الإعفاء الضريبي.'}</p>
 <p class="note" id="c-rate-source"></p></section>
-<section class="card-section"><h2>${en?'How the estimate works':'كيف تُحسب التكلفة'}</h2><div class="prose"><p>${en?'Gold value = gold weight × gram price for the selected karat. Making charges can be per gram, a fixed amount for the piece, or a percentage of the gold value. Tax is calculated on the base you choose. Total = gold + making + tax − after-tax discount. Final gram cost = total ÷ gold weight.':'قيمة الذهب = وزن الذهب × سعر غرام العيار المختار. يمكن أن تكون المصنعية لكل غرام أو مبلغاً ثابتاً للقطعة أو نسبة من قيمة الذهب. تُحسب الضريبة على الأساس الذي تختاره. الإجمالي = الذهب + المصنعية + الضريبة − الخصم بعد الضريبة. تكلفة الغرام النهائية = الإجمالي ÷ وزن الذهب.'}</p><p>${en?'The automatic rate is international raw gold converted at the current exchange rate. It is not a guaranteed local retail quote. Enter the shop gram price to match an actual offer. Stones, delivery, other fees and buyback deductions are not included.':'السعر التلقائي هو الذهب الخام العالمي محوّلاً بسعر الصرف الحالي، وليس عرضاً مضموناً من محلات بلدك. أدخل سعر غرام المحل لمقارنة عرض فعلي. لا يشمل الحساب الأحجار أو التوصيل أو الرسوم الأخرى أو خصم إعادة الشراء.'}</p></div></section><section class="card-section"><h2>${en?'How to calculate making charges on gold':'كيف تحسب مصنعية الذهب'}</h2><div class="prose"><p>${en?'Making charge per gram = the shop\'s charge for each gram. Making total = making per gram × weight. If the shop quotes a percentage, making total = gold value × that percentage. Add tax on the base your invoice states.':'المصنعية الإجمالية = مصنعية الغرام × الوزن. وإذا كان المحل يحسبها كنسبة فهي قيمة الذهب × النسبة. ثم أضف الضريبة على الأساس المكتوب في الفاتورة.'}</p><p>${en?'@@CALCEX@@':'@@CALCEX@@'}</p></div></section>${links(L,'gold-calculator')}`,
+<section class="card-section"><h2>${en?'How the estimate works':'كيف تُحسب التكلفة'}</h2><div class="prose"><p>${en?'Gold value = gold weight × gram price for the selected karat. Making charges can be per gram, a fixed amount for the piece, or a percentage of the gold value. Tax is calculated on the base you choose. Total = gold + making + tax − after-tax discount. Final gram cost = total ÷ gold weight.':'قيمة الذهب = وزن الذهب × سعر غرام العيار المختار. يمكن أن تكون المصنعية لكل غرام أو مبلغاً ثابتاً للقطعة أو نسبة من قيمة الذهب. تُحسب الضريبة على الأساس الذي تختاره. الإجمالي = الذهب + المصنعية + الضريبة − الخصم بعد الضريبة. تكلفة الغرام النهائية = الإجمالي ÷ وزن الذهب.'}</p><p>${en?'For the UAE the automatic rate is the Dubai shop price published by the Dubai Jewellery Group (DGJG); you can switch it to raw gold. For other countries it is international raw gold converted at the current exchange rate. Neither is a guaranteed quote from a shop. Enter the shop gram price to match an actual offer. Stones, delivery, other fees and buyback deductions are not included.':'السعر التلقائي في الإمارات هو سعر محلات دبي المعلن من مجموعة دبي للذهب والمجوهرات (DGJG)، ويمكنك تغييره إلى الذهب الخام. وفي باقي الدول هو الذهب الخام العالمي محوّلاً بسعر الصرف الحالي. وكلاهما ليس عرضاً مضموناً من محل. أدخل سعر غرام المحل لمقارنة عرض فعلي. لا يشمل الحساب الأحجار أو التوصيل أو الرسوم الأخرى أو خصم إعادة الشراء.'}</p></div></section><section class="card-section"><h2>${en?'How to calculate making charges on gold':'كيف تحسب مصنعية الذهب'}</h2><div class="prose"><p>${en?'Making charge per gram = the shop\'s charge for each gram. Making total = making per gram × weight. If the shop quotes a percentage, making total = gold value × that percentage. Add tax on the base your invoice states.':'المصنعية الإجمالية = مصنعية الغرام × الوزن. وإذا كان المحل يحسبها كنسبة فهي قيمة الذهب × النسبة. ثم أضف الضريبة على الأساس المكتوب في الفاتورة.'}</p><p>${en?'@@CALCEX@@':'@@CALCEX@@'}</p></div></section>${links(L,'gold-calculator')}`,
       faq:en?[
         ['How do I calculate making charges on gold?','Making total = making per gram × weight, or gold value × the percentage if the shop quotes a percent. Then add tax on the base your invoice states. The worked example on this page shows the steps with real data from this site; the making charge and tax rate in it are assumptions.'],
         ['Can I use the calculator outside the UAE?','Yes. Select any of the 44 countries to use its currency. Enter the making charge and actual invoice tax; tax rules are not assumed.'],
-        ['Can I enter the shop’s own gram price?','Yes. The optional shop-price field replaces the live raw rate for the selected karat. Leave it blank to use the live rate.'],
+        ['Can I enter the shop’s own gram price?','Yes. Open “Have a shop’s gram price or a discount?” and type it. It replaces the automatic rate for the selected karat until you clear it.'],
         ['Does zero tax mean gold is exempt?','No. Zero is an initial input, not tax advice. Use the rate and taxable base quoted by your retailer.']
       ]:[
         ['كيف تحسب مصنعية الذهب؟','المصنعية الإجمالية = مصنعية الغرام × الوزن، أو قيمة الذهب × النسبة إذا حسبها المحل كنسبة. ثم تُضاف الضريبة على الأساس المكتوب في الفاتورة. المثال في الصفحة يوضح الخطوات ببيانات حقيقية من الموقع، أما المصنعية ونسبة الضريبة فيه فافتراضيتان.'],
         ['هل تعمل الحاسبة خارج الإمارات؟','نعم، اختر أياً من 44 دولة لاستخدام عملتها، ثم أدخل المصنعية والضريبة الفعلية من الفاتورة. لا تفترض الحاسبة قواعد ضريبية.'],
-        ['هل يمكن إدخال سعر غرام المحل؟','نعم، الحقل الاختياري يستبدل السعر المباشر بسعر غرام المحل للعيار المختار. اتركه فارغاً لاستخدام السعر المباشر.'],
+        ['هل يمكن إدخال سعر غرام المحل؟','نعم، افتح «عندك سعر غرام من المحل أو خصم؟» واكتبه. يحل محل السعر التلقائي للعيار المختار حتى تمسحه.'],
         ['هل الضريبة صفر تعني إعفاء الذهب؟','لا. الصفر قيمة ابتدائية وليس نصيحة ضريبية. استخدم النسبة وأساس الحساب اللذين يحددهما البائع.']
       ]});
   }
@@ -654,6 +690,8 @@ ${links(L, 'gold-bars')}`,
       ] });
   }
 
+  out.push(...uaePages(ctx, { hero, errBox, retailCell, coinTable, tillTable, karatCards, dayMove, liveDesc, links, share, fresh: !!freshRetail, KS }));
+
   // ── سعر الذهب المستعمل ─────────────────────────────────
   for (const L of ['ar', 'en']) {
     const en = L === 'en', b = en ? '/en/' : '/';
@@ -669,7 +707,7 @@ ${links(L, 'gold-bars')}`,
       body: `${hero(en ? 'Used Gold Price in UAE Today' : 'سعر الذهب المستعمل اليوم في الإمارات', en ? 'What your gold is worth when you sell, against the price of new gold' : 'قيمة ذهبك عند البيع مقابل سعر شراء الجديد، بالدرهم للغرام', L)}
 ${errBox}
 <section class="card-section"><h2>${en ? 'Buying new and selling used, by karat' : 'شراء الجديد وبيع المستعمل حسب العيار'}</h2>${usedTable(L)}<p class="note">${en ? 'Updated' : 'آخر تحديث'}: ${updated(L)} · <button class="btn-sm" id="refresh" type="button">↻ ${en ? 'Refresh' : 'تحديث'}</button></p></section>
-<section class="card-section"><h2>${en ? 'Used 21K gold by weight' : 'سعر الذهب المستعمل عيار 21 حسب الوزن'}</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>${en ? 'Weight' : 'الوزن'}</th><th>${en ? 'Metal value' : 'قيمة الذهب'}</th><th>${en ? 'After a 3% deduction' : 'بعد خصم 3%'}</th><th>${en ? 'After a 7% deduction' : 'بعد خصم 7%'}</th></tr></thead><tbody>
+<section class="card-section"><h2>${en ? 'Used 21K gold by weight' : 'سعر الذهب المستعمل عيار 21 حسب الوزن'}</h2><div class="table-wrap"><table class="data-table tight google-anno-skip"><thead><tr><th>${en ? 'Weight' : 'الوزن'}</th><th>${en ? 'Metal value' : 'قيمة الذهب'}</th><th>${en ? 'Less 3%' : 'بعد خصم 3%'}</th><th>${en ? 'Less 7%' : 'بعد خصم 7%'}</th></tr></thead><tbody>
 ${[5, 10, 20, 50, 100].map(w => `<tr><td>${en ? w + ' g' : w + ' غرام'}</td><td class="n">${P(21, w)}</td><td class="n">${P(21, +(w * 0.97).toFixed(2))}</td><td class="n">${P(21, +(w * 0.93).toFixed(2))}</td></tr>`).join('')}
 </tbody></table></div><p class="note">${en ? 'Net gold weight, without stones.' : 'الوزن الصافي للذهب بدون الفصوص.'}</p></section>
 <section class="card-section"><h2>${en ? 'How a shop values your piece' : 'كيف يحسب المحل سعر قطعتك؟'}</h2><div class="prose">
@@ -861,20 +899,21 @@ ${links('ar', '')}` });
   });
 
   // ── من نحن / اتصل بنا / الخصوصية ───────────────────────
-  out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'about', lastmod: '2026-11-01', crumbs: [['من نحن', '/about/']],
+  out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'about', lastmod: '2026-12-22', crumbs: [['من نحن', '/about/']],
     title: 'من نحن | معلوماتي — أسعار الذهب في الإمارات',
     desc: 'تعرّف على موقع معلوماتي لأسعار الذهب في الإمارات: مصادر البيانات، طريقة حساب الأسعار، سياسة التحرير والتصحيح.',
     schema: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'من نحن', url: ctx.SITE + '/about/' }],
     body: `<div class="hero"><h1>من نحن</h1></div>
 <section class="card-section"><h2>عن الموقع</h2><div class="prose">
 <p><strong>معلوماتي (maelumatii.com)</strong> موقع عربي مستقل متخصص في <strong>أسعار الذهب في الإمارات ودول الخليج</strong> وأسعار صرف الدولار في عدد من الدول، مع الأدوات المالية المرتبطة بها، مثل حاسبة الذهب بالمصنعية والضريبة وحاسبة زكاة الذهب وأسعار السبائك وأرشيف الأسعار اليومي. هدفنا أن يجد الزائر سعراً واضحاً ومحدَّثاً وطريقة حساب مفهومة قبل أن يشتري أو يبيع.</p>
-<p>يدير الموقع ويراجع بياناته <strong>فريق تحرير معلوماتي</strong>. الموقع لا يشتري الذهب ولا يبيعه ولا يفحص نقاء القطع، ولسنا بنكاً أو وسيطاً أو مستشاراً مالياً. نقدّم أيضاً أدلة بالإنجليزية عن السفر بالذهب والنقد، وشراء الذهب والاستثمار فيه، والأسواق والتاريخ؛ والبيانات القانونية والضريبية فيها من صفحات رسمية مذكورة مع تاريخ مراجعتها. تمويل الموقع من الإعلانات عبر Google AdSense. راجع <a href="/terms/">الشروط والأحكام</a> و<a href="/privacy/">سياسة الخصوصية</a>.</p></div></section>
+<p>يدير الموقع ويراجع بياناته <strong>فريق تحرير معلوماتي</strong>. الموقع لا يشتري الذهب ولا يبيعه ولا يفحص نقاء القطع، ولسنا بنكاً أو وسيطاً أو مستشاراً مالياً. نقدّم أيضاً أدلة بالإنجليزية عن السفر بالذهب والنقد، وشراء الذهب والاستثمار فيه، والأسواق والتاريخ؛ والبيانات القانونية والضريبية فيها من صفحات رسمية مذكورة مع تاريخ مراجعتها. تمويل الموقع من الإعلانات عبر Google AdSense، ولا يدفع لنا أي محل مقابل ظهوره أو سعره. راجع <a href="/methodology/">المنهجية</a> و <a href="/terms/">الشروط والأحكام</a> و<a href="/privacy/">سياسة الخصوصية</a>.</p></div></section>
 <section class="card-section"><h2>مصادر البيانات وطريقة الحساب</h2><div class="prose">
-<p>نحصل على سعر الأونصة العالمي بالدولار من <strong>Swissquote (XAU/USD)</strong>، ونحوّله إلى الدرهم بسعر الربط الرسمي <strong>3.6725</strong> درهم للدولار، ثم نقسمه على 31.1035 (غرامات الأونصة) لنحصل على سعر غرام عيار 24، ونضربه في نسبة كل عيار.</p>
+<p><strong>سعر محلات دبي:</strong> نقرأ سعر التجزئة المقترح لكل عيار من موقع <a href="https://dubaicityofgold.com/" rel="noopener">مجموعة دبي للذهب والمجوهرات (DGJG)</a> عدة مرات يومياً ونعرضه كما نُشر. نحفظ كل قراءة بوقتها لنقارن سعر اليوم بسعر أمس.</p>
+<p><strong>سعر الذهب الخام:</strong> نحصل على سعر الأونصة العالمي بالدولار من <strong>Swissquote (XAU/USD)</strong>، ونحوّله إلى الدرهم بسعر الربط الرسمي <strong>3.6725</strong> درهم للدولار، ثم نقسمه على 31.1035 (غرامات الأونصة) لنحصل على سعر غرام عيار 24، ونضربه في نسبة كل عيار.</p>
 <p>تُحدّث الصفحة المفتوحة السعر تلقائياً كل 5 دقائق عند استجابة المصدر. يظهر وقت المصدر وحالة حداثة السعر؛ وقد يتأخر المصدر أو يتوقف. الأرشيف أسعار يومية محفوظة، ولا تعمل الصفحة المغلقة كخدمة تحديث خلفية.</p></div></section>
 <section class="card-section"><h2>مواقعنا الأخرى</h2><div class="prose"><p>إلى جانب أسعار الذهب نشغّل ثلاثة مواقع مستقلة على نطاقنا: <a href="https://jobs.maelumatii.com/">وظائف الخليج</a> لإعلانات الوظائف في دول الخليج، و<a href="https://mobiles.maelumatii.com/">أسعار الموبايلات</a> لمقارنة أسعار الهواتف بين المتاجر، و<a href="https://tools.maelumatii.com/">تجاه</a> لمواقيت الصلاة ومحولات العملات وحاسبات الخليج.</p></div></section>
 <section class="card-section"><h2>سياسة التحرير والتصحيح</h2><div class="prose">
-<ul><li>الأسعار تُحسب آلياً من المصدر دون أي تعديل يدوي.</li><li>إذا تعذّر الاتصال بالمصدر نعرض آخر سعر محفوظ مع تنبيه واضح للزائر.</li><li>نوضّح دائماً أن الأسعار للذهب الخام ولا تشمل المصنعية أو ضريبة القيمة المضافة.</li><li>المحتوى الإرشادي يُراجع دورياً، وأي خطأ يُبلَّغ عنه نصحّحه في أسرع وقت. <a href="/contact/">أبلغنا عن خطأ</a>.</li></ul>
+<ul><li>الأسعار تُحسب آلياً من المصدر دون أي تعديل يدوي.</li><li>إذا تعذّر الاتصال بالمصدر نعرض آخر سعر محفوظ مع تنبيه واضح للزائر.</li><li>نوضّح نوع كل سعر: سعر محلات دبي المعلن أو سعر الذهب الخام. كلاهما قبل المصنعية وضريبة القيمة المضافة.</li><li>المحتوى الإرشادي يُراجع دورياً، وأي خطأ يُبلَّغ عنه نصحّحه في أسرع وقت. <a href="/contact/">أبلغنا عن خطأ</a>.</li></ul>
 <p><strong>تنبيه:</strong> المعلومات في الموقع للاطلاع فقط ولا تمثّل نصيحة مالية أو استثمارية.</p></div></section>` });
 
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'contact', lastmod: '2026-11-01', crumbs: [['اتصل بنا', '/contact/']],
@@ -900,7 +939,7 @@ ${links('ar', '')}` });
 <p>نستخدم <strong>Google AdSense</strong> لعرض الإعلانات. تستخدم Google وشركاؤها ملفات تعريف الارتباط (Cookies) لعرض إعلانات بناءً على زياراتك السابقة لهذا الموقع ومواقع أخرى. يتيح ملف تعريف الارتباط الخاص بالإعلانات لـ Google وشركائها عرض الإعلانات لك بناءً على زياراتك.</p>
 <p>يمكنك إيقاف الإعلانات المخصصة من <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">إعدادات الإعلانات في Google</a>، والاطلاع على <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">كيف تستخدم Google البيانات</a>. كما يمكنك إيقاف ملفات تعريف الارتباط من إعدادات متصفحك.</p>
 <h2>خدمات خارجية</h2>
-<p>نجلب أسعار الذهب من Swissquote (XAU/USD) ونحفظ الأسعار (وليس بيانات الزوار) في قاعدة بيانات Supabase. ونستخدم خطوط Google Fonts، وتتم استضافة الموقع على Cloudflare التي قد تسجّل بيانات تقنية مثل عنوان IP لأغراض الأمان.</p>
+<p>نجلب أسعار الذهب من Swissquote (XAU/USD) ونحفظ الأسعار (وليس بيانات الزوار) في قاعدة بيانات Supabase. ونقرأ سعر محلات دبي من dubaicityofgold.com. خط الموقع مستضاف لدينا، وتتم استضافة الموقع على Cloudflare التي قد تسجّل بيانات تقنية مثل عنوان IP لأغراض الأمان.</p>
 <h2>تنبيهات الأسعار على الجهاز</h2><p>إذا حفظت هدفاً لسعر الذهب، يُحفظ في التخزين المحلي لهذا المتصفح ولا يُرفع إلى خادمنا أو يتزامن مع أجهزة أخرى. يمكنك حذفه من صفحة التنبيهات أو بمسح بيانات الموقع. إشعارات المتصفح اختيارية وتتطلب إذنك؛ تظل التنبيهات مرتبطة بفتح الموقع ولا تعمل كمراسلات تليجرام أو بريد.</p>
 <h2>محفظة الذهب المحلية</h2><p>تُحفظ عمليات الشراء التي تدخلها في محفظة الذهب داخل التخزين المحلي لهذا المتصفح، بما فيها التاريخ والوزن والعيار وسعر الشراء والمصنعية والرسوم والاسم المختصر الاختياري. لا ترسل أداة المحفظة السجل إلى خادم أو تزامنه مع أجهزة أخرى. يستطيع مستخدم ملف المتصفح نفسه رؤيته؛ التخزين ونسخة JSON المصدرة غير مشفرين. يمكنك حذف العمليات أو السجل كله من صفحة المحفظة. قد يضيع السجل عند مسح بيانات الموقع؛ احتفظ بنسخة احتياطية آمنة. لا تدخل بيانات حساسة في الاسم المختصر. لا يعني التخزين المحلي أن الخدمات الخارجية المذكورة في هذه السياسة لا تعمل في الصفحة.</p><h2>الأطفال</h2><p>الموقع غير موجّه للأطفال دون 13 عاماً ولا نجمع بياناتهم عن قصد.</p>
 <h2>التواصل</h2><p>لأي سؤال عن الخصوصية: <a class="em-obf" data-u="zza570310" data-d="gmail.com" href="/contact/">zza570310 [at] gmail [dot] com</a>.</p>
@@ -917,7 +956,8 @@ ${links('ar', '')}` });
 <p><strong>Maelumatii (maelumatii.com)</strong> is an independent website, run by the Maelumatii editorial team. It shows gold prices per gram by karat for the UAE and other Gulf markets, dollar exchange rates for a range of countries, calculators for making charges, VAT, zakat and gold bars, and an archive of daily prices. The Arabic site is the main edition. The English site adds guides on travelling with gold and cash, buying and investing in gold, and gold markets and history.</p>
 <p>We do not buy, sell or store gold, we do not test the purity of jewellery, and we are not a bank, broker or financial adviser.</p></div></section>
 <section class="card-section"><h2>Where the numbers come from</h2><div class="prose">
-<p>The world gold price in US dollars per ounce comes from Swissquote (XAU/USD). For UAE prices we convert it to dirhams at the official peg of 3.6725 AED per US dollar, divide by 31.1035 (grams per troy ounce) to get the 24k gram price, and multiply by each karat's purity share. Exchange-rate pages use open.er-api.com. Each page shows the source time and whether the price is fresh or stale. Prices are for raw gold. They do not include making charges, VAT or a shop's margin, so a shop quote will differ.</p></div></section>
+<p><strong>Dubai shop price:</strong> we read the suggested retail price per karat from the <a href="https://dubaicityofgold.com/" rel="noopener">Dubai Jewellery Group (DGJG)</a> several times a day and show it as published. Each reading is stored with its time, so today can be compared with yesterday.</p>
+<p><strong>Raw gold price:</strong> the world gold price in US dollars per ounce comes from Swissquote (XAU/USD). For UAE prices we convert it to dirhams at the official peg of 3.6725 AED per US dollar, divide by 31.1035 (grams per troy ounce) to get the 24k gram price, and multiply by each karat's purity share. Exchange-rate pages use open.er-api.com. Each page shows the source time and whether the price is fresh or stale. Neither price includes making charges or VAT, so a shop invoice will be higher. See the <a href="/en/methodology/">methodology</a>.</p></div></section>
 <section class="card-section"><h2>How guides are written</h2><div class="prose">
 <ul><li>Legal, tax and customs statements are taken from official government or regulator pages. The sources are listed at the end of each guide with the date we checked them.</li><li>Figures that change over time are stated with their date and source, not as live prices.</li><li>Where we could not find an official source for a point, the guide says it is not covered.</li><li>Guides explain how things work. They do not predict prices or promise returns.</li></ul></div></section>
 <section class="card-section"><h2>Our other sites</h2><div class="prose"><p>Besides gold prices we run three independent sites on our domain: <a href="https://jobs.maelumatii.com/">Gulf jobs</a> for job listings in the Gulf, <a href="https://mobiles.maelumatii.com/">phone prices</a> (Arabic) comparing handset prices across shops, and <a href="https://tools.maelumatii.com/">Tijah</a> (Arabic) for prayer times, currency converters and Gulf calculators.</p></div></section>
@@ -930,14 +970,18 @@ ${links('ar', '')}` });
     desc: 'مصدر سعر الذهب العالمي، طريقة تحويله إلى العملات المحلية والعيارات، حدود الدقة، وكيف نتعامل مع المعلومات القانونية والضريبية في الأدلة.',
     schema: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'المنهجية والمصادر', url: ctx.SITE + '/methodology/' }],
     body: `<div class="hero"><h1>المنهجية والمصادر</h1><p class="hero-sub">كيف تُحسب الأرقام، ومن أين تأتي، وما الذي لا تعنيه</p></div>
-<section class="card-section"><h2>سعر الذهب</h2><div class="prose">
+<section class="card-section"><h2>سعر محلات دبي (DGJG)</h2><div class="prose">
+<p>نقرأ سعر التجزئة المقترح لعيار 24 و22 و21 و18 و14 من موقع <a href="https://dubaicityofgold.com/" rel="noopener">مجموعة دبي للذهب والمجوهرات</a>، ونعرضه كما نُشر دون تعديل. تنشر المجموعة أكثر من سعر في اليوم، ونكتب بجانبه وقت آخر قراءة بتوقيت دبي.</p>
+<p>نحفظ كل قراءة في أرشيفنا ضمن ثلاث فترات: صباحاً (9 إلى 1 ظهراً)، وظهراً (1 إلى 6)، ومساءً (بعد 6). التغير عن أمس هو الفرق بين السعر الحالي وآخر سعر قرأناه في اليوم السابق. بدأ الأرشيف في 21 ديسمبر 2026، ولا نملأ أي يوم لم نقرأ سعره.</p>
+<p>نقارن السعر المعلن بسعر الذهب الخام. يكون الفارق عادةً بين 1.5% و3.5%؛ وإذا خرج عن ذلك تظهر الحالة «متأخرة» لأن أحد السعرين لم يتحدث بعد.</p></div></section>
+<section class="card-section"><h2>سعر الذهب الخام</h2><div class="prose">
 <p>نأخذ سعر الأونصة العالمي بالدولار من <strong>Swissquote (XAU/USD)</strong>. لحساب غرام عيار 24 نقسم سعر الأونصة على <strong>31.1035</strong> (عدد غرامات الأونصة التروية). ثم نضرب الناتج في نسبة كل عيار: 22/24 و21/24 و18/24 وهكذا.</p>
 <p>في الإمارات نحوّل الدولار إلى الدرهم بسعر الربط الرسمي <strong>3.6725</strong>. في الدول الأخرى نستخدم سعر صرف مرجعياً من <strong>open.er-api.com</strong> ونعرض وقته. هذا سعر مرجعي وليس سعر البنك أو شركة الصرافة.</p></div></section>
 <section class="card-section"><h2>ما الذي لا يشمله السعر</h2><div class="prose">
-<ul><li>السعر للذهب الخام حسابياً. لا يشمل المصنعية ولا ضريبة القيمة المضافة ولا رسوم الدمغ.</li><li>سعر المحل أو الصائغ قد يختلف عن السعر المحسوب هنا، ولا نعرض أسعار تجار بعينهم.</li><li>الأرقام للاطلاع فقط وليست نصيحة استثمارية.</li></ul></div></section>
+<ul><li>سعر محلات دبي وسعر الذهب الخام لا يشملان المصنعية ولا ضريبة القيمة المضافة ولا رسوم الدمغ.</li><li>جداول المصنعية والضريبة حسابنا على أمثلة مكتوبة في الجدول، وليست أسعار محل. ولا نعرض أسعار تجار بعينهم.</li><li>الأرقام للاطلاع فقط وليست نصيحة استثمارية.</li></ul></div></section>
 <section class="card-section"><h2>التحديث وحالة السعر</h2><div class="prose">
 <p>تطلب الصفحة المفتوحة السعر كل 5 دقائق عندما يستجيب المصدر. تظهر على كل صفحة <strong>حالة السعر</strong> ووقت المصدر: مباشر، أو سوق مغلق (عطلة نهاية الأسبوع)، أو متأخر، أو قديم، أو غير متاح. إذا انقطع المصدر نعرض آخر سعر محفوظ مع تنبيه، ولا نعرض سعراً تجريبياً على أنه حقيقي.</p>
-<p>مؤشر التغيّر على الصفحات يقارن السعر الحالي بإغلاق آخر يوم مسجّل في أرشيفنا (بتوقيت دبي)، وليس بآخر 24 ساعة متحركة. تاريخ ذلك الإغلاق مكتوب بجانب النسبة.</p></div></section>
+<p>مؤشر التغيّر بالنسبة المئوية يخص الذهب الخام، ويقارن السعر الحالي بإغلاق آخر يوم مسجّل في أرشيفنا (بتوقيت دبي)، وليس بآخر 24 ساعة متحركة. تاريخ ذلك الإغلاق مكتوب بجانب النسبة.</p></div></section>
 <section class="card-section"><h2>الأدلة والمعلومات القانونية والضريبية</h2><div class="prose">
 <ul><li>أي حكم قانوني أو ضريبي أو جمركي نأخذه من صفحة رسمية (جهة حكومية أو منظِّم)، ونكتب رابطها وتاريخ مراجعتنا لها.</li><li>الأرقام التي تتغير بمرور الوقت تُكتب مع تاريخها ومصدرها، وليست كأنها سعر حي.</li><li>الحسابات التي نجريها بأنفسنا تُوسَم بأنها حسابنا.</li><li>إذا لم نجد مصدراً رسمياً لنقطة ما نكتب أنها غير مغطاة هنا ولا نخمّن.</li></ul></div></section>
 <section class="card-section"><h2>صفحات الدول واللغات</h2><div class="prose">
@@ -954,6 +998,8 @@ ${links('ar', '')}` });
 <p>للإبلاغ عن خطأ راسلنا على <a class="em-obf" data-u="zza570310" data-d="gmail.com" href="/contact/">zza570310 [at] gmail [dot] com</a> (أو من <a href="/contact/">صفحة التواصل</a>) مع رابط الصفحة والعيار والوقت.</p></div></section>
 <section class="card-section"><h2>سجل التصحيحات</h2><div class="prose">
 <ul>
+<li><strong>22 ديسمبر 2026:</strong> صارت حاسبة الذهب تبدأ في الإمارات من سعر محلات دبي (DGJG) بدلاً من الذهب الخام، لأن الخام كان يعطي إجمالياً أقل من فاتورة المحل.</li>
+<li><strong>22 ديسمبر 2026:</strong> عادت الأسعار إلى وصف البحث في صفحات الإمارات، وتُكتب الآن لحظة فتح الصفحة حتى لا تختلف عن السعر داخلها.</li>
 <li><strong>28 نوفمبر 2026:</strong> أُزيلت الأسعار الحية من عناوين الصفحات ووصف البحث حتى لا يختلف رقم نتيجة البحث عن رقم الصفحة. تبقى الأسعار في متن الصفحة مع وقت المصدر.</li>
 <li><strong>28 نوفمبر 2026:</strong> صُحح وصف الليرة اللبنانية: لم تعد مربوطة بالسعر الرسمي القديم، وأضفنا المصدرين.</li>
 <li><strong>28 نوفمبر 2026:</strong> صُحح ما كتبناه عن ضريبة القيمة المضافة على المشغولات الذهبية في مصر، وأضفنا روابط مصلحة الضرائب المصرية. رسوم الدمغ بند غير مغطى هنا.</li>
@@ -965,14 +1011,18 @@ ${links('ar', '')}` });
     desc: 'Where the world gold price comes from, how it becomes local-currency karat prices, the limits of accuracy, and how legal and tax claims in guides are sourced.',
     schema: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Methodology and sources', url: ctx.SITE + '/en/methodology/' }],
     body: `<div class="hero"><h1>Methodology and sources</h1><p class="hero-sub">How the numbers are calculated, where they come from, and what they do not mean</p></div>
-<section class="card-section"><h2>Gold price</h2><div class="prose">
+<section class="card-section"><h2>Dubai shop price (DGJG)</h2><div class="prose">
+<p>We read the suggested retail price for 24K, 22K, 21K, 18K and 14K from the <a href="https://dubaicityofgold.com/" rel="noopener">Dubai Jewellery Group</a> and show it as published. The group posts more than one price a day; the time of our last reading, in Dubai time, is printed beside it.</p>
+<p>Each reading is stored under one of three periods: morning (9:00 to 13:00), afternoon (13:00 to 18:00) and evening (after 18:00). The change from yesterday is the current price minus the last price we read on the previous day. The archive starts on 21 December 2026, and a day we did not read is left empty.</p>
+<p>We compare the published price with raw gold. The gap is usually between 1.5% and 3.5%. Outside that range the status reads "delayed", because one of the two prices has not caught up yet.</p></div></section>
+<section class="card-section"><h2>Raw gold price</h2><div class="prose">
 <p>The world gold price in US dollars per ounce comes from <strong>Swissquote (XAU/USD)</strong>. We divide it by <strong>31.1035</strong> (grams in a troy ounce) for the 24k gram price, then multiply by each karat's share: 22/24, 21/24, 18/24 and so on.</p>
 <p>For the UAE we convert dollars to dirhams at the official peg of <strong>3.6725</strong>. For other countries we use a reference exchange rate from <strong>open.er-api.com</strong> and show its time. It is a reference rate, not a bank or exchange-house rate.</p></div></section>
 <section class="card-section"><h2>What the price does not include</h2><div class="prose">
-<ul><li>It is the calculated raw-gold price. It excludes making charges, VAT and hallmarking fees.</li><li>A jeweller's price can differ from the calculated price. We do not show prices from named dealers.</li><li>The figures are for information only, not investment advice.</li></ul></div></section>
+<ul><li>Neither the Dubai shop price nor the raw gold price includes making charges, VAT or hallmarking fees.</li><li>The making-charge tables are our own arithmetic on the examples printed in them, not shop prices. We do not show prices from named dealers.</li><li>The figures are for information only, not investment advice.</li></ul></div></section>
 <section class="card-section"><h2>Refresh and price status</h2><div class="prose">
 <p>An open page asks for the price every 5 minutes when the source responds. Each page shows a <strong>price status</strong> and the source time: live, market closed (weekend), delayed, stale or unavailable. If the source fails we show the last stored price with a notice. We never show a demo price as real.</p>
-<p>The change indicator compares the current price with the last recorded daily close in our archive (Dubai time), not a rolling 24 hours. The date of that close is shown next to the percentage.</p></div></section>
+<p>The percentage change indicator is for raw gold. It compares the current price with the last recorded daily close in our archive (Dubai time), not a rolling 24 hours. The date of that close is shown next to the percentage.</p></div></section>
 <section class="card-section"><h2>Guides, legal and tax claims</h2><div class="prose">
 <ul><li>Legal, tax and customs statements come from official government or regulator pages. We link them and give the date we checked.</li><li>Figures that change over time are stated with their date and source, not as live prices.</li><li>Calculations we make ourselves are labelled as ours.</li><li>If we cannot find an official source for a point, the page says it is not covered here.</li></ul></div></section>
 <section class="card-section"><h2>Country and language pages</h2><div class="prose">
@@ -989,6 +1039,8 @@ ${links('ar', '')}` });
 <p>To report an error, email <a class="em-obf" data-u="zza570310" data-d="gmail.com" href="/contact/">zza570310 [at] gmail [dot] com</a> (or use the <a href="/en/contact/">contact page</a>) and include the page link, karat and time.</p></div></section>
 <section class="card-section"><h2>Correction log</h2><div class="prose">
 <ul>
+<li><strong>22 Dec 2026:</strong> For the UAE, the gold calculator now starts from the Dubai shop price (DGJG) instead of raw gold, which gave a lower total than a shop invoice.</li>
+<li><strong>22 Dec 2026:</strong> Prices are back in the search descriptions of UAE pages. They are now written when the page is requested, so they match the price on it.</li>
 <li><strong>28 Nov 2026:</strong> Removed live prices from page titles and search descriptions so a search result cannot disagree with the page. Prices remain in the page body with the source time.</li>
 <li><strong>28 Nov 2026:</strong> Corrected the Lebanese pound description: it is no longer tied to the old official peg. Two sources added.</li>
 <li><strong>28 Nov 2026:</strong> Corrected the Egypt VAT-on-jewellery statement and linked the Egyptian Tax Authority sources. Hallmarking fees are not covered.</li>
@@ -1017,7 +1069,7 @@ ${links('ar', '')}` });
 <h2>Advertising and cookies</h2>
 <p>We use <strong>Google AdSense</strong> to show ads. Google and its partners use cookies to show ads based on your earlier visits to this and other sites. You can turn off personalised ads in <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">Google Ads Settings</a>, read <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">how Google uses data from partner sites</a>, or block cookies in your browser settings.</p>
 <h2>Third-party services</h2>
-<p>We fetch gold prices from Swissquote (XAU/USD) and exchange rates from open.er-api.com. We store prices, not visitor data, in a Supabase database. We use Google Fonts. The site is hosted on Cloudflare, which may log technical data such as your IP address for security.</p>
+<p>We fetch gold prices from Swissquote (XAU/USD) and exchange rates from open.er-api.com. We store prices, not visitor data, in a Supabase database. The Dubai shop price is read from dubaicityofgold.com. The site's font is served from the site itself. The site is hosted on Cloudflare, which may log technical data such as your IP address for security.</p>
 <h2>Price alerts, notifications and the local portfolio</h2>
 <p>If you save a price target, it is stored in this browser's local storage and is not uploaded or synced. Browser notifications are optional and need your permission. Purchases you enter in the gold portfolio tool stay in this browser's local storage. They are not encrypted, and the exported JSON copy is not encrypted either. You can delete entries from the tool or clear the site data. Do not enter sensitive details in the short name field.</p>
 <h2>Children</h2>
@@ -1210,6 +1262,7 @@ ${links('en', '')}`,
   for (const L of ['ar', 'en']) {
     const en = L === 'en';
     const dd = d => en ? enDate(d) : arDate(d);
+    const ds = d => dd(d).replace(/ \d{4}$/, '');
     const pc = yday && before ? pct(yday.close, before.close) : null;
     out.push({ lang: L, fixed: true, slug: 'gold-price-yesterday', alt: true, noindex: !yday,
       crumbs: [[en ? 'Gold rate yesterday' : 'سعر الذهب أمس', url(L, 'gold-price-yesterday')]],
@@ -1218,15 +1271,19 @@ ${links('en', '')}`,
         : 'سعر إغلاق الذهب أمس في الإمارات لعيار 24 و22 و21 و18 مقارنة بسعر اليوم المباشر، مع جدول أسعار الذهب لآخر 10 أيام.',
       body: `${hero(en ? 'Gold Rate Yesterday in UAE' : 'سعر الذهب أمس في الإمارات', yday ? (en ? `Closing prices for ${dd(yday.day)} and the last 10 days` : `أسعار الإغلاق يوم ${dd(yday.day)} وآخر 10 أيام`) : '', L)}
 ${errBox}
-${yday ? `<section class="card-section"><h2>${en ? `Yesterday (${dd(yday.day)}) vs today` : `أمس (${dd(yday.day)}) مقارنة باليوم`}</h2><div class="table-wrap"><table class="data-table">
-<thead><tr><th>${en ? 'Karat' : 'العيار'}</th><th>${en ? 'Yesterday close' : 'إغلاق أمس'}</th><th>${en ? 'Today (reference)' : 'اليوم (مرجعي)'}</th></tr></thead><tbody>
+${prevRetail ? `<section class="card-section"><h2>${en ? 'Dubai shop price: previous day vs now' : 'سعر محلات دبي: اليوم السابق مقارنة بالآن'}</h2><p class="day-line">${dayMove(L, en ? 22 : 21)}</p><div class="table-wrap"><table class="data-table tight google-anno-skip">
+<thead><tr><th>${en ? 'Karat' : 'العيار'}</th><th>${dd(prevRetail.day)}</th><th>${en ? 'Now' : 'الآن'}</th><th>${en ? 'Change' : 'التغير'}</th></tr></thead><tbody>
+${KS.map(k => `<tr><td><strong>${en ? k + 'K' : 'عيار ' + k}</strong></td><td class="n">${fmt(prevRetail.karats[k])}</td><td class="n">${retailCell(k)}</td><td class="n">${kChg(k)}</td></tr>`).join('')}
+</tbody></table></div><p class="note">${en ? 'AED per gram. Suggested retail price published by the Dubai Jewellery Group (DGJG), before making charges and VAT.' : 'بالدرهم للغرام. سعر التجزئة المقترح من مجموعة دبي للذهب والمجوهرات (DGJG)، قبل المصنعية والضريبة.'}</p></section>
+` : ''}${yday ? `<section class="card-section"><h2>${en ? `Yesterday (${dd(yday.day)}) vs today` : `أمس (${dd(yday.day)}) مقارنة باليوم`}</h2><div class="table-wrap"><table class="data-table">
+<thead><tr><th>${en ? 'Karat' : 'العيار'}</th><th>${en ? 'Yesterday close, raw' : 'إغلاق أمس (خام)'}</th><th>${en ? 'Today, raw' : 'اليوم (خام)'}</th></tr></thead><tbody>
 ${KS.map(k => `<tr><td><a href="${url(L, 'gold-' + k + 'k')}"><strong>${en ? k + 'K' : 'عيار ' + k}</strong></a></td><td class="n">${fmt(yday.close * k / 24)}</td><td class="n">${P(k)}</td></tr>`).join('')}
 </tbody></table></div><p class="note">${en ? 'AED per gram. Yesterday vs the day before' : 'بالدرهم للغرام. تغيّر أمس عن اليوم السابق'}: ${chgTxt(pc)}</p></section>
 
-<section class="card-section"><h2>${en ? 'Gold rate — last 10 days' : 'سعر الذهب في آخر 10 أيام'}</h2><div class="table-wrap"><table class="data-table">
+<section class="card-section"><h2>${en ? 'Gold rate — last 10 days' : 'سعر الذهب في آخر 10 أيام'}</h2><div class="table-wrap"><table class="data-table tight">
 <thead><tr><th>${en ? 'Date' : 'التاريخ'}</th>${KS.map(k => `<th>${en ? k + 'K' : 'عيار ' + k}</th>`).join('')}<th>${en ? 'Change' : 'التغير'}</th></tr></thead><tbody>
-${last10p.map(d => { const i = days.indexOf(d); const link = !en && d.n >= 3 && d.day < DUBAI_TODAY ? `<a href="/history/${d.day}/">${dd(d.day)}</a>` : dd(d.day); return `<tr><td>${link}</td>${KS.map(k => `<td class="n">${fmt(d.close * k / 24)}</td>`).join('')}<td>${chgTxt(i > 0 ? pct(d.close, days[i - 1].close) : null)}</td></tr>`; }).join('')}
-</tbody></table></div><p class="note">${en ? 'Closing price per gram in AED, Dubai time.' : 'سعر الإغلاق للغرام بالدرهم بتوقيت دبي.'} ${en ? '' : '<a href="/history/">الأرشيف الكامل</a>'}</p></section>`
+${last10p.map(d => { const i = days.indexOf(d); const link = !en && d.n >= 3 && d.day < DUBAI_TODAY ? `<a href="/history/${d.day}/">${ds(d.day)}</a>` : ds(d.day); return `<tr><td>${link}</td>${KS.map(k => `<td class="n">${fmt(d.close * k / 24)}</td>`).join('')}<td>${chgTxt(i > 0 ? pct(d.close, days[i - 1].close) : null)}</td></tr>`; }).join('')}
+</tbody></table></div><p class="note">${en ? 'Raw gold closing price per gram in AED, Dubai time.' : 'سعر إغلاق الذهب الخام للغرام بالدرهم بتوقيت دبي.'} ${en ? '' : '<a href="/history/">الأرشيف الكامل</a>'}</p></section>`
         : `<p class="empty">${en ? 'Daily prices will appear here once the archive has data.' : 'ستظهر الأسعار هنا تلقائياً بعد تسجيل أول أيام في الأرشيف.'}</p>`}
 ${links(L, 'gold-price-yesterday')}` });
   }

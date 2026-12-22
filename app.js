@@ -165,9 +165,12 @@ const lsel=$('#langsel');
 if(lsel) lsel.addEventListener('change',()=>{const u=(window.__LANGURLS||{})[lsel.value];if(u)location.href=u;});
 function syncCalcCur(){const cs=$('#c-cur');if(cs&&!FIXED&&cs.value!==SEL&&[...cs.options].some(o=>o.value===SEL)){cs.value=SEL;cs.dispatchEvent(new Event('change',{bubbles:true}));}}
 syncCalcCur();
-const calcSelect=$('#c-cur');if(calcSelect)calcSelect.addEventListener('change',()=>{if($('#c-rate'))$('#c-rate').value='';if($('#c-mtype').value!=='percent')$('#c-mc').value='0';$('#c-tax-rate').value='0';if($('#c-discount'))$('#c-discount').value='0';});
+/* The UAE starts from what a shop invoice looks like (10 AED making, 5% VAT); other countries start from zero. */
+function calcDefaults(){const uae=$('#c-cur').value==='AED';if($('#c-mtype').value!=='percent')$('#c-mc').value=uae?'10':'0';$('#c-tax-rate').value=uae?'5':'0';const f=$('#c-basis-field');if(f)f.hidden=!uae;}
+const calcSelect=$('#c-cur');if(calcSelect)calcSelect.addEventListener('change',()=>{if($('#c-rate'))$('#c-rate').value='';calcDefaults();if($('#c-discount'))$('#c-discount').value='0';});
 const calcCountry=new URLSearchParams(location.search).get('country');
 if(calcCountry&&$('#c-cur')){const co=[...$('#c-cur').options].find(o=>o.dataset.market===calcCountry);if(co)co.selected=true;}
+if(calcSelect)calcDefaults();
 function paint(){
   $$('[data-p]').forEach(el=>{
     const ag=el.dataset.m==='ag';
@@ -233,33 +236,47 @@ function quickCalc(){
   src.textContent=(retail?(EN?'DGJG suggested retail: ':'سعر DGJG المقترح: '):(EN?'Live raw gold: ':'الذهب الخام المباشر: '))+fmt(gram)+(EN?' AED per gram':' درهم للغرام');
 }
 function setDgjg(karats){
-  const box=$('#uae-quick-calc');DGJG=karats||{};if(!box)return;
+  const box=$('#uae-quick-calc');DGJG=karats||{};calc();if(!box)return;
   const base=$('#qc-b'),opt=base.querySelector('[value="ret"]'),had=!opt.disabled,has=Object.values(DGJG).some(v=>v>0);
   opt.disabled=!has;
   if(!has&&base.value==='ret')base.value='raw';else if(has&&!had&&!base.dataset.touched)base.value='ret';
   quickCalc();
 }
 function initQuickCalc(){
-  const box=$('#uae-quick-calc');if(!box)return;
+  const box=$('#uae-quick-calc')||$('#calc[data-dgjg]');if(!box)return;
   let saved={};try{saved=JSON.parse(box.dataset.dgjg||'{}');}catch(e){}
-  $('#qc-b').addEventListener('change',e=>{e.target.dataset.touched='1';});
-  box.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',quickCalc);el.addEventListener('change',quickCalc);});
+  if(box.id==='uae-quick-calc'){
+    $('#qc-b').addEventListener('change',e=>{e.target.dataset.touched='1';});
+    box.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',quickCalc);el.addEventListener('change',quickCalc);});
+  }
   setDgjg(saved);
 }
+/* DGJG's gram price for the full calculator: UAE only, and only while the visitor keeps it as the basis. */
+function shopRate(cur,k){const b=$('#c-basis');return cur==='AED'&&b&&b.value!=='raw'?Number(DGJG[k])||0:0;}
+/* The Dubai shop price on the page: cells, the day's change, the sentence under the title and today's column.
+   dgjg-move.mjs holds the wording and the arithmetic; the edge function uses the same file. */
+const DGJG_DAYS=dgjgUnpack(BD.dgjgDays);
+function paintShop(karats,readMs){
+  $$('[data-retail-cell]').forEach(el=>{const t=dgjgCell(n=>el.getAttribute(n),karats);if(t)el.textContent=t;});
+  const ms=Date.now()-readMs<3600000?Date.now():readMs,prev=dgjgPrev(DGJG_DAYS,ms);
+  $$('[data-k-chg]').forEach(el=>{const c=dgjgChange(karats,prev,el.dataset.kChg);if(c){el.className='k-chg '+c.dir;el.textContent=c.text;}});
+  $$('[data-day-move]').forEach(el=>{const t=dgjgSentence(EN?'en':'ar',karats,prev,ms,el.dataset.dayMove);if(t)el.textContent=t;});
+  const slot=dgjgSlotOf(readMs),day=dgjgDay(readMs);
+  if(slot)$$('table[data-slot-day="'+day+'"] [data-slot="'+slot+'"]').forEach(el=>{const v=Number(karats[el.dataset.slotK]);if(v>0)el.textContent=v.toFixed(2);});
+}
 async function loadRetail(){
-  const block=document.querySelector('[data-retail]')||(document.querySelector('[data-retail-cell]')?document.createElement('div'):null);if(!block)return;
-  const stamp=iso=>{const t=Date.parse(iso);if(!isFinite(t))return '—';const d=new Date(t+4*3600000),p=n=>String(n).padStart(2,'0');return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes());};
-  const label=(state,iso)=>state==='live'?(EN?'State: current · read '+stamp(iso)+' (Dubai)':'الحالة: حديثة · قُرئت '+stamp(iso)+' (دبي)'):state==='delayed'?(EN?'State: delayed · last read '+stamp(iso)+' (Dubai)':'الحالة: متأخرة · آخر قراءة '+stamp(iso)+' (دبي)'):(EN?'State: last saved read · '+stamp(iso)+' (Dubai)':'الحالة: آخر قراءة محفوظة · '+stamp(iso)+' (دبي)');
+  const block=$('[data-retail]')||($('[data-retail-cell],#calc[data-dgjg]')?document.createElement('div'):null);if(!block)return;
+  const L=EN?'en':'ar';
   const apply=(karats,readAt,forceDelayed)=>{
-    Object.keys(karats).forEach(k=>{const el=block.querySelector('[data-retail-k="'+k+'"]');if(el)el.textContent=Number(karats[k]).toFixed(2);});
+    block.querySelectorAll('[data-retail-k]').forEach(el=>{const v=Number(karats[el.dataset.retailK]);if(v>0)el.textContent=v.toFixed(2);});
     const readMs=Date.parse(readAt||block.dataset.readAt);
-    if(!forceDelayed||Date.now()-readMs<=48*3600000){$$('[data-retail-cell]').forEach(el=>{const v=Number(karats[el.dataset.retailCell])*(+(el.dataset.retailW||1));if(v>0)el.textContent=fmt(v);});setDgjg(karats);}
+    if(!forceDelayed||Date.now()-readMs<=48*3600000){paintShop(karats,readMs);setDgjg(karats);}
     if(readAt)block.dataset.readAt=readAt;
     const spot=G.g24>0?G.g24:0,ratio=spot?karats[24]/spot:null;
     const inBand=ratio!=null&&ratio>=1.015&&ratio<=1.035;
     const state=(forceDelayed||!inBand)?'delayed':'live';
     block.dataset.state=state;
-    const st=block.querySelector('[data-retail-state]');if(st)st.textContent=label(state,block.dataset.readAt);
+    const st=block.querySelector('[data-retail-state]');if(st)st.textContent=dgjgState(L,state,Date.parse(block.dataset.readAt));
     const bd=block.querySelector('[data-retail-band]');if(bd&&ratio!=null)bd.textContent=(EN?'Retail 24K vs raw spot: ':'فارق التجزئة عن سعر الذهب الخام: ')+((ratio-1)*100).toFixed(2)+'% '+(EN?'(expected 1.5%–3.5%)':'(المتوقع 1.5%–3.5%)');
   };
   try{
@@ -269,7 +286,7 @@ async function loadRetail(){
     if(!d||!d.karats||!(d.karats[24]>0))throw Error('retail bad');
     apply(d.karats,d.readAt,d.stale===true);
   }catch(e){
-    if(block.dataset.readAt){const st=block.querySelector('[data-retail-state]');if(st)st.textContent=label('stale',block.dataset.readAt);block.dataset.state='stale';}
+    if(block.dataset.readAt){const st=block.querySelector('[data-retail-state]');if(st)st.textContent=dgjgState(L,'stale',Date.parse(block.dataset.readAt));block.dataset.state='stale';}
     else block.hidden=true;
   }
 }
@@ -375,9 +392,10 @@ function calc(){
   const cur=opt?opt.value:'AED',dp=opt?+(opt.dataset.d||2):2,r=rate(cur);
   $$('.c-curl').forEach(el=>el.textContent=cur);
   const quoted=num('c-rate'),w=num('c-w'),k=+$('#c-k').value,mc=num('c-mc');
-  const pg=quoted>0?quoted:(G.g24&&r?G.g24*k/24/AED*r:0);
-  setText('c-rate-source',quoted>0?(EN?'Using your shop gram price for the selected karat.':'يُستخدم سعر غرام المحل للعيار المختار.'):(EN?'Using the indicative raw gold rate. Check the source status and FX timestamp.':'يُستخدم سعر الذهب الخام المرجعي. راجع حالة المصدر وتاريخ الصرف.'));
-  if(!quoted&&!priceState(G).usable){['c-pg','c-gold','c-make','c-tax','c-total','c-usd','c-discount-total','c-final-gram'].forEach(id=>setText(id,'—'));setText('c-rate-source',EN?'Automatic estimate paused: the gold source time is missing or older than 15 minutes. Enter a shop gram quote to calculate manually.':'توقف التقدير التلقائي: وقت المصدر مفقود أو أقدم من 15 دقيقة. أدخل سعر المحل للحساب اليدوي.');return;}
+  const shop=quoted>0?0:shopRate(cur,k);
+  const pg=quoted>0?quoted:shop>0?shop:(G.g24&&r?G.g24*k/24/AED*r:0);
+  setText('c-rate-source',quoted>0?(EN?'Using your shop gram price for the selected karat.':'يُستخدم سعر غرام المحل للعيار المختار.'):shop>0?(EN?'Using the Dubai shop price published by DGJG.':'يُستخدم سعر محلات دبي المعلن من DGJG.'):(EN?'Using the indicative raw gold rate. Check the source status and FX timestamp.':'يُستخدم سعر الذهب الخام المرجعي. راجع حالة المصدر وتاريخ الصرف.'));
+  if(!quoted&&!shop&&!priceState(G).usable){['c-pg','c-gold','c-make','c-tax','c-total','c-usd','c-discount-total','c-final-gram'].forEach(id=>setText(id,'—'));setText('c-rate-source',EN?'Automatic estimate paused: the gold source time is missing or older than 15 minutes. Enter a shop gram quote to calculate manually.':'توقف التقدير التلقائي: وقت المصدر مفقود أو أقدم من 15 دقيقة. أدخل سعر المحل للحساب اليدوي.');return;}
   if(!pg){['c-pg','c-gold','c-make','c-tax','c-total','c-usd','c-discount-total','c-final-gram'].forEach(id=>setText(id,'—'));return;}
   const gold=pg*w,mode=$('#c-mtype').value,make=mode==='piece'?mc:mode==='percent'?gold*mc/100:mc*w;
   const base=$('#c-tax-base').value,taxable=base==='making'?make:base==='gold'?gold:gold+make;
@@ -476,7 +494,7 @@ const rb=$('#refresh');if(rb) rb.addEventListener('click',load);
 // نعرض الأسعار المكتوبة في الصفحة بعملة الدولة المختارة فوراً، قبل ما السعر المباشر يوصل
 paint();labels();nisab();initQuickCalc();
 load();spark();loadSilver();loadRetail();loadVn();loadFX();
-setInterval(()=>{load();loadSilver();if(window.GoldAlerts?.hasActive()&&Date.now()-(G.fxFetchedAt||0)>6*3600000)loadFX(true);},CACHE_MS);
+setInterval(()=>{load();loadRetail();loadSilver();if(window.GoldAlerts?.hasActive()&&Date.now()-(G.fxFetchedAt||0)>6*3600000)loadFX(true);},CACHE_MS);
 
 /* Weight conversion loads only on its own pages. */
 if(document.getElementById('weight-tool')){const s=document.createElement('script');s.src='/assets/weight.js?v='+(document.body.dataset.avWeight||'');document.head.appendChild(s);}
@@ -541,7 +559,7 @@ document.addEventListener('click',e=>{
   const btn=e.target.closest('.card-dl');
   if(!btn||!G.g24)return;
   const cur=PAGE_CUR||effCur()||'AED',r=rate(cur)||AED,dec=DEC[cur]??2;
-  const g24=G.g24/AED*r,h1=($('h1')?.textContent||'').trim();
+  const g24=G.g24/AED*r,h1=($('h1')?.textContent||'').trim(),shop=cur==='AED'&&BD.ctry==='uae'&&[24,22,21,18].every(k=>DGJG[k]>0);
   const c=document.createElement('canvas');c.width=1080;c.height=580;
   const x=c.getContext('2d');
   const bg=x.createLinearGradient(0,0,1080,580);bg.addColorStop(0,'#111319');bg.addColorStop(1,'#1c1708');
@@ -551,7 +569,7 @@ document.addEventListener('click',e=>{
   x.fillText(h1||(EN?'Gold Prices Today':'أسعار الذهب اليوم'),540,92);
   x.fillStyle='#a8b0bf';x.font='22px Cairo,system-ui,sans-serif';
   const dt=new Date().toLocaleDateString(EN?'en-GB':'ar-AE',{year:'numeric',month:'short',day:'numeric'});
-  x.fillText((EN?'Currency: ':'العملة: ')+cur+'  |  '+dt,540,136);
+  x.fillText((shop?(EN?'Dubai shop price (DGJG)':'سعر محلات دبي (DGJG)'):(EN?'Currency: ':'العملة: ')+cur)+'  |  '+dt,540,136);
   const ks=[24,22,21,18];
   ks.forEach((k,i)=>{
     const bx=64+i*245,by=180,bw=220,bh=240;
@@ -560,7 +578,7 @@ document.addEventListener('click',e=>{
     x.fillStyle='#e9b800';x.font='bold 28px Cairo,system-ui,sans-serif';
     x.fillText(EN?(k+'K Gold'):('عيار '+k),bx+bw/2,by+62);
     x.fillStyle='#ffffff';x.font='bold 38px system-ui,sans-serif';
-    x.fillText(fmt(g24*k/24,dec),bx+bw/2,by+142);
+    x.fillText(fmt(shop?DGJG[k]:g24*k/24,dec),bx+bw/2,by+142);
     x.fillStyle='#9aa3b2';x.font='22px Cairo,system-ui,sans-serif';
     x.fillText(cur+(EN?' / g':' / غرام'),bx+bw/2,by+195);
   });

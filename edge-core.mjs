@@ -11,10 +11,11 @@ export const dayText = (lang, at) => new Intl.DateTimeFormat(lang === 'en' ? 'en
 // Returns null when a number the template needs is missing: a snippet is never published with a gap in it.
 export function fillDesc(tpl, { lang, at, g24, shop }) {
   let ok = true;
-  const out = String(tpl).replace(/\{(d|[rs]\d\d)\}/g, (_, key) => {
-    if (key === 'd') return dayText(lang, at);
-    const k = Number(key.slice(1));
-    const v = !KS.includes(k) ? 0 : key[0] === 'r' ? g24 * k / 24 : Number(shop && shop[k]);
+  // {d} = the day, {r21} = raw 21K gram, {s21} = Dubai shop 21K gram, {s21x8} = 8 grams of it
+  const out = String(tpl).replace(/\{(?:(d)|([rs])(\d\d)(?:x([\d.]+))?)\}/g, (_, d, kind, karat, w) => {
+    if (d) return dayText(lang, at);
+    const k = Number(karat);
+    const v = (!KS.includes(k) ? 0 : kind === 'r' ? g24 * k / 24 : Number(shop && shop[k])) * Number(w || 1);
     if (!(v > 0)) { ok = false; return ''; }
     return num(v);
   });
