@@ -57,11 +57,23 @@ export async function goldQuote(context, timeout = 8000) {
   return loadGold(timeout);
 }
 
-// The page never waits for the shop price: it uses the last read under 30 minutes and renews it behind.
-export async function shopPrice(context) {
+const refreshShop = () => fetchDgjg({ timeout: 9000 }).then(d => store('dgjg', { karats: d.karats, readAt: d.readAt }, 6 * 3600));
+
+// For the page. Up to four minutes old: as is. Up to thirty: as is, renewed behind the response. With nothing that
+// fresh (mostly a crawler on a quiet data centre) the page waits up to 1.5 s, because the built price can be hours old.
+export async function shopPrice(context, timeout = 1500) {
   const hit = await read('dgjg', 30 * 60000);
-  if (!hit || Date.now() - hit.storedAt > 4 * 60000) {
-    context.waitUntil(fetchDgjg({ timeout: 9000 }).then(d => store('dgjg', { karats: d.karats, readAt: d.readAt }, 1800)).catch(() => {}));
-  }
-  return hit ? hit.body : null;
+  if (hit && Date.now() - hit.storedAt <= 4 * 60000) return hit.body;
+  const fresh = refreshShop();
+  context.waitUntil(fresh.catch(() => {}));
+  if (hit) return hit.body;
+  return Promise.race([fresh, new Promise(done => setTimeout(done, timeout, null))]).catch(() => null);
+}
+
+// For /api/retail. Same cache; when the source fails, the last read of the past six hours, marked stale.
+export async function shopRead() {
+  const hit = await read('dgjg', 6 * 3600000);
+  if (hit && Date.now() - hit.storedAt <= 4 * 60000) return { ...hit.body, stale: false };
+  try { return { ...await refreshShop(), stale: false }; }
+  catch (e) { if (hit) return { ...hit.body, stale: true }; throw e; }
 }

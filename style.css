@@ -1,3 +1,6 @@
+@font-face{font-family:'Cairo';font-style:normal;font-weight:200 1000;font-display:optional;src:url(/fonts/cairo-arabic.v531.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:200 1000;font-display:optional;src:url(/fonts/cairo-latin-ext.v531.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:200 1000;font-display:optional;src:url(/fonts/cairo-latin.v531.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:dark;--g3:#fce35c;--g4:#f9d12a;--g5:#e8b800;--bg:#14161b;--bc:#1b1e24;--bc2:#22262e;--bb:#2e333d;--t1:#eae6da;--t2:#a8a396;--t3:#7c7769;--grn:#22c55e;--red:#ef4444;--rsm:8px;--rmd:14px;--rlg:20px}
 :root[data-theme=light]{color-scheme:light;--g3:#8a6a00;--g4:#826400;--g5:#b8900a;--bg:#f5f3ec;--bc:#ffffff;--bc2:#efebdf;--bb:#dcd6c4;--t1:#29241a;--t2:#5d5644;--t3:#706855}
 :root[data-theme=light] .update-badge{color:#15803d}
@@ -121,6 +124,7 @@ canvas{display:block;width:100%;height:130px}
 /* Forms */
 .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
 @media(max-width:520px){.form-grid{grid-template-columns:1fr}}
+.form-grid.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 .field label{display:block;font-size:.8rem;color:var(--t2);margin-bottom:4px}
 .field input,.field select{width:100%;background:var(--bc2);border:1px solid var(--bb);color:var(--t1);border-radius:var(--rsm);padding:10px 12px;font-size:.92rem;font-family:inherit;outline:none}
 .field input:focus,.field select:focus{border-color:var(--g5)}
@@ -161,7 +165,7 @@ details.faq p{padding:0 16px 13px;font-size:.84rem;color:var(--t2)}
 .prose p{margin-bottom:10px}
 .prose p:last-child{margin-bottom:0}
 .prose strong{color:var(--t1)}
-.prose ul{margin:0 20px 10px}
+.prose ul,.prose ol{margin:0 20px 10px}
 .prose li{margin-bottom:4px}
 
 .day-nav{display:flex;justify-content:space-between;gap:10px;margin:10px 0 16px;font-size:.85rem}
@@ -483,3 +487,45 @@ p a:not(.btn):not(.karat-card),td a,li a:not(.karat-card),.trust-item a,.note a,
 .follow-strip a{flex:1 1 200px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--bb);border-radius:10px;background:var(--bc);color:var(--t1);font-size:.82rem;font-weight:700;text-decoration:none;text-align:center}
 .follow-strip a:hover{border-color:var(--g5)}
 @media(max-width:600px){.bars-table .col-usd{display:none}.bars-table{min-width:0!important;width:100%}.bars-table th,.bars-table td{padding-inline:6px;white-space:normal;font-size:.82rem}}
+
+/* ── Price tables that stay tables on a phone, instead of one card per row ── */
+.tight th{white-space:normal;line-height:1.4;vertical-align:bottom}
+.tight td{font-variant-numeric:tabular-nums}
+.card-section h3+.table-wrap{margin-top:4px}
+.day-line{margin:8px 0 6px;font-size:.88rem;line-height:1.75;color:var(--t1)}
+.oz-line{margin-top:14px;font-size:.86rem;line-height:1.8}
+.history-commentary p{font-size:.86rem;color:var(--t2);margin:6px 0}.history-commentary strong{color:var(--t1)}
+.history-table30 caption{font-size:.74rem;color:var(--t3);padding:2px 0 8px}
+.history-table30 details.faq{margin-top:10px}
+/* The dated table below the chart already lists these days */
+#gold-history:has(.history-table30) .history-view details{display:none}
+/* The day's change of the Dubai shop price */
+.k-top,.k-line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.k-top .karat-badge{margin:0}
+.k-line{align-items:baseline}
+.k-chg{font-size:.78rem;font-weight:700;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k-chg.up{color:var(--grn)}.k-chg.dn{color:var(--red)}.k-chg.fl{color:var(--t2)}
+:root[data-theme=light] .k-chg.up{color:#166534}:root[data-theme=light] .k-chg.dn{color:#991b1b}
+@media(max-width:600px){
+  .card-section{padding:16px 12px}
+  .tight{font-size:.8rem}
+  .tight th{font-size:.7rem;padding:7px 5px}
+  .tight td{padding:8px 5px}
+  .tight th:first-child,.tight td:first-child{padding-inline-start:2px}
+  .tight.wrap-first td:first-child{white-space:normal;line-height:1.5}
+  .tight .carry-tag{display:block;font-size:.62rem;line-height:1.2}
+  .hero .hero-sub{font-size:.84rem;line-height:1.65;color:var(--t1)}
+  .meta-row{padding:9px 11px;gap:5px 12px;font-size:.74rem;justify-content:flex-start}
+  .meta-row .btn-sm{margin-inline-start:auto}
+  .links-compact .link-card{padding:10px 12px;font-size:.8rem}
+  .links-compact .link-card span{display:none}
+  .follow-strip{gap:6px}
+  .follow-strip a{flex:1 1 0;padding:6px;font-size:.72rem;line-height:1.4}
+}
+/* On a phone the Telegram link sits in the page (follow strip): one floating button is enough over the prices */
+@media(max-width:720px){.tg-float{display:none}}
+/* numbers are right-aligned: in left-to-right pages their column titles follow them */
+[dir=ltr] .data-table:has(tbody td.n:nth-child(2)) thead th:nth-child(2),[dir=ltr] .data-table:has(tbody td.n:nth-child(3)) thead th:nth-child(3),[dir=ltr] .data-table:has(tbody td.n:nth-child(4)) thead th:nth-child(4),[dir=ltr] .data-table:has(tbody td.n:nth-child(5)) thead th:nth-child(5),[dir=ltr] .data-table:has(tbody td.n:nth-child(6)) thead th:nth-child(6),[dir=ltr] .data-table:has(tbody td.n:nth-child(7)) thead th:nth-child(7),[dir=ltr] .data-table:has(tbody td.n:nth-child(8)) thead th:nth-child(8){text-align:right}
+.calc-more{margin:0 0 14px}.calc-more .form-grid{padding:12px 0 0;margin-bottom:8px}
+/* 16px keeps iPhones from zooming the page when a field is tapped */
+@media(max-width:720px){.field input,.field select{font-size:16px}.form-grid.two{gap:10px}.form-grid.two .field input,.form-grid.two .field select{padding-inline:10px}}
