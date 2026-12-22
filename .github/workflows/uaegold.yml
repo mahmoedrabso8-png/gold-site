@@ -1,173 +1,53 @@
-name: UAE gold build
+name: UAE gold redirect
 
-# Builds uaegold (the separate UAE gold price site) from the same live sources the preview read:
-# Swissquote XAU/USD and the DGJG suggested retail at dubaicityofgold.com. The page prints both the source
-# time and the build time, and a stale quote (240 minutes or older) fails the build instead of publishing it.
-#
-# Every thirty minutes, not every five (19 Dec 2026), for the same reason as the Saudi build: 288 fires a
-# day from this workflow was a large share of the scheduled volume we were losing to throttling, and the
-# page states its own source time, so a half-hourly number is honest where a five-minute one was merely
-# expensive.
-#
-# The public host is one setting, vars.UAEGOLD_HOST. While it is unset the site deploys to its
-# Pages project only and stays out of search (UAEGOLD_PUBLIC unset writes noindex and a blocking
-# robots.txt). Setting UAEGOLD_BIND_DOMAIN=true attaches the custom domain to the Pages project.
-
+# uaegoldprices.maelumatii.com repeated the UAE pages of the main site and competed with them in search.
+# Its Pages project now serves 301 redirects, each page to its equivalent on www. This runs when the file
+# changes, or by hand. To bring the separate site back, restore this file from git history (uaegold.mjs,
+# its generator, is still in the repository).
 on:
-  schedule:
-    - cron: '7,37 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/uaegold.yml']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: uaegold
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Build from the live sources
-        env:
-          UAEGOLD_HOST: ${{ vars.UAEGOLD_HOST || 'uaegoldprices.maelumatii.com' }}
-          UAEGOLD_PUBLIC: ${{ vars.UAEGOLD_PUBLIC || 'true' }}
-        run: node uaegold.mjs
-
-      - name: Record the day's 24K reference
-        # Both gold workflows push this branch, so a rejected push is a race, not a bad build.
-        # Retry on a rebase; never let the commit block the deploy that follows it.
-        continue-on-error: true
+      - name: Write the redirects
         run: |
-          git config user.name "uaegold-bot"
-          git config user.email "actions@users.noreply.github.com"
-          if git diff --quiet -- data/uaegold-daily.json; then echo "daily reference unchanged"; exit 0; fi
-          # A five-minute cadence would otherwise commit every fire. Keep the series meaningful:
-          # commit a new day, or a move of at least 0.10 in the 24K reference.
-          commit=1
-          python3 - <<'PYEOF' || commit=0
-          import json, subprocess, sys
-          path = "data/uaegold-daily.json"
-          cur = json.load(open(path))
-          try:
-              old = json.loads(subprocess.check_output(["git", "show", "HEAD:" + path]).decode())
-          except Exception:
-              sys.exit(0)
-          def last(d):
-              return d["days"][-1] if d.get("days") else {}
-          a, b = last(cur), last(old)
-          same_day = a.get("day") == b.get("day")
-          moved = abs(float(a.get("g24") or 0) - float(b.get("g24") or 0))
-          sys.exit(0 if (not same_day or moved >= 0.10) else 1)
-          PYEOF
-          if [ "$commit" = "1" ]; then
-            git add data/uaegold-daily.json
-            git commit -m "chore: uaegold daily reference [skip ci]"
-            git pull --rebase --autostash -q origin main || true
-            git push || { sleep 4; git pull --rebase --autostash -q origin main || true; git push; }
-          else
-            git checkout -- data/uaegold-daily.json
-            echo "24K moved less than 0.10 since the last commit; not committing"
-          fi
-
-      - name: Ensure the Pages project exists
-        env:
-          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          code=$(curl -s -o /tmp/proj.json -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects" \
-            -d '{"name":"uaegold","production_branch":"main"}')
-          echo "create project http $code"
-          cat /tmp/proj.json; echo
-          case "$code" in 200|201) echo "created" ;; 409) echo "already exists" ;; *) echo "cannot create the Pages project"; exit 1 ;; esac
-
+          mkdir -p site
+          W=https://www.maelumatii.com
+          for l in "" /en; do
+            for k in 24 22 21 18; do echo "$l/${k}k $W$l/gold-${k}k/ 301"; echo "$l/${k}k/ $W$l/gold-${k}k/ 301"; done
+            for p in bars:gold-bars calculator:gold-calculator about:about privacy:privacy terms:terms contact:contact; do
+              echo "$l/${p%%:*} $W$l/${p##*:}/ 301"; echo "$l/${p%%:*}/ $W$l/${p##*:}/ 301"
+            done
+          done > site/_redirects
+          for f in robots.txt ads.txt sitemap.xml; do echo "/$f $W/$f 301"; done >> site/_redirects
+          { echo "/en $W/en/ 301"; echo "/en/* $W/en/ 301"; echo "/* $W/ 301"; } >> site/_redirects
+          cat site/_redirects
       - name: Deploy to Cloudflare Pages
-        id: deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist-uaegold --project-name=uaegold --branch=main
-
-      - name: Attach the custom domain
-        env:
-          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          HOST: ${{ vars.UAEGOLD_HOST || 'uaegoldprices.maelumatii.com' }}
+          command: pages deploy site --project-name=uaegold --branch=main
+      - name: Check the served redirects
         run: |
-          code=$(curl -s -o /tmp/dom.json -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/uaegold/domains" \
-            -d "{\"name\":\"$HOST\"}")
-          echo "domain attach http $code"
-          cat /tmp/dom.json; echo
-          case "$code" in
-            200|201|409) echo "domain attached" ;;
-            *) if grep -q '8000018\|already added' /tmp/dom.json; then echo "domain already attached"; else echo "domain attach failed"; exit 1; fi ;;
-          esac
-
-      - name: Point the DNS record at the Pages project
-        # One-time setup: this token carries Pages permissions but no zone read, so the record was
-        # created once in the dashboard. Kept as a no-op safety net that can never fail the build.
-        continue-on-error: true
-        env:
-          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          HOST: ${{ vars.UAEGOLD_HOST || 'uaegoldprices.maelumatii.com' }}
-          TARGET: uaegold.pages.dev
-        run: |
-          zone=$(curl -s -H "Authorization: Bearer $CF_TOKEN" \
-            "https://api.cloudflare.com/client/v4/zones?name=maelumatii.com" | \
-            python3 -c "import json,sys;d=json.load(sys.stdin);print(d['result'][0]['id'] if d.get('result') else '')")
-          if [ -z "$zone" ]; then echo "cannot read the maelumatii.com zone"; exit 1; fi
-          name=${HOST%.maelumatii.com}
-          code=$(curl -s -o /tmp/dns.json -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
-            "https://api.cloudflare.com/client/v4/zones/$zone/dns_records" \
-            -d "{\"type\":\"CNAME\",\"name\":\"$name\",\"content\":\"$TARGET\",\"proxied\":true,\"ttl\":1}")
-          echo "create dns http $code"; cat /tmp/dns.json; echo
-          case "$code" in
-            200|201) echo "dns record created" ;;
-            *) if grep -q '81057\|already exists' /tmp/dns.json; then echo "dns record already exists"; else echo "cannot create the dns record"; exit 1; fi ;;
-          esac
-
-      - name: Verify the served pages are this build
-        env:
-          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
-          PUBLIC_HOST: ${{ vars.UAEGOLD_HOST || 'uaegoldprices.maelumatii.com' }}
-        run: |
-          set -euo pipefail
-          stamp=$(cat dist-uaegold/.build-stamp)
-          echo "expecting build stamp $stamp"
-          urls="$DEPLOY_URL https://uaegold.pages.dev"
-          if [ -n "${PUBLIC_HOST:-}" ]; then urls="$urls https://$PUBLIC_HOST"; fi
-          for base in $urls; do
-            base=${base%/}
-            ok=0
+          check() {
             for i in $(seq 1 12); do
-              code=$(curl -s -o /tmp/p.html -w '%{http_code}' "$base/") || code=000
-              if [ "$code" = "200" ] && grep -q "uaegold-build\" content=\"$stamp\"" /tmp/p.html; then ok=1; break; fi
+              got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://uaegoldprices.maelumatii.com$1") || got=failed
+              if [ "$got" = "301 https://www.maelumatii.com$2" ]; then echo "ok $1"; return 0; fi
               sleep 5
             done
-            if [ "$ok" != "1" ]; then echo "FAIL $base/ did not serve build $stamp (last http $code)"; exit 1; fi
-            echo "ok $base/ serves build $stamp"
-            ok=0
-            for i in $(seq 1 12); do
-              code=$(curl -s -o /tmp/en.html -w '%{http_code}' "$base/en/") || code=000
-              if [ "$code" = "200" ] && grep -q "uaegold-build\" content=\"$stamp\"" /tmp/en.html; then ok=1; break; fi
-              sleep 5
-            done
-            if [ "$ok" != "1" ]; then echo "FAIL $base/en/ did not serve build $stamp (last http $code)"; exit 1; fi
-            echo "ok $base/en/"
-          done
-          curl -s "https://uaegold.pages.dev/ads.txt" | grep -q "pub-1982414703735990" \
-            && echo "ok ads.txt" || { echo "FAIL ads.txt missing the publisher line"; exit 1; }
-          echo "verified build $stamp on all hosts"
+            echo "FAIL $1: $got"; return 1
+          }
+          check / / && check /en/ /en/ && check /21k/ /gold-21k/ && check /en/bars/ /en/gold-bars/
