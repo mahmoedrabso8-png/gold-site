@@ -1,100 +1,107 @@
 [
-  {
-    "date": "2026-12-07",
-    "post_id": 7860,
-    "source": "dispatch",
-    "note": "no schedule run fired at all before the 8:08 guard; dispatched manually"
-  },
-  {
-    "date": "2026-12-08",
-    "post_id": 7878,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "no scheduled run of the post workflow fired at all today (zero runs since 7 Dec 20:55Z, and still none after the cron was re-enabled at 05:49Z); digest.json was stale until a manual refresh dispatch at 05:40Z produced the 2026-12-08 file at 05:42Z; the 08:08 guard then dispatched the post, which posted 7878 at 06:13Z"
-  },
-  {
-    "date": "2026-12-09",
-    "post_id": 7894,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "no scheduled run of the post workflow fired before the 08:08 guard (last run 2026-12-08T19:36Z was a no-op and left state on 2026-12-08); digest.json was already fresh for 2026-12-09, so the guard dispatched the post at 06:13Z and 7894 posted within a minute"
-  },
-  {
-    "date": "2026-12-10",
-    "post_id": 7911,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "no scheduled run of the post workflow fired today (last run 9 Dec 18:49Z); digest.json was already fresh for 2026-12-10 from the 03:47Z refresh run, so only the post step needed repairing; the 08:08 guard dispatched it and 7911 went out at 06:13Z"
-  },
-  {
-    "date": "2026-12-11",
-    "post_id": 7921,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "no scheduled run of the post workflow fired today at all (last run 27 was a 10 Dec 23:08Z no-op that left state on 2026-12-10), despite the new 28-slot cron 03:07-09:52Z; digest.json was already fresh for 2026-12-11 from the 03:30Z refresh run, so only the post step needed repairing; the 08:08 guard dispatched run 28 at 06:13Z and 7921 posted within 20 seconds"
-  },
-  {
-    "date": "2026-12-12",
-    "post_id": 7927,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "GitHub delivered zero scheduled fires to the post workflow today (last scheduled run 11 Dec 19:21Z, none of the 28 configured slots between 03:07Z and 04:07Z); digest.json was fresh for 2026-12-12 from the 03:36Z refresh dispatch, so only the post step needed repairing. Dispatched by hand at 04:33Z rather than waiting for the 08:08 guard; 7927 went out at 04:33:38Z with the corrected first line (jobs added in the last 24h, not posted today)."
-  },
-  {
-    "date": "2026-12-13",
-    "post_id": 7936,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "no scheduled run of the post workflow produced today's digest: the last scheduled run was 12 Dec 17:58Z and left state on 2026-12-12; digest.json was already fresh for 2026-12-13 (generated 03:00Z), so only the post step needed repairing. The 08:08 guard dispatched 433556799 at 06:14Z and 7936 went out within two minutes.",
-    "scheduler_note": "Read this before assuming a flaky scheduler and reaching for retries. GitHub's cron for workflow 433556799 does not miss; it fires at the wrong end of the day. Every scheduled fire in the five days to 13 Dec landed in the evening - 17:58Z, 19:21Z, 23:08Z, 18:49Z, 19:36Z - hours after the morning post is due, and every morning post in that stretch (06:13-06:14Z) came from a dispatch, never from a scheduled run. So no amount of retrying or threshold tuning would ever have made the digest post itself in the morning. Since 13 Dec the primary trigger is our own 08:08 Cairo wake, which reads the channel first and dispatches only when today's digest is absent; the GitHub cron stays as a second trigger, not the only one."
-  },
-  {
-    "date": "2026-12-14",
-    "post_id": 7947,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "no scheduled run of the post workflow produced the digest: the last was 13 Dec 17:26Z (run #33, which left the state on 2026-12-13), and no run existed on 14 Dec before the 08:08 guard. digest.json was already fresh for 2026-12-14 (generated 04:54Z by the refresh dispatch), so only the post step needed repairing. The guard dispatched 433556799 at 06:12:59Z (run #34) and 7947 went out at 06:13:12Z carrying 71 jobs added in the last 24 hours."
-  },
-  {
-    "date": "2026-12-15",
-    "post_id": 7956,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "no run of the post workflow existed on 15 Dec before the 08:08 guard: the last was 14 Dec 18:57Z (schedule), which left the state file on 2026-12-14. digest.json was already fresh for 2026-12-15 (generated 05:12Z, 228 jobs), so only the post step needed repairing. The guard dispatched 433556799 at 06:13:35Z (run 49477441359) and the digest went out at 06:13:48Z as two parts, 7956 and 7957 (the post split at the message length limit), carrying 228 jobs added in the last 24 hours with 20 titles linked."
-  },
-  {
-    "date": "2026-12-16",
-    "post_id": 7966,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "No digest on the channel at the 08:08 guard and no run queued or in progress (last was the 15 Dec 22:55Z scheduled fire). digest.json was fresh for 2026-12-16, so only the post step needed repairing. Dispatched workflow 433556799 at 06:13:38Z; run 49732983799 completed success and post 7966 went out. Link check found the double-escape defect back on this post: job links carry &amp;amp; in the stored href, 36 occurrences."
-  },
-  {
-    "date": "2026-12-18",
-    "post_id": 7987,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "No run of the post workflow existed on 18 Dec before the 08:08 guard: the last was #42 on 17 Dec 16:07Z (schedule), and the 17 Dec digest itself went out at 05:55Z from dispatch run #40, so no log entry was needed that day. digest.json was already fresh for 2026-12-18 (generated 04:39:55Z, 176 jobs added), so only the post step needed repairing. The guard dispatched 433556799 at 06:14:40Z; run #43 completed success and post 7987 went out at 06:14:59Z."
-  },
-  {
-    "date": "2026-12-19",
-    "post_id": 7999,
-    "source": "dispatch",
-    "repaired": false,
-    "note": "Digest was already on the channel at the 08:08 guard and at the 10:30 second check; it went out at 07:16 Cairo from gold-site run #46, event workflow_dispatch, dispatched by the Build & deploy workflow (deploy.yml). No repair needed. This row was written by the second check because the guard left no entry for today."
-  },
-  {
-    "date": "2026-12-20",
-    "post_id": 8008,
-    "source": "dispatch",
-    "repaired": false,
-    "note": "Digest was already on the channel at the 08:08 guard: post 8008 at 05:05:36Z (07:05 Cairo) from gold-site Jobs digest post run #49, event workflow_dispatch, success. No repair needed; this row was written by the guard because no entry existed for today."
-  },
-  {
-    "date": "2026-12-21",
-    "post_id": 8016,
-    "source": "dispatch",
-    "repaired": true,
-    "note": "No post and no run on the channel at the 08:08 guard: three of today's fires (04:07Z, 04:37Z, 06:07Z) created no run at all. digest.json was fresh for 2026-12-21 (generated 03:43:01Z, 73 new), so only the post step needed repairing. The guard dispatched 433556799 at 06:10:06Z; run #51 completed success and post 8016 went out at 06:10:25Z."
-  }
+ {
+  "date": "2026-12-07",
+  "post_id": 7860,
+  "source": "dispatch",
+  "note": "no schedule run fired at all before the 8:08 guard; dispatched manually"
+ },
+ {
+  "date": "2026-12-08",
+  "post_id": 7878,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no scheduled run of the post workflow fired at all today (zero runs since 7 Dec 20:55Z, and still none after the cron was re-enabled at 05:49Z); digest.json was stale until a manual refresh dispatch at 05:40Z produced the 2026-12-08 file at 05:42Z; the 08:08 guard then dispatched the post, which posted 7878 at 06:13Z"
+ },
+ {
+  "date": "2026-12-09",
+  "post_id": 7894,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no scheduled run of the post workflow fired before the 08:08 guard (last run 2026-12-08T19:36Z was a no-op and left state on 2026-12-08); digest.json was already fresh for 2026-12-09, so the guard dispatched the post at 06:13Z and 7894 posted within a minute"
+ },
+ {
+  "date": "2026-12-10",
+  "post_id": 7911,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no scheduled run of the post workflow fired today (last run 9 Dec 18:49Z); digest.json was already fresh for 2026-12-10 from the 03:47Z refresh run, so only the post step needed repairing; the 08:08 guard dispatched it and 7911 went out at 06:13Z"
+ },
+ {
+  "date": "2026-12-11",
+  "post_id": 7921,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no scheduled run of the post workflow fired today at all (last run 27 was a 10 Dec 23:08Z no-op that left state on 2026-12-10), despite the new 28-slot cron 03:07-09:52Z; digest.json was already fresh for 2026-12-11 from the 03:30Z refresh run, so only the post step needed repairing; the 08:08 guard dispatched run 28 at 06:13Z and 7921 posted within 20 seconds"
+ },
+ {
+  "date": "2026-12-12",
+  "post_id": 7927,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "GitHub delivered zero scheduled fires to the post workflow today (last scheduled run 11 Dec 19:21Z, none of the 28 configured slots between 03:07Z and 04:07Z); digest.json was fresh for 2026-12-12 from the 03:36Z refresh dispatch, so only the post step needed repairing. Dispatched by hand at 04:33Z rather than waiting for the 08:08 guard; 7927 went out at 04:33:38Z with the corrected first line (jobs added in the last 24h, not posted today)."
+ },
+ {
+  "date": "2026-12-13",
+  "post_id": 7936,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no scheduled run of the post workflow produced today's digest: the last scheduled run was 12 Dec 17:58Z and left state on 2026-12-12; digest.json was already fresh for 2026-12-13 (generated 03:00Z), so only the post step needed repairing. The 08:08 guard dispatched 433556799 at 06:14Z and 7936 went out within two minutes.",
+  "scheduler_note": "Read this before assuming a flaky scheduler and reaching for retries. GitHub's cron for workflow 433556799 does not miss; it fires at the wrong end of the day. Every scheduled fire in the five days to 13 Dec landed in the evening - 17:58Z, 19:21Z, 23:08Z, 18:49Z, 19:36Z - hours after the morning post is due, and every morning post in that stretch (06:13-06:14Z) came from a dispatch, never from a scheduled run. So no amount of retrying or threshold tuning would ever have made the digest post itself in the morning. Since 13 Dec the primary trigger is our own 08:08 Cairo wake, which reads the channel first and dispatches only when today's digest is absent; the GitHub cron stays as a second trigger, not the only one."
+ },
+ {
+  "date": "2026-12-14",
+  "post_id": 7947,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no scheduled run of the post workflow produced the digest: the last was 13 Dec 17:26Z (run #33, which left the state on 2026-12-13), and no run existed on 14 Dec before the 08:08 guard. digest.json was already fresh for 2026-12-14 (generated 04:54Z by the refresh dispatch), so only the post step needed repairing. The guard dispatched 433556799 at 06:12:59Z (run #34) and 7947 went out at 06:13:12Z carrying 71 jobs added in the last 24 hours."
+ },
+ {
+  "date": "2026-12-15",
+  "post_id": 7956,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "no run of the post workflow existed on 15 Dec before the 08:08 guard: the last was 14 Dec 18:57Z (schedule), which left the state file on 2026-12-14. digest.json was already fresh for 2026-12-15 (generated 05:12Z, 228 jobs), so only the post step needed repairing. The guard dispatched 433556799 at 06:13:35Z (run 49477441359) and the digest went out at 06:13:48Z as two parts, 7956 and 7957 (the post split at the message length limit), carrying 228 jobs added in the last 24 hours with 20 titles linked."
+ },
+ {
+  "date": "2026-12-16",
+  "post_id": 7966,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "No digest on the channel at the 08:08 guard and no run queued or in progress (last was the 15 Dec 22:55Z scheduled fire). digest.json was fresh for 2026-12-16, so only the post step needed repairing. Dispatched workflow 433556799 at 06:13:38Z; run 49732983799 completed success and post 7966 went out. Link check found the double-escape defect back on this post: job links carry &amp;amp; in the stored href, 36 occurrences."
+ },
+ {
+  "date": "2026-12-18",
+  "post_id": 7987,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "No run of the post workflow existed on 18 Dec before the 08:08 guard: the last was #42 on 17 Dec 16:07Z (schedule), and the 17 Dec digest itself went out at 05:55Z from dispatch run #40, so no log entry was needed that day. digest.json was already fresh for 2026-12-18 (generated 04:39:55Z, 176 jobs added), so only the post step needed repairing. The guard dispatched 433556799 at 06:14:40Z; run #43 completed success and post 7987 went out at 06:14:59Z."
+ },
+ {
+  "date": "2026-12-19",
+  "post_id": 7999,
+  "source": "dispatch",
+  "repaired": false,
+  "note": "Digest was already on the channel at the 08:08 guard and at the 10:30 second check; it went out at 07:16 Cairo from gold-site run #46, event workflow_dispatch, dispatched by the Build & deploy workflow (deploy.yml). No repair needed. This row was written by the second check because the guard left no entry for today."
+ },
+ {
+  "date": "2026-12-20",
+  "post_id": 8008,
+  "source": "dispatch",
+  "repaired": false,
+  "note": "Digest was already on the channel at the 08:08 guard: post 8008 at 05:05:36Z (07:05 Cairo) from gold-site Jobs digest post run #49, event workflow_dispatch, success. No repair needed; this row was written by the guard because no entry existed for today."
+ },
+ {
+  "date": "2026-12-21",
+  "post_id": 8016,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "No post and no run on the channel at the 08:08 guard: three of today's fires (04:07Z, 04:37Z, 06:07Z) created no run at all. digest.json was fresh for 2026-12-21 (generated 03:43:01Z, 73 new), so only the post step needed repairing. The guard dispatched 433556799 at 06:10:06Z; run #51 completed success and post 8016 went out at 06:10:25Z."
+ },
+ {
+  "date": "2026-12-22",
+  "post_id": 8027,
+  "source": "dispatch",
+  "repaired": true,
+  "note": "No post and no run on the channel at the 08:08 guard: the poster's cron created no run today (last run 2026-12-21T11:42:13Z). digest.json was fresh for 2026-12-22 (generated 05:57:39Z), so only the post step needed repairing. The guard dispatched 433556799 at 06:20:52Z; run 50989353104 completed success and post 8027 went out at 06:21:08Z, 1 part."
+ }
 ]
