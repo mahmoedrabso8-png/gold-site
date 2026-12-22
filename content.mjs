@@ -154,7 +154,7 @@ export function pages(ctx) {
   <div><span>${en ? 'Gold + Making + VAT' : 'الذهب + المصنعية + الضريبة'}</span><small id="qc-brk">—</small></div>
   <a class="btn-sm" href="${url(L, 'gold-calculator')}">${en ? 'Full calculator' : 'الحاسبة الكاملة'} ↗</a>
 </div>
-<p class="note" id="qc-src" role="status"></p>
+<p class="note google-anno-skip" id="qc-src" role="status"></p>
 </section>`;
   };
   // ── سعر التجزئة المقترح (DGJG) — سطر منفصل عن سعر الذهب الخام ──
