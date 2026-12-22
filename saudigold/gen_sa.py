@@ -878,7 +878,7 @@ def render_page(slug_path, title, desc, h1, lede, crumbs, body, faq, is_home=Fal
       <a href="/privacy/">الخصوصية</a>
       <a href="/terms/">الشروط</a>
       <a href="/contact/">اتصل بنا</a>
-      <a href="https://uaegoldprices.maelumatii.com/">ذهب الإمارات (AED)</a>
+      <a href="https://www.maelumatii.com/">ذهب الإمارات (AED)</a>
       <a href="https://www.maelumatii.com/saudi/">معلوماتي للذهب والعملات</a>
     </div>
     <p>الأسعار مرجعية للذهب الخام وليست نصيحة استثمارية؛ سعر المحل والفاتورة الضريبية الرسمية هما المعتمدان عند الشراء أو البيع.</p>
