@@ -26,7 +26,7 @@ G.at=epoch(G.sourceAt);G.stale=!priceState(G).usable;
 const BD=document.body.dataset;
 let initialLoading=document.body?.dataset?.dollar!=='1'&&G.stale;
 function statusPrice(){const status=priceState(G);G.stale=!status.usable;const showLoading=initialLoading&&status.state==='STALE';document.querySelectorAll('[data-price-state]').forEach(el=>{el.dataset.priceState=showLoading?'LOADING':status.state;el.textContent=showLoading?T.load:priceLabel(status.state,document.documentElement.lang,status.sourceAt,BD.displayZone||BD.marketZone);});document.querySelectorAll('[data-provenance]').forEach(el=>{const t=epoch(G[el.dataset.provenance]);el.textContent=t?new Date(t).toLocaleString(LOCALE,{timeZoneName:'short'}):'—';});document.querySelectorAll('[data-fx-state]').forEach(el=>{const c=el.dataset.fxState,pegged=['AED','USD','SAR','QAR','OMR','BHD','JOD'].includes(c),ok=pegged||G.fxAt&&Date.now()-G.fxAt<=4*86400000&&G.fxAt-Date.now()<=120000&&G.fx?.[c]>0;el.textContent=pegged?(document.documentElement.lang==='ar'?'التحويل بسعر الربط الرسمي':'Pegged reference conversion'):(document.documentElement.lang==='ar'?(ok?'سعر الصرف المؤرخ متاح':'سعر الصرف قديم أو غير متاح، فلا نعتمد التحويل'):(ok?'Dated FX available':'FX stale or unavailable; conversion not usable'));});document.querySelectorAll('[data-asset-state]').forEach(el=>{if(el.dataset.assetState==='silver'){const s=priceState({g24:G.ag,sourceAt:G.agAt});el.textContent=(EN?'Silver: ':'الفضة: ')+priceLabel(s.state,EN?'en':'ar',s.sourceAt);el.dataset.state=s.state;}else{const ok=G.fxAt&&Date.now()-G.fxAt<=4*86400000&&G.fxAt-Date.now()<=120000;el.textContent=(EN?'Daily reference FX, not a bank/cash quote. ':'صرف مرجعي يومي، ليس سعر بنك أو سوق نقدي. ')+(ok?'DELAYED':'STALE');el.dataset.state=ok?'DELAYED':'STALE';}});return status;}
-statusPrice();G.displayedAt=new Date().toISOString();setInterval(()=>{statusPrice();calc();zakat();if(window.GoldAlerts)window.GoldAlerts.check();},30000);
+statusPrice();G.displayedAt=new Date().toISOString();setInterval(()=>{statusPrice();calc();quickCalc();zakat();if(window.GoldAlerts)window.GoldAlerts.check();},30000);
 
 const $=s=>document.querySelector(s);
 const $$=s=>document.querySelectorAll(s);
@@ -205,7 +205,7 @@ function render(p){
   paint();
   $$('[data-upd]').forEach(el=>el.textContent=p.sourceAt?dubaiTime(p.sourceAt):(EN?'Source time unavailable':'وقت المصدر غير متاح'));
   nisab();labels();
-  calc();zakat();if(window.GoldAlerts)window.GoldAlerts.check();
+  calc();quickCalc();zakat();if(window.GoldAlerts)window.GoldAlerts.check();
 }
 async function loadVn(){
   const b=document.querySelector('[data-vn]');if(!b)return;
@@ -230,12 +230,45 @@ async function loadVn(){
     else b.hidden=true;
   }
 }
+/* Quick UAE calculator (home): raw uses the live 24K quote, retail uses the last DGJG read.
+   DGJG is never replaced by the raw price: without a read, the option is disabled. */
+let DGJG={};
+function quickCalc(){
+  const box=$('#uae-quick-calc');if(!box)return;
+  const base=$('#qc-b'),src=$('#qc-src'),tot=$('#qc-tot'),brk=$('#qc-brk');
+  const inputs=[$('#qc-w'),$('#qc-m')],karat=$('#qc-k').value,retail=base.value==='ret';
+  const pause=msg=>{tot.textContent='—';brk.textContent='—';src.textContent=msg;};
+  if(inputs.some(el=>!el.validity.valid||el.value===''))return pause(EN?'Enter a weight and a making charge of zero or more.':'أدخل وزناً ومصنعية بقيمة صفر أو أكثر.');
+  if(!retail&&!priceState(G).usable)return pause(EN?'Paused: the live gold quote is unavailable. Tap refresh and try again.':'توقف الحساب: سعر الذهب المباشر غير متاح الآن. اضغط تحديث وحاول مرة أخرى.');
+  const gram=retail?Number(DGJG[karat]):G.g24*karat/24;
+  if(!(gram>0))return pause(EN?'No price for this karat right now.':'لا يوجد سعر لهذا العيار الآن.');
+  const weight=+inputs[0].value,metal=gram*weight,making=+inputs[1].value*weight,vat=(metal+making)*(+$('#qc-v').value)/100;
+  tot.textContent=fmt(metal+making+vat)+' AED';
+  brk.textContent=fmt(metal)+' + '+fmt(making)+' + '+fmt(vat)+' AED';
+  src.textContent=(retail?(EN?'DGJG suggested retail: ':'سعر DGJG المقترح: '):(EN?'Live raw gold: ':'الذهب الخام المباشر: '))+fmt(gram)+(EN?' AED per gram':' درهم للغرام');
+}
+function setDgjg(karats){
+  const box=$('#uae-quick-calc');DGJG=karats||{};if(!box)return;
+  const base=$('#qc-b'),opt=base.querySelector('[value="ret"]'),had=!opt.disabled,has=Object.values(DGJG).some(v=>v>0);
+  opt.disabled=!has;
+  if(!has&&base.value==='ret')base.value='raw';else if(has&&!had&&!base.dataset.touched)base.value='ret';
+  quickCalc();
+}
+function initQuickCalc(){
+  const box=$('#uae-quick-calc');if(!box)return;
+  let saved={};try{saved=JSON.parse(box.dataset.dgjg||'{}');}catch(e){}
+  $('#qc-b').addEventListener('change',e=>{e.target.dataset.touched='1';});
+  box.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',quickCalc);el.addEventListener('change',quickCalc);});
+  setDgjg(saved);
+}
 async function loadRetail(){
   const block=document.querySelector('[data-retail]');if(!block)return;
   const stamp=iso=>{const t=Date.parse(iso);if(!isFinite(t))return '—';const d=new Date(t+4*3600000),p=n=>String(n).padStart(2,'0');return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes());};
   const label=(state,iso)=>state==='live'?(EN?'State: current · read '+stamp(iso)+' (Dubai)':'الحالة: حديثة · قُرئت '+stamp(iso)+' (دبي)'):state==='delayed'?(EN?'State: delayed · last read '+stamp(iso)+' (Dubai)':'الحالة: متأخرة · آخر قراءة '+stamp(iso)+' (دبي)'):(EN?'State: last saved read · '+stamp(iso)+' (Dubai)':'الحالة: آخر قراءة محفوظة · '+stamp(iso)+' (دبي)');
   const apply=(karats,readAt,forceDelayed)=>{
     Object.keys(karats).forEach(k=>{const el=block.querySelector('[data-retail-k="'+k+'"]');if(el)el.textContent=Number(karats[k]).toFixed(2);});
+    const readMs=Date.parse(readAt||block.dataset.readAt);
+    if(!forceDelayed||Date.now()-readMs<=48*3600000){$$('[data-retail-cell]').forEach(el=>{const v=Number(karats[el.dataset.retailCell]);if(v>0)el.textContent=v.toFixed(2);});setDgjg(karats);}
     if(readAt)block.dataset.readAt=readAt;
     const spot=G.g24>0?G.g24:0,ratio=spot?karats[24]/spot:null;
     const inBand=ratio!=null&&ratio>=1.015&&ratio<=1.035;
@@ -455,7 +488,7 @@ if(pbForm){
 const rb=$('#refresh');if(rb) rb.addEventListener('click',load);
 
 // نعرض الأسعار المكتوبة في الصفحة بعملة الدولة المختارة فوراً، قبل ما السعر المباشر يوصل
-paint();labels();nisab();
+paint();labels();nisab();initQuickCalc();
 load();spark();loadSilver();loadRetail();loadVn();loadFX();
 setInterval(()=>{load();loadSilver();if(window.GoldAlerts?.hasActive()&&Date.now()-(G.fxFetchedAt||0)>6*3600000)loadFX(true);},CACHE_MS);
 
