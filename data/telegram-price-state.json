@@ -441,6 +441,22 @@
     "status": "confirmed",
     "checked_at": "2026-12-22T21:21:15.579Z"
    }
+  },
+  {
+   "key": "2026-12-23:04:03",
+   "day": "2026-12-23",
+   "slot": "2026-12-23T04:03:00.000Z",
+   "status": "skipped",
+   "reason": "superseded by 10:03",
+   "at": "2026-12-23T11:20:16.852Z"
+  },
+  {
+   "key": "2026-12-23:10:03",
+   "day": "2026-12-23",
+   "slot": "2026-12-23T10:03:00.000Z",
+   "at": "2026-12-23T11:20:17.149Z",
+   "status": "held",
+   "reason": "channel check: fetch failed"
   }
  ],
  "channelHolds": [
@@ -448,6 +464,11 @@
    "key": "2026-12-15:16:03",
    "at": "2026-12-15T16:09:53.119Z",
    "reason": "channel check: unrecognized gold card heading"
+  },
+  {
+   "key": "2026-12-23:10:03",
+   "at": "2026-12-23T11:20:17.149Z",
+   "reason": "channel check: fetch failed"
   }
  ]
 }
