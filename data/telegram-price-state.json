@@ -457,6 +457,20 @@
    "at": "2026-12-23T11:20:17.149Z",
    "status": "held",
    "reason": "channel check: fetch failed"
+  },
+  {
+   "key": "2026-12-23:16:03",
+   "day": "2026-12-23",
+   "slot": "2026-12-23T16:03:00.000Z",
+   "at": "2026-12-23T21:11:39.000Z",
+   "message_id": 8037,
+   "label": "وقت النشر: 12:11 ص",
+   "quote_at": "2026-12-23T21:11:36.777Z",
+   "quote_label": "سعر مرجعي حديث",
+   "visibility": {
+    "status": "confirmed",
+    "checked_at": "2026-12-23T21:11:39.788Z"
+   }
   }
  ],
  "channelHolds": [
