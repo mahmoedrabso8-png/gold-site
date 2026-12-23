@@ -15,9 +15,9 @@ name: Freshness guard
 # and the page would peak near an hour. Ten minutes holds the page near 30, which is the cadence the
 # build crons were declared to keep.
 
+# Off since 23 December 2026: both hosts redirect to www, so there is no build to watch. By hand only.
+
 on:
-  schedule:
-    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 permissions:

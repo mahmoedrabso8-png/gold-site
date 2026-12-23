@@ -24,9 +24,9 @@ export const CLOSED_THRESHOLD_MIN = 12 * 60; // closed market: the last close is
 export const GUARD_INTERVAL_MIN = 10;        // this workflow's own cron
 export const GUARD_SKIP_MIN = 25;            // two and a half missed passes
 
-export const TARGETS = [
-  {name: 'saudi', workflow: 'saudigold.yml', url: 'https://saudigoldprices.maelumatii.com/', meta: 'saudigold-build', format: 'compact'}
-];
+// None since 23 December 2026: uaegoldprices and saudigoldprices redirect to www. Add a host here, and a schedule
+// in freshness-guard.yml, to watch a standalone site again.
+export const TARGETS = [];
 
 // uaegold writes an ISO stamp (2026-12-20T12:48Z), saudigold a compact one (20261220T124742Z).
 export function parseStamp(text, format) {
