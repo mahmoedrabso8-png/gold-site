@@ -21,7 +21,7 @@ export async function onRequest(context) {
   if (page.status !== 200 || !(page.headers.get('content-type') || '').includes('text/html')) return page;
 
   let quote, shop;
-  try { [quote, shop] = await Promise.all([goldQuote(context, 1500), shopPrice(context)]); } catch { return page; }
+  try { [quote, shop] = await Promise.all([goldQuote(context, 300), shopPrice(context, 300)]); } catch { return page; }
   const g24 = quote.price * AED / TROY, at = Date.parse(quote.updatedAt);
   const state = priceState({ g24, sourceAt: quote.updatedAt });
   if (!state.usable) return page;

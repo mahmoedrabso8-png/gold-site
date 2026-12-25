@@ -47,14 +47,20 @@ async function loadGold(timeout) {
   throw new Error(errors.join(' | '));
 }
 
-// Up to a minute old: as is. Up to four: as is, refreshed behind the response. Older: fetched now.
+// Up to a minute old: as is. Up to four: as is, refreshed behind the response.
+// On a cold POP, warm the cache in the background via waitUntil and never block HTML longer than `timeout`.
 export async function goldQuote(context, timeout = 8000) {
   const hit = await read('xau', 4 * 60000);
   if (hit) {
     if (Date.now() - hit.storedAt > 60000) context.waitUntil(loadGold(8000).catch(() => {}));
     return hit.body;
   }
-  return loadGold(timeout);
+  const fresh = loadGold(Math.max(timeout, 4000));
+  if (context && context.waitUntil) context.waitUntil(fresh.catch(() => {}));
+  return Promise.race([
+    fresh,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('goldQuote timeout')), timeout))
+  ]);
 }
 
 const refreshShop = () => fetchDgjg({ timeout: 9000 }).then(d => store('dgjg', { karats: d.karats, readAt: d.readAt }, 6 * 3600));
