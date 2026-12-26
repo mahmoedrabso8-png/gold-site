@@ -8,6 +8,11 @@ const TOKEN=process.env.TELEGRAM_BOT_TOKEN;
 const CHAT=process.env.JOBS_DIGEST_CHAT||'@emaratijob';
 const URL_=process.env.JOBS_DIGEST_URL||'https://gulf-jobs.pages.dev/digest.json';
 const DRY=process.env.DRY_RUN==='1';
+// Main, 26 Dec: the run page must say which gate stopped it, not leave the next reader to infer it from
+// a 17-second success and an unchanged state file (that is exactly what run 57 on 25 Dec cost us). One
+// line per gate, written to the job summary the Actions page renders. No behaviour change: every gate
+// still exits 0 exactly as before.
+const summary=(m)=>{try{if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,m+'\n');}catch{}};
 const MAXITEMS=+(process.env.JOBS_DIGEST_MAX||40);
 const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
 if(!TOKEN&&!DRY)throw new Error('TELEGRAM_BOT_TOKEN missing');
@@ -17,12 +22,20 @@ let d;
 if(process.env.JOBS_DIGEST_FILE)d=JSON.parse(fs.readFileSync(process.env.JOBS_DIGEST_FILE,'utf8'));
 else{const r=await fetch(URL_+'?t='+Date.now(),{headers:{'cache-control':'no-cache'}});if(!r.ok)throw new Error('digest fetch '+r.status);d=await r.json();}
 const date=String(d.date||'').slice(0,10);
-if(date!==today&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`digest dated ${date||'none'}, today is ${today}: not posting`);process.exit(0);}
-// Only post in the morning. GitHub has fired this workflow as late as 20:55Z, which is 22:55 in
+summary(`digest fetch: date ${date||'none'}, today ${today}, items ${(d.items||d.jobs||[]).length}, total_new ${d.total_new===undefined?'none':d.total_new}`);
+if(date!==today&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`digest dated ${date||'none'}, today is ${today}: not posting`);summary(`gate: digest dated ${date||'none'} but today is ${today} - not posting`);process.exit(0);}
+// Only post in daylight. GitHub has fired this workflow as late as 20:55Z, which is 22:55 in
 // Cairo: a jobs digest at that hour is worse than none, because it reads as today's news tomorrow.
 // A run outside the window exits here and the next morning's run posts instead.
+// The window is 06:00-16:00 Cairo, end-exclusive: the poster honours the full window, because its
+// question is only "is this send inside daylight". The safety-net dispatch in deploy.yml stops at
+// 15:45 instead, because its question is "will a run started now still reach this gate before
+// 16:00". The two numbers differ on purpose; do not tidy them into one. It was 06:00-12:00, and on
+// 23 and 24 Dec the digest was built and correct by 13:23 Cairo while the poster declined it both
+// days. 16:00 still excludes the 20:55Z fires this gate exists to stop.
+const POST_WINDOW_START=6, POST_WINDOW_END=16;
 const cairoHour=+new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',hour12:false}).format(new Date());
-if((cairoHour<6||cairoHour>=12)&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`Cairo hour ${cairoHour}: outside the 06:00-12:00 posting window, not posting`);process.exit(0);}
+if((cairoHour<POST_WINDOW_START||cairoHour>=POST_WINDOW_END)&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`Cairo hour ${cairoHour}: outside the ${POST_WINDOW_START}:00-${POST_WINDOW_END}:00 posting window, not posting`);summary(`gate: Cairo hour ${cairoHour} outside ${POST_WINDOW_START}:00-${POST_WINDOW_END}:00 - not posting`);process.exit(0);}
 const STATE='data/jobs-digest-state.json';
 const SITE=/^https?:\/\//.test(d.site||'')?d.site:'https://gulf-jobs.pages.dev/';
 const SITE_LINK=tag(SITE,{source:'telegram',campaign:'jobs-digest'});
@@ -31,7 +44,7 @@ const raw=d.items||d.jobs||[];
 // reader does not take a redirect hop for every title in the post.
 const canon=(u)=>String(u||'').replace(/\.html$/,'');
 const items=raw.map(x=>({title:String(x.title||'').replace(/\s+/g,' ').trim(),en:String(x.title_en||'').replace(/\s+/g,' ').trim(),link:tag(canon(x.link||x.url),{source:'telegram',campaign:'jobs-digest'}),country:String(x.country||'').toLowerCase()})).filter(x=>x.title&&/^https?:\/\//.test(x.link||''));
-if(!items.length){console.log('digest has no usable items: not posting');process.exit(0);}
+if(!items.length){console.log('digest has no usable items: not posting');summary(`gate: no usable items (raw ${raw.length}, after filter 0) - not posting`);process.exit(0);}
 // Telegram inline links: each title carries its own href instead of a raw URL on the next line.
 // Titles are escaped because parse_mode HTML would otherwise eat a stray & or < in a job title.
 const esc=(v)=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -76,7 +89,7 @@ if(msgs.some((m)=>m.length>4096))throw new Error('a message chunk exceeds 4096 c
 // A state file written before this change has no parts_sent; treat it as fully posted, never as zero,
 // or the first run after the change would repost a digest that already went out.
 let sent=0;try{const st=JSON.parse(fs.readFileSync(STATE,'utf8'))||{};if(String(st.date||'')===today)sent=st.parts_sent===undefined?Infinity:(+st.parts_sent||0);}catch{}
-if(sent>=msgs.length&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`already posted for ${today} (${sent===Infinity?'all':sent}/${msgs.length} parts) per ${STATE}: not posting`);process.exit(0);}
+if(sent>=msgs.length&&process.env.JOBS_DIGEST_FORCE!=='1'){console.log(`already posted for ${today} (${sent===Infinity?'all':sent}/${msgs.length} parts) per ${STATE}: not posting`);summary(`gate: already posted for ${today} per ${STATE}`);process.exit(0);}
 if(sent>0)console.log(`resuming ${today} at part ${sent+1} of ${msgs.length}`);
 if(DRY){console.log(msgs.join('\n-----\n'));process.exit(0);}
 const me=await api('getMe',{});
@@ -87,4 +100,4 @@ if(!['administrator','creator'].includes(mem.result.status))throw new Error('bot
 // channel with stale state and the next run posted it again. The state now records how many parts
 // went out, is rewritten after each send, and the commit step runs even when the post fails.
 for(let i=sent;i<msgs.length;i++){const j=await api('sendMessage',{chat_id:CHAT,text:msgs[i],parse_mode:'HTML',disable_web_page_preview:true});console.log('posted message_id',j.result.message_id,'part',i+1,'of',msgs.length);fs.writeFileSync(STATE,JSON.stringify({date:today,posted_at:new Date().toISOString(),messages:msgs.length,parts_sent:i+1},null,1)+'\n');await new Promise(r=>setTimeout(r,1500));}
-console.log('state saved for',today,msgs.length,'part(s)');
+console.log('state saved for',today,msgs.length,'part(s)');summary(`posted: date ${date}, ${items.length} item(s) in ${msgs.length} message(s) to ${CHAT}`);
