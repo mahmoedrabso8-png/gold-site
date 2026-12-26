@@ -565,15 +565,15 @@ function layout(p, ctx) {
   const langHome = LANG_HOME[L] || '';
   const crumbs = [[en ? 'Home' : tr ? 'Ana sayfa' : L === 'hi' ? 'होम' : L === 'ur' ? 'ہوم' : L === 'id' ? 'Beranda' : L === 'bn' ? 'হোম' : L === 'tl' ? 'Home' : L === 'ms' ? 'Laman Utama' : 'الرئيسية', url(L, langHome)], ...(p.crumbs || [])];
   const schema = [
-    ...(p.slug === '' ? [{ '@context': 'https://schema.org', '@type': 'WebSite', name: en ? 'Maelumatii Gold' : 'معلوماتي للذهب', alternateName: ['معلوماتي', 'Maelumatii', 'maelumatii.com'], url: SITE + '/', inLanguage: L },
-      { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#organization', name: en ? 'Maelumatii Gold' : 'معلوماتي للذهب', alternateName: ['معلوماتي', 'Maelumatii'], url: SITE + '/',
+    ...(p.slug === '' ? [{ '@context': 'https://schema.org', '@type': 'WebSite', name: en ? 'UAE Gold Prices' : 'أسعار الذهب في الإمارات', alternateName: ['ذهب الإمارات', 'UAE Gold Prices', 'معلوماتي', 'Maelumatii', 'maelumatii.com'], url: SITE + '/', inLanguage: L },
+      { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#organization', name: en ? 'UAE Gold Prices' : 'أسعار الذهب في الإمارات', alternateName: ['ذهب الإمارات', 'معلوماتي', 'Maelumatii'], url: SITE + '/',
         logo: { '@type': 'ImageObject', url: SITE + '/icons/icon-512x512.png', width: 512, height: 512 },
         sameAs: ['https://t.me/emaratijob', 'https://play.google.com/store/apps/details?id=com.goldprices.today'],
         publishingPrinciples: SITE + url(L, 'methodology'), correctionsPolicy: SITE + url(L, 'corrections'),
         contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: SITE + url(L, 'contact'), availableLanguage: ['ar', 'en'] } }] : []),
     { '@context': 'https://schema.org', '@type': 'WebPage', name: p.title, description: p.desc, url: self, inLanguage: L, dateModified: p.lastmod || TODAY,
-      isPartOf: { '@type': 'WebSite', name: en ? 'Maelumatii Gold' : 'معلوماتي للذهب', url: SITE + '/' },
-      publisher: { '@type': 'Organization', '@id': SITE + '/#organization', name: en ? 'Maelumatii Gold' : 'معلوماتي للذهب', url: SITE + '/', logo: SITE + '/icons/icon-512x512.png' } },
+      isPartOf: { '@type': 'WebSite', name: en ? 'UAE Gold Prices' : 'أسعار الذهب في الإمارات', url: SITE + '/' },
+      publisher: { '@type': 'Organization', '@id': SITE + '/#organization', name: en ? 'UAE Gold Prices' : 'أسعار الذهب في الإمارات', url: SITE + '/', logo: SITE + '/icons/icon-512x512.png' } },
     ...(crumbs.length > 1 ? [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: crumbs.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }] : []),
     ...(p.faq ? [{ '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -701,7 +701,7 @@ function layout(p, ctx) {
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="${tr ? 'tr_TR' : L === 'hi' ? 'hi_IN' : L === 'ur' ? 'ur_PK' : L === 'id' ? 'id_ID' : L === 'bn' ? 'bn_BD' : L === 'tl' ? 'tl_PH' : L === 'ms' ? 'ms_MY' : L === 'fr' ? 'fr_FR' : L === 'pt' ? 'pt_BR' : L === 'ja' ? 'ja_JP' : L === 'ko' ? 'ko_KR' : en ? 'en_AE' : 'ar_AE'}" />
-  <meta property="og:site_name" content="${tr ? 'Maelumatii — Altın Fiyatları' : en ? 'Maelumatii Gold' : L === 'fr' ? "Maelumatii — Cours de l'or" : L === 'pt' ? 'Maelumatii — Cotação do ouro' : L === 'ja' ? 'Maelumatii — 今日の金価格' : L === 'ko' ? 'Maelumatii — 오늘의 금시세' : 'معلوماتي للذهب'}" />
+  <meta property="og:site_name" content="${tr ? 'Maelumatii — Altın Fiyatları' : en ? 'UAE Gold Prices' : L === 'fr' ? "Maelumatii — Cours de l'or" : L === 'pt' ? 'Maelumatii — Cotação do ouro' : L === 'ja' ? 'Maelumatii — 今日の金価格' : L === 'ko' ? 'Maelumatii — 오늘의 금시세' : 'أسعار الذهب في الإمارات'}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="${SITE}/icons/og-image-v2.png" />
   <link rel="manifest" href="/manifest.json" />
@@ -793,7 +793,7 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 </head>
 <body${/data-(?:k-chg|day-move)=/.test(body) ? ` data-dgjg-days="${dgjgPack(ctx.dgjgDays)}"` : ''} data-silver-country="${p.silverMarket||''}" data-ctry="${p.ctry || ctry}" data-market-zone="${MARKET_CONFIG[p.ctry || p.silverMarket || ctry]?.timezone||'Asia/Dubai'}" data-display-zone="" data-sub="${sub}"${p.fixed ? ' data-fixed="1"' : ''}${p.dollar ? ' data-dollar="1"' : ''} data-av-weight="${ASSET_V.weight}" data-av-resale="${ASSET_V.resale}" data-av-alerts="${ASSET_V.alerts}" data-av-assist="${ASSET_V.assist}" data-av-kb="${ASSET_V.kb}">
 <header class="site-header"><div class="container"><div class="header-inner">
-  <a href="${url(L, langHome)}" class="logo" aria-label="${L === 'ar' ? 'معلوماتي للذهب، الرئيسية' : 'Maelumatii Gold, home'}"><img src="/icons/icon-72x72.png" alt="" width="28" height="28" /><span>${tr ? 'Altın Fiyatları' : L === 'hi' ? 'सोने का भाव' : L === 'ur' ? 'سونے کا ریٹ' : L === 'id' ? 'Harga Emas' : L === 'bn' ? 'সোনার দাম' : L === 'tl' ? 'Presyo ng Ginto' : L === 'ms' ? 'Harga Emas' : en ? 'Maelumatii Gold' : L === 'ar' ? 'معلوماتي للذهب' : 'أسعار الذهب اليوم'}</span></a>
+  <a href="${url(L, langHome)}" class="logo" aria-label="${L === 'ar' ? 'أسعار الذهب في الإمارات، الرئيسية' : 'UAE Gold Prices, home'}"><img src="/icons/icon-72x72.png" alt="" width="28" height="28" /><span>${tr ? 'Altın Fiyatları' : L === 'hi' ? 'सोने का भाव' : L === 'ur' ? 'سونے کا ریٹ' : L === 'id' ? 'Harga Emas' : L === 'bn' ? 'সোনার দাম' : L === 'tl' ? 'Presyo ng Ginto' : L === 'ms' ? 'Harga Emas' : en ? 'UAE Gold Prices' : L === 'ar' ? 'أسعار الذهب في الإمارات' : 'أسعار الذهب اليوم'}</span></a>
   ${toggle}
   <div class="header-side"><span class="header-time" id="live-time"></span>${toggleM}<button type="button" class="hdr-more" id="hdr-more" aria-expanded="false" aria-label="${L === 'ar' ? 'اللغة والدولة ونوع السعر' : L === 'de' ? 'Sprache, Land und Preisart' : L === 'es' ? 'Idioma, país y tipo de precio' : 'Language, country and price type'}">⚙</button><button type="button" class="theme-toggle" id="theme-toggle" aria-label="${L === 'ar' ? 'التبديل بين المظهر الداكن والفاتح' : L === 'de' ? 'Zwischen dunklem und hellem Design wechseln' : L === 'es' ? 'Cambiar entre tema oscuro y claro' : 'Switch between dark and light theme'}">🌙</button>${langSel}${cselect}</div>
 </div></div></header>
