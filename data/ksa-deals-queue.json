@@ -1379,5 +1379,29 @@
   "expire_at": "2026-12-27T23:59:00+03:00",
   "status": "queued",
   "produced_by": "ksa-deals-daily"
+ },
+ {
+  "id": "noon-deal-2026-12-26",
+  "store": "noon",
+  "template": "T6",
+  "status": "queued",
+  "text": "🟡 نون السعودية | 65 inch LG QNED evo AI Mini LED QNED7 4K Smart TV, HDR10 , WebOS, 60Hz…\nالسعر على صفحة نون: 1,999 ر.س بدل 3,499 ر.س (خصم 42%)\n🔗 https://www.noon.com/saudi-en/65-inch-lg-qned-evo-ai-mini-led-qned7-4k-smart-tv-hdr10-webos-60hz-alpha-7-ai-processor-4k-gen9-model-year-2026-2-years-warranty-65qned7eb6t-black/N70370387V/p/\n⏳ قرأناه من صفحة نون في 26 ديسمبر في 12:18 م، وصلاحيته المعلنة في بيانات الصفحة حتى 27 ديسمبر في 02:59 ص.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "link": "https://www.noon.com/saudi-en/65-inch-lg-qned-evo-ai-mini-led-qned7-4k-smart-tv-hdr10-webos-60hz-alpha-7-ai-processor-4k-gen9-model-year-2026-2-years-warranty-65qned7eb6t-black/N70370387V/p/",
+  "send_at": "2026-12-26T14:00:00.000Z",
+  "expire_at": "2026-12-26T23:59:59.999Z",
+  "produced_by": "noon-deals-produce",
+  "facts": {
+   "source": "noon product page schema.org Product JSON-LD",
+   "price": 1999,
+   "strikethrough": 3499,
+   "discount_pct": 42,
+   "name": "65 inch LG QNED evo AI Mini LED QNED7 4K Smart TV, HDR10 , WebOS, 60Hz, Alpha 7 AI Processor 4K Gen9, Model Year 2026, 2 Years Warranty - 65QNED7EB6T…",
+   "seller": "noon",
+   "availability": "https://schema.org/InStock",
+   "price_valid_until": "2026-12-26T23:59:59.999Z",
+   "read_at": "2026-12-26T09:18:40.724Z",
+   "struck_price_basis": "brand",
+   "own_row": null
+  }
  }
 ]
