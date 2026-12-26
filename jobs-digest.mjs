@@ -63,7 +63,13 @@ const keys=[...groups.keys()].sort((a,b)=>(order.indexOf(a)+99)%99-(order.indexO
 // Say what is true instead of letting the reader hear "posted today".
 // Item 2 format test: the tagged site link is the first line instead of the last.
 const LINK_FIRST=true;
-const blocks=[`${LINK_FIRST?SITE_LINK+'\n\n':''}📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>items.length?`${d.total_new} وظيفة أضفناها خلال آخر 24 ساعة، وهذه أبرز ${items.length}`:`${items.length} وظيفة أضفناها خلال آخر 24 ساعة`)];
+// Main, 26 Dec: say how many employers the day's new jobs came from. Both numbers come from the same
+// snapshot the poster fetched (digest.json carries total_new and sources_count, both computed at build
+// time); nothing here is typed. If sources_count is missing - an older digest still on the CDN - the
+// phrase is left out rather than guessed.
+const srcs=+d.sources_count>0?+d.sources_count:0;
+const srcPhrase=srcs?` من ${srcs} جهة`:'';
+const blocks=[`${LINK_FIRST?SITE_LINK+'\n\n':''}📋 نشرة وظائف اليوم · ${date}\n`+(+d.total_new>items.length?`${d.total_new} وظيفة أضفناها خلال آخر 24 ساعة${srcPhrase}، وهذه أبرز ${items.length}`:`${items.length} وظيفة أضفناها خلال آخر 24 ساعة${srcPhrase}`)];
 for(const k of keys){const g=groups.get(k);blocks.push(`${k} (${g.length})\n`+g.map(x=>`▫️ <a href="${escAttr(x.link)}">${esc(x.title)}${x.en&&x.en!==x.title?` (${esc(x.en)})`:''}</a>`).join('\n'));}
 const listed=Math.min(items.length,MAXITEMS);
 const total=Math.max(+d.total_new||0,items.length);
