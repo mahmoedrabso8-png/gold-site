@@ -565,6 +565,14 @@
     "status": "confirmed",
     "checked_at": "2026-12-26T10:53:58.380Z"
    }
+  },
+  {
+   "key": "2026-12-26:16:03",
+   "day": "2026-12-26",
+   "slot": "2026-12-26T16:03:00.000Z",
+   "at": "2026-12-26T20:00:25.079Z",
+   "status": "skipped",
+   "reason": "closed day: 2026-12-26:10:03 already posted (message 8057), one card per closed day"
   }
  ],
  "channelHolds": [
