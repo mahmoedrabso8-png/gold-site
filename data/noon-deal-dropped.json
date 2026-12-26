@@ -1,0 +1,46 @@
+[
+ {
+  "at": "2026-12-26T09:18:40.372Z",
+  "name": "Watch Series 11 GPS 46mm (International Version) Jet Black Aluminium Case, Black Sport Band - M/L",
+  "brand": null,
+  "price": 1399,
+  "strike": 1929,
+  "pct": 27,
+  "reason": "brand_unknown",
+  "own": null,
+  "decision": "pending"
+ },
+ {
+  "at": "2026-12-26T09:18:40.604Z",
+  "name": "Watch Ultra 3 GPS + Cellular 49mm (Middle East Version) Black Titanium Case With Black Ocean Band",
+  "brand": null,
+  "price": 2699,
+  "strike": 3599,
+  "pct": 25,
+  "reason": "brand_unknown",
+  "own": null,
+  "decision": "pending"
+ },
+ {
+  "at": "2026-12-26T09:18:40.604Z",
+  "name": "Electric Room Heater with 4 Heating Tubes 2000 W GVHT-2000S Red",
+  "brand": null,
+  "price": 109,
+  "strike": 199,
+  "pct": 45,
+  "reason": "brand_unknown",
+  "own": null,
+  "decision": "pending"
+ },
+ {
+  "at": "2026-12-26T09:18:40.604Z",
+  "name": "DEEBOT N30 Pro Omni Robot Vacuum and Mop, 10000Pa Suction, TruEdge Adaptive Edge Mopping, ZeroTangle 2.0 Technology, Hot Air-Drying, Self-Emptying, A…",
+  "brand": null,
+  "price": 1399,
+  "strike": 3999,
+  "pct": 65,
+  "reason": "brand_unknown",
+  "own": null,
+  "decision": "pending"
+ }
+]
