@@ -1403,5 +1403,20 @@
    "struck_price_basis": "brand",
    "own_row": null
   }
+ },
+ {
+  "id": "price-2026-12-26",
+  "store": "price",
+  "template": "T5",
+  "status": "sent",
+  "sent_at": "2026-12-26T10:10:36.933Z",
+  "message_id": 589,
+  "source_at": "2026-12-26T10:08:46.690Z",
+  "prices": {
+   "18": 328.82,
+   "21": 383.62,
+   "22": 401.89,
+   "24": 438.42
+  }
  }
 ]
