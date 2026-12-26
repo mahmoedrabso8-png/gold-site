@@ -1366,8 +1366,11 @@
   "text": "💡 الاستبدال\nاعرف سياسة الاستبدال أو الاسترجاع قبل الشراء: المدة، وهل بتحتاج الفاتورة، وهل فيه خصم على القيمة عند الاستبدال.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
   "send_at": "2026-12-26T11:00:00+03:00",
   "expire_at": "2026-12-27T23:59:00+03:00",
-  "status": "queued",
-  "produced_by": "ksa-deals-daily"
+  "status": "skipped",
+  "produced_by": "ksa-deals-daily",
+  "skipped_at": "2026-12-26T12:12:00+02:00",
+  "skipped_by": "Main's decision 26 Dec 12:12 Cairo",
+  "skip_reason": "Its 11:00 Riyadh slot passed with no run, and the price card owns the 13:00 slot: ksa-deals.mjs posts the daily price card and returns before the queue, so the tip never got a turn. Left queued it would be the oldest due card and would take the 17:00 Riyadh slot from noon-deal-2026-12-26, pushing a tip written for 11:00 ahead of a card written for its own slot - the same logic applied to the 24 Dec card. Cause is code ordering, not a bad card."
  },
  {
   "id": "tip-2026-12-26-19",
