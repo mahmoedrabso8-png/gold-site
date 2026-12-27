@@ -1,0 +1,47 @@
+name: UAE-only site files (one-off, this branch only)
+# Adds the fonts, the icons and the share picture, and removes the files that only the old multi-country site used.
+on:
+  push:
+    branches: [uae-only]
+    paths: ['.github/workflows/uae-files.yml']
+permissions:
+  contents: write
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fonts from the published package, checked against known hashes
+        run: |
+          mkdir -p /tmp/f site/fonts && cd /tmp/f
+          npm pack --silent @fontsource-variable/readex-pro@6.0.1 && tar xzf *.tgz
+          cp package/files/readex-pro-arabic-wght-normal.woff2 "$GITHUB_WORKSPACE/site/fonts/readex-arabic.v1.woff2"
+          cp package/files/readex-pro-latin-wght-normal.woff2 "$GITHUB_WORKSPACE/site/fonts/readex-latin.v1.woff2"
+          cd "$GITHUB_WORKSPACE"
+          echo "e279e8a54edde36fe72a902a0bd744de79d68610b4712e1b76d5bf979e38b4a2  site/fonts/readex-arabic.v1.woff2" | sha256sum -c
+          echo "281cd53c20ed03332d38ea36ba913f6b113d735e971d3a7e16676c6cd6ebd8e2  site/fonts/readex-latin.v1.woff2" | sha256sum -c
+      - name: Icons and share picture
+        run: |
+          npm i --no-save --no-package-lock playwright-core@1.66.1
+          node scripts/art.mjs
+          rm -rf node_modules
+      - name: Remove the files of the old site
+        run: |
+          git rm -q 'n:*' ARTICLES.md 'articles*.mjs' article-discovery.mjs 'alerts*' app.js assistant.js 'cairo-*' content.mjs 'currency-*.mjs' \
+            data/vn-sjc-last.json data/telegram-articles-state.json dataset-content.mjs de-content.mjs de-es-content.mjs euro-country-notes.mjs \
+            fr-content.mjs fx-pairs.mjs gold-rate-today.mjs history-client.js history-content.mjs history-core.mjs history-table.mjs \
+            home-components.mjs 'icon-*.png' ja-content.mjs ko-content.mjs local-guides.mjs market-config.mjs melt-core.mjs og-image-v2.png \
+            'portfolio-*' price-columns.mjs pt-content.mjs 'quote-tools-*' 'resale*' reviewed-guides.mjs 'seo-*.mjs' 'silver-*.mjs' style.css \
+            telegram-articles.mjs 'transfer-*' 'travel-*.mjs' uae-content.mjs uk-content.mjs us-content.mjs vn-source.mjs 'weight*' functions/api/vn-sjc.js
+          cd tests && git rm -q '*.md' currency.mjs finance.mjs markets.mjs melt.mjs portfolio.mjs quality-selftest.mjs quote-tools.mjs \
+            reconcile.mjs seo-articles.mjs service-worker.mjs silver.mjs site-quality.mjs theme.mjs travel.mjs
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git status --short
+          git commit -m "UAE-only site: fonts, icons, share picture; remove the files of the old site"
+          git push
