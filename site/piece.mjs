@@ -16,9 +16,9 @@ export function pieceSize(g, k) {
 }
 
 export function pieceSvg(g, k, label) {
-  const [L, D, H] = pieceSize(g, k), W = 360, HH = 176, sk = 0.42, fl = 0.5;
-  const wide = L + D * sk + 7 + 24, px = Math.min((W - 28) / wide, (HH - 34) / Math.max(D * fl + H, 15), 6.6);
-  const ox = (W - wide * px) / 2, oy = HH - 20;
+  const [L, D, H] = pieceSize(g, k), W = 360, HH = 122, sk = 0.42, fl = 0.5;
+  const wide = L + D * sk + 7 + 24, px = Math.min((W - 28) / wide, (HH - 30) / Math.max(D * fl + H, 13.7), 6.6);
+  const ox = (W - wide * px) / 2, oy = HH - 18;
   const at = (x, d, z) => [ox + (x + d * sk) * px, oy - (d * fl + z) * px].map(n => n.toFixed(1)).join(',');
   const poly = (pts, fill, extra = '') => `<polygon points="${pts.map(p => at(...p)).join(' ')}" fill="${fill}"${extra}/>`;
   const c = PIECE_TONE[k], id = 'pg' + k, m = 0.07;
@@ -26,7 +26,7 @@ export function pieceSvg(g, k, label) {
   const cr = n => (r * n).toFixed(1), txt = `matrix(${px.toFixed(3)} 0 ${(-sk * px).toFixed(3)} ${(fl * px).toFixed(3)} ${(ox + D * sk * px).toFixed(1)} ${(oy - (D * fl + H) * px).toFixed(1)})`;
   const weight = g >= 1000 ? (g / 1000) + ' kg' : (Math.round(g * 100) / 100) + ' g';
   return `<svg viewBox="0 0 ${W} ${HH}" role="img" aria-label="${label}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2=".55"><stop offset="0" stop-color="${c[1]}"/><stop offset=".42" stop-color="${c[0]}"/><stop offset=".62" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><linearGradient id="pc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f1ee"/><stop offset="1" stop-color="#a59c98"/></linearGradient></defs>
-<polygon points="${[[-1, -1.6, 0], [L - 1, -1.6, 0], [L - 1 + 1, D - 1.6, 0], [0, D - 1.6, 0]].map(p => at(...p)).join(' ')}" fill="#1c030e" opacity=".55"/>
+<polygon points="${[[-1, -1.6, 0], [L - 1, -1.6, 0], [L, D - 1.6, 0], [0, D - 1.6, 0]].map(p => at(...p)).join(' ')}" fill="#1c030e" opacity=".55"/>
 ${poly([[0, 0, 0], [L, 0, 0], [L, 0, H], [0, 0, H]], c[2])}${poly([[L, 0, 0], [L, D, 0], [L, D, H], [L, 0, H]], c[3])}${poly([[0, 0, H], [L, 0, H], [L, D, H], [0, D, H]], `url(#${id})`)}
 ${poly([[L * m, D * m * 1.7, H], [L * (1 - m), D * m * 1.7, H], [L * (1 - m), D * (1 - m * 1.7), H], [L * m, D * (1 - m * 1.7), H]], 'none', ` stroke="${c[2]}" stroke-opacity=".55" stroke-width=".9"`)}
 <g transform="${txt}" fill="${c[3]}" text-anchor="middle" direction="ltr" font-family="Saira Num,Readex Pro,sans-serif" font-weight="600"><text x="${(L / 2).toFixed(2)}" y="${(D * 0.52).toFixed(2)}" font-size="${(D * 0.36).toFixed(2)}">${weight}</text><text x="${(L / 2).toFixed(2)}" y="${(D * 0.78).toFixed(2)}" font-size="${(D * 0.2).toFixed(2)}">${PIECE_FINE[k]}</text></g>

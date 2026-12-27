@@ -54,7 +54,7 @@ export function pricePages(ctx, ui, bl) {
         ['هل أسعار الذهب مرتفعة اليوم في الإمارات؟', 'الجملة تحت عنوان الصفحة تجيب: أعلى أم أقل من أمس وبكم درهم. والرسم البياني يوضح مكان سعر اليوم بين أقل وأعلى سعر خلال شهر وستة شهور وسنة.'],
         ['كم سعر الذهب في الإمارات بالمصنعية؟', 'اكتب وزن القطعة ومصنعية المحل في الحاسبة أعلى الصفحة، فتحسب لك الإجمالي بعد ضريبة 5%. وجدول المصنعية يعرض السعر النهائي للغرام عند 5 و10 و20 و30 درهماً.'],
         ['هل سعر الذهب في الشارقة وأبوظبي مثل دبي؟', 'نعم، سعر الغرام المرجعي واحد في كل الإمارات. الفرق بين محل وآخر في المصنعية فقط.'],
-        ['متى تتغير أسعار الذهب في الإمارات؟', 'تحدّث مجموعة دبي للذهب سعرها عدة مرات في اليوم. والسعر العالمي يتحرك طوال أيام الأسبوع ويتوقف من ليلة السبت إلى فجر الاثنين، لذلك يكاد السعر يثبت في العطلة.'],
+        ['متى تتغير أسعار الذهب في الإمارات؟', 'تحدّث مجموعة دبي للذهب سعرها عدة مرات في اليوم. والسعر العالمي يتحرك طوال أيام الأسبوع ويتوقف من فجر السبت إلى فجر الاثنين، لذلك يكاد السعر يثبت في العطلة.'],
         ['كم سعر الجنيه الذهب في الإمارات اليوم؟', 'الجنيه المنتشر وزنه 8 غرام عيار 21، وسعره في جدول العملات بهذه الصفحة. يضيف المحل علاوته، ثم ضريبة 5% لأن نقاءه أقل من 99%.'],
         ['كيف يُحسب سعر غرام الذهب بالدرهم؟', 'سعر الأونصة بالدولار × 3.6725 ÷ 31.1035 يعطيك غرام عيار 24 الخام. اضربه في 0.875 لعيار 21، أو 0.917 لعيار 22، أو 0.75 لعيار 18.'],
         ['ما هي التولة وكم وزنها؟', 'وحدة وزن منتشرة في أسواق الذهب بالإمارات والهند، وتساوي 11.664 غرام. وسبيكة 10 تولة تزن 116.64 غرام.']
@@ -135,7 +135,7 @@ export function pricePages(ctx, ui, bl) {
       faq: [
         [t('كم سعر بيع الذهب المستعمل عيار 21 اليوم في الإمارات؟', 'What is the used gold price in Dubai today?'), t('قيمته الخام هي الرقم أعلى الصفحة، ثم يخصم المحل نسبته. الجدول يعرض الناتج عند خصم 3% و7%.', 'Its raw value is the number at the top; the shop then takes its cut. The table shows the result at 3% and 7%.')],
         [t('لماذا أبيع بأقل مما اشتريت؟', 'Why do I sell for less than I paid?'), t('لأنك دفعت مصنعية وضريبة وفرق سعر المحل، وهذه لا تعود. تكسب فقط إذا ارتفع سعر الذهب بما يغطيها.', 'Because you paid a making charge, VAT and the shop’s margin, and those do not come back. You gain only when gold has risen enough to cover them.')],
-        [t('هل تُدفع ضريبة عند بيع ذهبي المستعمل؟', 'Can I sell gold without the original invoice?'), t('الفرد غير المسجل في الضريبة لا يضيف ضريبة على بيعه. اسأل المحل عن المستندات التي يطلبها.', 'Shops set their own requirements; an invoice makes it easier and faster. Ask first, and bring your ID.')]]
+        [t('هل أستطيع بيع ذهبي بدون الفاتورة الأصلية؟', 'Can I sell gold without the original invoice?'), t('كل محل يضع شروطه، والفاتورة تجعل البيع أسهل وأسرع. اسأل أولاً، واحمل بطاقة هويتك.', 'Shops set their own requirements; an invoice makes it easier and faster. Ask first, and bring your ID.')]]
     });
 
     // ── Dollars ──
@@ -150,7 +150,7 @@ export function pricePages(ctx, ui, bl) {
       faq: [
         [t('كم سعر أونصة الذهب اليوم بالدولار؟', 'What is the gold price per ounce in dollars today?'), t('هو الرقم الكبير أعلى الصفحة، ويتحدّث وأنت تتصفح.', 'It is the large number at the top, and it updates while the page is open.')],
         [t('كم سعر غرام الذهب عيار 21 بالدولار؟', 'How much is a gram of 22K gold in dollars?'), t('في الجدول: سعر الأونصة ÷ 31.1035 × 0.875.', 'See the table: the ounce ÷ 31.1035 × 0.9167.')],
-        [t('متى يفتح سوق الذهب العالمي بتوقيت الإمارات؟', 'When does the gold market open, UAE time?'), t('يعمل من فجر الاثنين حتى ليلة السبت تقريباً، ويتوقف في عطلة الأسبوع.', 'It trades from early Monday until about midnight on Friday, and closes for the weekend.')]]
+        [t('متى يفتح سوق الذهب العالمي بتوقيت الإمارات؟', 'When does the gold market open, UAE time?'), t('يعمل من فجر الاثنين حتى فجر السبت تقريباً، ويتوقف في عطلة الأسبوع.', 'It trades from early Monday until the early hours of Saturday, and closes for the weekend.')]]
     });
 
     // ── Yesterday and the past week ──

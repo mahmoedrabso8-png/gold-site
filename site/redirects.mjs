@@ -40,6 +40,8 @@ export function redirectRules() {
     for (const [f, p] of Object.entries(DOLLAR)) add(L + f, `${TOOLS}${L ? '/en' : ''}/convert/${p}/`);
     add(L + 'dollar', TOOLS + '/convert/'); add(L + 'currency-converter', TOOLS + '/convert/'); add(L + 'egp-exchange-rates', TOOLS + '/egp-rates/');
   }
+  // The sitemap used to be split in two files, and the picture had another name.
+  rules.push(['/sitemap-1.xml', '/sitemap.xml'], ['/sitemap-2.xml', '/sitemap.xml'], ['/icons/og-image-v2.png', '/icons/og-uae.png']);
   for (const [f, p] of Object.entries(SEND)) add(f, `${TOOLS}/convert/${p ? p + '/' : ''}`);
   return rules;
 }

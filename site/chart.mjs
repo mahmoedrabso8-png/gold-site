@@ -18,6 +18,6 @@ export function chartSvg(points, { W = 400, H = 220, label = '', day = d => d } 
   const line = xy.map((p, i) => (i ? 'L' : 'M') + n(p[0]) + ' ' + n(p[1])).join(''), last = xy[xy.length - 1];
   const grid = [hi, (hi + lo) / 2, lo].map(v => `<line x1="0" x2="${W}" y1="${n(y(v))}" y2="${n(y(v))}" class="c-grid"/><text x="2" y="${n(y(v) - 4)}" class="c-num">${v.toFixed(0)}</text>`).join('');
   const mid = points[Math.floor(points.length / 2)][0];
-  const days = [[points[0][0], 'start'], [mid, 'middle'], [points[points.length - 1][0], 'end']].map(([d, a]) => `<text x="${a === 'start' ? 2 : a === 'end' ? W - 2 : n(x(d))}" y="${H - 6}" text-anchor="${a}" class="c-day">${day(d)}</text>`).join('');
+  const days = [[points[0][0], 'start'], [mid, 'middle'], [points[points.length - 1][0], 'end']].map(([d, a]) => `<text x="${a === 'start' ? 2 : a === 'end' ? W - 2 : n(x(d))}" y="${H - 6}" text-anchor="${a}" class="c-day">\u2068${day(d)}\u2069</text>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="${label}">${grid}<path d="${line}L${n(last[0])} ${H - 26}L${n(xy[0][0])} ${H - 26}Z" class="c-area"/><path d="${line}" class="c-line"/><circle cx="${n(last[0])}" cy="${n(last[1])}" r="4.5" class="c-dot"/><g class="c-cur" hidden><line y1="10" y2="${H - 26}"/><circle r="4.5"/></g>${days}</svg>`;
 }
