@@ -93,6 +93,10 @@ const per = r => ({ ...Object.fromEntries(KS.map(k => ['g' + k, +(price.g24 / AE
 await write('gold-feed.json', JSON.stringify({ source: 'maelumatii.com', updatedAt: price.sourceAt, builtAt: new Date(now).toISOString(), currency_unit: 'per gram (raw spot reference, excl. making & VAT)', prices: { AED: per(AED), USD: per(1) }, dubai_shops: shop && { readAt: ctx.shopAt, source: 'DGJG', AED: shop } }, null, 2) + '\n');
 await write('assets/price-facts.json', JSON.stringify({ builtAt: new Date(now).toISOString(), sourceAt: price.sourceAt, xauUsd: price.usd, troy: TROY, aedPeg: AED, g24Aed: price.g24, shop, rates: { INR: fx.INR || null, PKR: fx.PKR || null }, silverAed: ag }, null, 2) + '\n');
 
+// The Saudi Telegram channel's daily card (ksa-price-card.mjs) reads its four riyal prices here. Not a page: nothing links to it.
+const closed = ctx.state === 'CLOSED' ? 'آخر إغلاق · السوق العالمي مغلق في عطلة الأسبوع، وهذا آخر سعر مرجعي' : '';
+await write('assets/ksa-card.txt', KS.map(k => `<i data-p data-k="${k}" data-cur="sar">${(price.g24 / AED * 3.75 * k / 24).toFixed(2)}</i>`).join('\n') + `\n<div data-price-state="${ctx.state}">${closed}</div>\n<i data-provenance="sourceAt">${price.sourceAt || ''}</i>\n<i data-provenance="fetchedAt">${price.fetchedAt || ''}</i>\n<i data-quote-at="${price.quoteAt || ''}"></i>\n`);
+
 const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const guides = listed.filter(p => p.article && p.lang === 'ar');
 const items = [...ctx.dayPages.slice(-7).reverse().map(d => [`سعر الذهب في الإمارات يوم ${date('ar', d.day)}`, `/history/${d.day}/`, `أغلق عيار 21 عند ${(d.close * 0.875).toFixed(2)} درهم وعيار 24 عند ${d.close.toFixed(2)} درهم.`, d.day]), ...guides.map(p => [strip(p.h1), url('ar', p.slug), p.desc, p.article.updated])];

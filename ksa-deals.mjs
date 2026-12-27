@@ -1,4 +1,4 @@
-// KSA deals channel poster (Phase 1: plain store links, no affiliate). Separate from telegram.mjs, telegram-articles.mjs and the X workflow.
+// KSA deals channel poster (Phase 1: plain store links, no affiliate). Separate from telegram.mjs and the X workflow.
 // Sends at most one due post per run. Skips pending-link posts, expired posts, and does nothing until the bot is channel admin.
 import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
