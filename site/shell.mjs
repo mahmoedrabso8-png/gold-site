@@ -82,9 +82,9 @@ ${alternates(p).map(([h, u]) => `<link rel="alternate" hreflang="${h}" href="${S
 <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" href="/icons/icon-96x96.png" type="image/png" />
-<link rel="preload" href="/fonts/${FONTS[en ? 1 : 0]}" as="font" type="font/woff2" crossorigin />
+${(en ? FONTS.slice(1) : FONTS).map(f => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin />`).join('\n')}
 <style>${ctx.css}</style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1982414703735990" crossorigin="anonymous"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1982414703735990" data-overlays="bottom" crossorigin="anonymous"></script>
 ${schema(p, ctx)}
 ${ctx.analytics}
 </head>
