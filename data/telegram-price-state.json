@@ -627,6 +627,14 @@
    "at": "2026-12-27T17:00:32.971Z",
    "status": "skipped",
    "reason": "closed day: 2026-12-27:06:00 already posted (message 8065), one card per closed day"
+  },
+  {
+   "key": "2026-12-27:18:00",
+   "day": "2026-12-27",
+   "slot": "2026-12-27T18:00:00.000Z",
+   "at": "2026-12-27T18:22:42.488Z",
+   "status": "skipped",
+   "reason": "closed day: 2026-12-27:06:00 already posted (message 8065), one card per closed day"
   }
  ],
  "channelHolds": [
