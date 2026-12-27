@@ -16,6 +16,12 @@ on:
         # message and posts nothing.
         description: 'Optional: delete this message id from the channel instead of posting'
         required: false
+      set_description:
+        # The channel description is copy, so it lives in the repo at
+        # data/telegram-channel-description.txt and this input applies that file. Set it and the run
+        # sets the description and posts nothing.
+        description: 'Optional: any value applies data/telegram-channel-description.txt to the channel'
+        required: false
 permissions:
   contents: write   # the posted-today record is committed with each post
 # تشغيل واحد في المرة: الحارس يقرأ السجل من نسخة التشغيل عند بدايته، فلو بدأ تشغيلان معًا
@@ -52,8 +58,24 @@ jobs:
             -H 'content-type: application/json' \
             -d "{\"chat_id\":\"@emaratijob\",\"message_id\":${INPUT_ID}}")
           echo "$r" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{let j={};try{j=JSON.parse(s)}catch(e){console.log('unparseable answer');process.exit(1)}console.log('deleted='+j.ok+(j.description?' description='+j.description:'')+(j.result===true?' result=true':''));if(!j.ok)process.exit(1)})"
+      - name: Set the channel description
+        if: inputs.set_description != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          node -e '
+          const fs = require("fs");
+          const text = fs.readFileSync("data/telegram-channel-description.txt", "utf8").replace(/\n$/, "");
+          fetch("https://api.telegram.org/bot" + process.env.TELEGRAM_BOT_TOKEN + "/setChatDescription", {
+            method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ chat_id: "@emaratijob", description: text })
+          }).then(r => r.json()).then(j => {
+            console.log("ok=" + j.ok + (j.description ? " description=" + j.description : ""));
+            process.exit(j.ok ? 0 : 1);
+          }).catch(e => { console.log("error " + e.message); process.exit(1); });
+          '
       - name: Post to Telegram
-        if: inputs.delete_message_id == ''
+        if: inputs.delete_message_id == '' && inputs.set_description == ''
         run: node telegram.mjs
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
