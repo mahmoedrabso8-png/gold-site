@@ -929,7 +929,7 @@ ${links('ar', '')}` });
 
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'privacy', lastmod: '2026-11-23', crumbs: [['سياسة الخصوصية', '/privacy/']],
     title: 'سياسة الخصوصية',
-    desc: 'سياسة الخصوصية لموقع معلوماتي: البيانات التي نجمعها، ملفات تعريف الارتباط، إعلانات Google AdSense، وحقوقك.',
+    desc: 'سياسة الخصوصية لموقع أسعار الذهب في الإمارات: البيانات التي نجمعها، ملفات تعريف الارتباط، إعلانات Google AdSense، وحقوقك.',
     body: `<div class="hero"><h1>سياسة الخصوصية</h1><p class="hero-sub">آخر تحديث: ${arDate(TODAY)}</p></div>
 <section class="card-section"><div class="prose">
 <p>توضح هذه السياسة كيف يتعامل موقع <strong>maelumatii.com</strong> مع بيانات الزوار.</p>
@@ -949,7 +949,7 @@ ${links('ar', '')}` });
   const POLICY_EMAIL = '<a class="em-obf" data-u="zza570310" data-d="gmail.com" href="/contact/">zza570310 [at] gmail [dot] com</a>';
   out.push({ lang: 'en', fixed: true, noAds: true, slug: 'about', lastmod: TODAY, crumbs: [['About us', '/en/about/']],
     title: 'About UAE Gold Prices | Tools and Guides',
-    desc: 'Who runs Maelumatii, where the gold and exchange-rate data comes from, how prices are calculated, and how guides are sourced and corrected.',
+    desc: 'Who runs UAE Gold Prices, where the gold and exchange-rate data comes from, how prices are calculated, and how guides are sourced and corrected.',
     schema: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About Maelumatii', url: ctx.SITE + '/en/about/' }],
     body: `<div class="hero"><h1>About Maelumatii</h1><p class="hero-sub">An independent site for gold prices, calculators and plain-English guides</p></div>
 <section class="card-section"><h2>What the site does</h2><div class="prose">
@@ -1031,7 +1031,7 @@ ${links('ar', '')}` });
 
   out.push({ lang: 'en', fixed: true, noAds: true, slug: 'corrections', lastmod: TODAY, crumbs: [['Corrections policy', '/en/corrections/']],
     title: 'Corrections Policy and Change Log',
-    desc: 'How Maelumatii corrects errors in prices and guides, how to report one, and a log of notable corrections.',
+    desc: 'How UAE Gold Prices corrects errors in prices and guides, how to report one, and a log of notable corrections.',
     schema: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Corrections policy', url: ctx.SITE + '/en/corrections/' }],
     body: `<div class="hero"><h1>Corrections policy</h1><p class="hero-sub">Content is reviewed by the Maelumatii editorial team</p></div>
 <section class="card-section"><h2>How we correct</h2><div class="prose">
@@ -1049,7 +1049,7 @@ ${links('ar', '')}` });
 
   out.push({ lang: 'en', fixed: true, noAds: true, slug: 'contact', lastmod: TODAY, crumbs: [['Contact', '/en/contact/']],
     title: 'Contact UAE Gold Prices | Questions and Corrections',
-    desc: 'Contact the Maelumatii team to report a wrong price or an out-of-date rule, ask a question about a calculator, or make a suggestion.',
+    desc: 'Contact the UAE Gold Prices team to report a wrong price or an out-of-date rule, ask a question about a calculator, or make a suggestion.',
     schema: [{ '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact Maelumatii', url: ctx.SITE + '/en/contact/' }],
     body: `<div class="hero"><h1>Contact us</h1><p class="hero-sub">Questions, suggestions and corrections are welcome</p></div>
 <section class="card-section"><div class="prose">
@@ -1098,7 +1098,7 @@ ${links('ar', '')}` });
 
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'terms', lastmod: TODAY, crumbs: [['الشروط والأحكام', '/terms/']],
     title: 'الشروط والأحكام',
-    desc: 'شروط استخدام موقع معلوماتي: المعلومات للاطلاع فقط، دقة الأسعار والأدلة، الإعلانات والروابط الخارجية وحقوق النشر.',
+    desc: 'شروط استخدام موقع أسعار الذهب في الإمارات: المعلومات للاطلاع فقط، دقة الأسعار والأدلة، الإعلانات والروابط الخارجية وحقوق النشر.',
     body: `<div class="hero"><h1>الشروط والأحكام</h1><p class="hero-sub">آخر تحديث: ${arDate(TODAY)}</p></div>
 <section class="card-section"><div class="prose">
 <p>باستخدامك موقع <strong>maelumatii.com</strong> فأنت توافق على هذه الشروط. إذا لم توافق عليها فلا تستخدم الموقع.</p>
