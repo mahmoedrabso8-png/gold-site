@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The share picture and the icons are pictures of this file: og-uae.png is #og at 1200x630, icon-*.png are #icon, favicon.ico is #fav. -->
+<meta charset="utf-8">
+<style>
+@font-face{font-family:"Readex Pro";src:url(fonts/readex-arabic.v1.woff2);font-weight:200 700;unicode-range:U+0600-06FF,U+200C-200E}
+@font-face{font-family:"Readex Pro";src:url(fonts/readex-latin.v1.woff2);font-weight:200 700}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Readex Pro"}
+#og,#icon,#fav{display:none}
+:root[data-art=og] #og{display:block}
+:root[data-art=icon] #icon,:root[data-art=fav] #fav{display:block}
+#og{position:relative;width:1200px;height:630px;overflow:hidden;background:#3a0a1f;color:#fff;direction:rtl}
+#og:before{content:"";position:absolute;inset:auto 0 0;height:176px;background:#2a0416}
+#og h1{position:absolute;top:58px;right:76px;font-size:84px;line-height:1.28;font-weight:600;letter-spacing:-.5px}
+#og p{position:absolute;top:318px;right:78px;font-size:35px;font-weight:300;color:#ecd9df}
+#og .en{position:absolute;text-align:right;bottom:46px;right:78px;font-size:31px;font-weight:400;color:#f4cb6c;direction:ltr}
+#og .en b{display:block;font-weight:600;color:#fff;font-size:37px}
+#og svg{position:absolute;left:52px;bottom:62px;width:590px}
+#icon svg,#fav svg{display:block;width:100vw;height:100vh}
+</style>
+<div id="og">
+  <h1>سعر الذهب اليوم<br>في الإمارات</h1>
+  <p>عيار 24 و22 و21 و18 بالدرهم</p>
+  <svg viewBox="0 0 300 178"><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#f0bd45"/><stop offset=".42" stop-color="#ffe9ab"/><stop offset=".62" stop-color="#f0bd45"/><stop offset="1" stop-color="#eab23a"/></linearGradient></defs>
+    <path d="M6 128 206 128 288 62 288 66 210 142 10 142Z" fill="#14020a" opacity=".55"/>
+    <path d="M6 96 88 28H288L206 96Z" fill="url(#t)"/><path d="M6 96H206V130H6Z" fill="#b57b17"/><path d="M206 96 288 28V62L206 130Z" fill="#7f500a"/>
+    <path d="M42 85 96 40H252L198 85Z" fill="none" stroke="#a9700f" stroke-width="2"/>
+    <g transform="matrix(1 0 -1.2 1 0 0)" fill="#7f500a" text-anchor="middle" font-weight="700" style="direction:ltr"><text x="219" y="64" font-size="21">999.9</text><text x="219" y="79" font-size="11">FINE GOLD</text></g>
+  </svg>
+  <div class="en"><b>Gold price in the UAE today</b>www.maelumatii.com</div>
+</div>
+<div id="icon"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3a0a1f"/>
+  <path d="M15 57 36 31H85L64 57Z" fill="#f6cd6a"/><path d="M15 57H64V71H15Z" fill="#b57b17"/><path d="M64 57 85 31V45L64 71Z" fill="#7f500a"/><path d="M28 52.5 41 36.500H73L60 52.5Z" fill="none" stroke="#b57b17" stroke-width="2.2"/></svg></div>
+<div id="fav"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="5" fill="#3a0a1f"/><path d="M2 17 11 7H30L21 17Z" fill="#f6cd6a"/><path d="M2 17H21V25H2Z" fill="#c98d22"/><path d="M21 17 30 7V15L21 25Z" fill="#8a5a12"/></svg></div>
+<script>document.documentElement.dataset.art = location.hash.slice(1) || 'og';</script>

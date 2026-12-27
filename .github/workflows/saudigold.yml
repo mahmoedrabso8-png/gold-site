@@ -24,13 +24,13 @@ jobs:
         run: |
           mkdir -p site
           W=https://www.maelumatii.com
-          for k in 24 22 21 18; do echo "/${k}k $W/saudi/gold-${k}k/ 301"; echo "/${k}k/ $W/saudi/gold-${k}k/ 301"; done > site/_redirects
-          echo "/calculator $W/gold-calculator/?country=saudi 301" >> site/_redirects; echo "/calculator/ $W/gold-calculator/?country=saudi 301" >> site/_redirects
+          for k in 24 22 21 18; do echo "/${k}k $W/gold-${k}k/ 301"; echo "/${k}k/ $W/gold-${k}k/ 301"; done > site/_redirects
+          echo "/calculator $W/gold-calculator/ 301" >> site/_redirects; echo "/calculator/ $W/gold-calculator/ 301" >> site/_redirects
           for p in about:about privacy:privacy terms:terms contact:contact; do
             echo "/${p%%:*} $W/${p##*:}/ 301"; echo "/${p%%:*}/ $W/${p##*:}/ 301"
           done >> site/_redirects
           for f in robots.txt ads.txt sitemap.xml; do echo "/$f $W/$f 301"; done >> site/_redirects
-          echo "/* $W/saudi/ 301" >> site/_redirects
+          echo "/* $W/ 301" >> site/_redirects
           cat site/_redirects
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
@@ -48,4 +48,4 @@ jobs:
             done
             echo "FAIL $1: $got"; return 1
           }
-          check / /saudi/ && check /21k/ /saudi/gold-21k/ && check /bars/ /saudi/ && check /calculator/ "/gold-calculator/?country=saudi"
+          check / / && check /21k/ /gold-21k/ && check /bars/ / && check /calculator/ /gold-calculator/

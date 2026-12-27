@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 
 const OUT = 'data/www-sitemap-urls.json';
-const FILES = ['https://www.maelumatii.com/sitemap-1.xml', 'https://www.maelumatii.com/sitemap-2.xml'];
+const FILES = ['https://www.maelumatii.com/sitemap.xml'];
 
 const urls = [];
 for (const f of FILES) {

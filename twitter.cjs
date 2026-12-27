@@ -8,12 +8,7 @@ const SB_URL = 'https://kmvadxkjehxfxpeveekg.supabase.co';
 const SB_KEY = 'sb_publishable_kWJE1YujD-0VdmAOET0dVw_xOUNu2d1';
 
 const COUNTRIES = [
-  { flag: '🇦🇪', name: 'الإمارات', code: 'AED', cur: 'درهم', usd: 3.6725, d: 2, tz: 'Asia/Dubai', path: '/', tag: '#الإمارات' },
-  { flag: '🇸🇦', name: 'السعودية', code: 'SAR', cur: 'ريال', usd: 3.75, d: 2, tz: 'Asia/Riyadh', path: '/saudi/', tag: '#السعودية' },
-  { flag: '🇰🇼', name: 'الكويت', code: 'KWD', cur: 'دينار', usd: null, d: 3, tz: 'Asia/Kuwait', path: '/kuwait/', tag: '#الكويت' },
-  { flag: '🇶🇦', name: 'قطر', code: 'QAR', cur: 'ريال', usd: 3.64, d: 2, tz: 'Asia/Qatar', path: '/qatar/', tag: '#قطر' },
-  { flag: '🇴🇲', name: 'عُمان', code: 'OMR', cur: 'ريال', usd: 0.3845, d: 3, tz: 'Asia/Muscat', path: '/oman/', tag: '#عمان' },
-  { flag: '🇧🇭', name: 'البحرين', code: 'BHD', cur: 'دينار', usd: 0.376, d: 3, tz: 'Asia/Bahrain', path: '/bahrain/', tag: '#البحرين' }
+  { flag: '🇦🇪', name: 'الإمارات', code: 'AED', cur: 'درهم', usd: 3.6725, d: 2, tz: 'Asia/Dubai', path: '/', tag: '#الإمارات' }
 ];
 
 const getJSON = async (u, o = {}) => { const r = await fetch(u, { ...o, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };

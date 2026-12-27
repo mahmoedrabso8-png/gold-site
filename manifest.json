@@ -1,42 +1,24 @@
 {
   "name": "أسعار الذهب في الإمارات",
   "short_name": "ذهب الإمارات",
-  "description": "سعر الذهب اليوم في الإمارات ودبي وأبوظبي والشارقة بالدرهم — عيار 21 و24 و22 و18، محلات دبي DGJG، السبائك وحاسبة المصنعية والزكاة",
+  "description": "سعر الذهب اليوم في الإمارات بالدرهم لعيار 24 و22 و21 و18، وحاسبة المصنعية والضريبة",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#0d0d0d",
-  "theme_color": "#e8b800",
+  "background_color": "#3a0a1f",
+  "theme_color": "#3a0a1f",
   "lang": "ar",
   "dir": "rtl",
-  "categories": ["finance", "utilities"],
+  "categories": ["finance", "shopping"],
   "icons": [
-    { "src": "/icons/icon-72x72.png",   "sizes": "72x72",   "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icons/icon-96x96.png",   "sizes": "96x96",   "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icons/icon-128x128.png", "sizes": "128x128", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icons/icon-144x144.png", "sizes": "144x144", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icons/icon-152x152.png", "sizes": "152x152", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-96x96.png", "sizes": "96x96", "type": "image/png" },
     { "src": "/icons/icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icons/icon-384x384.png", "sizes": "384x384", "type": "image/png", "purpose": "any maskable" },
     { "src": "/icons/icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "shortcuts": [
-    {
-      "name": "حاسبة الذهب",
-      "short_name": "الحاسبة",
-      "description": "احسب قيمة ذهبك بالدرهم",
-      "url": "/gold-calculator/",
-      "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }]
-    },
-    {
-      "name": "زكاة الذهب",
-      "short_name": "الزكاة",
-      "description": "احسب زكاة ذهبك",
-      "url": "/zakat-calculator/",
-      "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }]
-    }
-  ],
-  "screenshots": [],
-  "prefer_related_applications": false
+    { "name": "حاسبة الذهب", "url": "/gold-calculator/", "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }] },
+    { "name": "سعر أمس والأسبوع", "url": "/gold-price-yesterday/", "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }] },
+    { "name": "زكاة الذهب", "url": "/zakat-calculator/", "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }] }
+  ]
 }

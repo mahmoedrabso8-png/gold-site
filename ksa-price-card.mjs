@@ -1,5 +1,6 @@
 // Saudi gold price card for the KSA channel.
-// Reads the numbers from our own published Saudi page, so the card and the site can never disagree.
+// Reads the numbers from the snapshot that every site build publishes (assets/ksa-card.txt, written by build.mjs),
+// so the card and the site can never disagree.
 // Site snapshot refresh time is not the quote time. The separate XAU fetch only checks arithmetic.
 // Dry run: prints the card. Posting is wired separately once the first card is approved.
 
@@ -143,11 +144,11 @@ function changeLine(p24sar, prevAed) {
 }
 
 export async function buildCard({ now = Date.now(), previousAed = undefined } = {}) {
-  const html = await fetchPage(`${SITE}/saudi/`);
+  const html = await fetchPage(`${SITE}/assets/ksa-card.txt`);
   const p = firstPerKarat(html);
   const at = sourceTime(html);
-  for (const k of KARATS) if (!Number.isFinite(p[k])) throw new Error(`missing ${k}K price on the Saudi page`);
-  if (!at) throw new Error('missing source time on the Saudi page');
+  for (const k of KARATS) if (!Number.isFinite(p[k])) throw new Error(`missing ${k}K price in the Saudi snapshot`);
+  if (!at) throw new Error('missing source time in the Saudi snapshot');
 
   // Which session the card is standing on. A shut market is posted, but only as the last close and
   // only with that close's date on the card, so nobody reads a Friday number as a live one.
@@ -155,7 +156,7 @@ export async function buildCard({ now = Date.now(), previousAed = undefined } = 
   const lastClose = lastSessionClose(now);
   const today = riyadhDate(new Date(now).toISOString());
   const pageDay = riyadhDate(at);
-  if (pageDay !== today) throw new Error(`Saudi page snapshot is dated ${pageDay || at} (Riyadh), not today (${today}) - refusing to post a page that was not rebuilt today`);
+  if (pageDay !== today) throw new Error(`Saudi snapshot is dated ${pageDay || at} (Riyadh), not today (${today}) - refusing to post a snapshot that was not rebuilt today`);
   const quote = await spotUSD();
   // The session is decided by the timestamp of the quote behind these four numbers. When the snapshot
   // publishes its own, that is the one; the fetch we do here is only arithmetic and cannot date it.
@@ -171,7 +172,7 @@ export async function buildCard({ now = Date.now(), previousAed = undefined } = 
     throw new Error(`newest Saudi quote is dated ${riyadhDate(new Date(quoteT).toISOString())} (Riyadh) and is older than the last completed session, which closed ${closeDay} (Riyadh) - refusing to post a stale price`);
   }
   const bad = reconcile(p, quote.usd);
-  if (bad.length) throw new Error('Saudi page does not reconcile, refusing to build a card: ' + bad.join('; '));
+  if (bad.length) throw new Error('Saudi snapshot does not reconcile, refusing to build a card: ' + bad.join('; '));
 
   const prevAed = previousAed !== undefined ? previousAed : await previousCloseAED(now);
   const chg = shut ? '➖ بدون تغيير عن آخر إغلاق' : changeLine(p[24], prevAed);

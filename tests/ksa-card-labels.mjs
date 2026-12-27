@@ -20,7 +20,7 @@ assert.equal(lastSessionClose(MON_NIGHT), Date.parse('2026-12-14T22:00:00Z')); /
 function stub({status='CLOSED', fetchedAt='2026-12-13T04:15:01.994Z', omit=0, source='2026-12-13T04:15:01.039Z', ladder=prices, xau=3729.28, quoteTs=FRI_CLOSE, pageQuote=null}={}) {
   globalThis.fetch = async url => {
     const u = String(url);
-    if (u.endsWith('/saudi/')) return new Response(
+    if (u.endsWith('/assets/ksa-card.txt')) return new Response(
       Object.entries(ladder).filter(([k])=>+k!==omit).map(([k,v])=>`<div data-p data-k="${k}" data-cur="sar">${v}</div>`).join('') +
       `<div data-price-state="${status}" role="status">${status==='CLOSED' ? closed+' · 13/12/2026' : 'recent'}</div>` +
       `<span data-provenance="sourceAt">${source}</span><span data-provenance="fetchedAt">${fetchedAt}</span>` +

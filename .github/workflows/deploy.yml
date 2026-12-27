@@ -16,7 +16,6 @@ on:
       - 'data/mobiles-digest-state.json'
       - 'data/jobs-digest-state.json'
       - 'data/telegram-price-state.json'
-      - 'data/telegram-articles-state.json'
       - 'data/ksa-deals-queue.json'
       - 'data/youtube-post-state.json'
       - 'data/uaegold-daily.json'
@@ -42,16 +41,14 @@ jobs:
           WRITE_DB: '1'
           # Server key for writing price history. While the secret is unset the build uses the public key.
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
-      - name: Reconcile every karat page with its 24K value and with XAU
-        run: node tests/reconcile.mjs
       - name: Keep ad intent chips off price copy
         run: node scripts/skip-price-notes.mjs
-      - name: Validate pages and discovery before publishing
+      - name: Check prices, links, redirects and structured data before publishing
         # A check that runs beside the deploy is a report nobody reads. On 19 Dec the English
-        # gold-rate-today page went out with a dead /en/uae/ link and site-quality.mjs refused it
+        # gold-rate-today page went out with a dead /en/uae/ link and the check refused it
         # for six hours while this workflow kept deploying. The check now sits before the publish
         # step, so a failing check stops the deploy instead of annotating it.
-        run: node tests/site-quality.mjs
+        run: node tests/site.mjs
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
