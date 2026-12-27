@@ -589,6 +589,28 @@
    },
    "status": "replaced",
    "note": "card 8063 deleted at 08:14Z on the owner's instruction: the channel became UAE gold only and that card carried seven countries. Replaced by the UAE-only card for the same day."
+  },
+  {
+   "key": "2026-12-27:02:00",
+   "day": "2026-12-27",
+   "slot": "2026-12-27T02:00:00.000Z",
+   "status": "skipped",
+   "reason": "superseded by 06:00",
+   "at": "2026-12-27T08:15:38.120Z"
+  },
+  {
+   "key": "2026-12-27:06:00",
+   "day": "2026-12-27",
+   "slot": "2026-12-27T06:00:00.000Z",
+   "at": "2026-12-27T08:15:39.000Z",
+   "message_id": 8065,
+   "label": "وقت النشر: 12:15 م",
+   "quote_at": "2026-12-25T22:00:00.092Z",
+   "quote_label": "آخر إغلاق · السوق العالمي مغلق في عطلة الأسبوع",
+   "visibility": {
+    "status": "confirmed",
+    "checked_at": "2026-12-27T08:15:39.618Z"
+   }
   }
  ],
  "channelHolds": [
