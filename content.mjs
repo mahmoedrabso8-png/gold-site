@@ -699,9 +699,9 @@ ${links(L, 'gold-bars')}`,
       crumbs: [[en ? 'Used gold price' : 'سعر الذهب المستعمل', url(L, 'used-gold-price')]],
       title: en ? 'Used Gold Price in UAE Today: Sell 21K, 22K and 18K (AED)' : 'سعر الذهب المستعمل اليوم في الإمارات: بيع عيار 21 و18 و22',
       ...liveDesc(L,
-        en ? 'Used gold in the UAE, {d}: 21K metal value AED {r21} per gram, 22K {r22}, 18K {r18}, against {s21} for new 21K in Dubai shops. See what a shop may deduct.'
+        en ? 'Used gold in the UAE, {d}: 21K metal value AED {r21} per gram, 22K {r22}, 18K {r18}, against {s21} for new 21K in Dubai shops.'
           : 'سعر الذهب المستعمل في الإمارات {d}: قيمة غرام عيار 21 الخام {r21} درهم، عيار 22 {r22}، عيار 18 {r18}، مقابل {s21} للجديد عيار 21 في محلات دبي.',
-        en ? 'Used gold in the UAE, {d}: 21K metal value AED {r21} per gram, 22K {r22}, 18K {r18}. See what a shop may deduct when you sell.'
+        en ? 'Used gold in the UAE, {d}: 21K metal value AED {r21} per gram, 22K {r22}, 18K {r18}.'
           : 'سعر الذهب المستعمل في الإمارات {d}: قيمة غرام عيار 21 الخام {r21} درهم، عيار 22 {r22}، عيار 18 {r18}، وكيف يحسب المحل الخصم.',
         en ? 'Used gold value per gram in the UAE by karat, with worked deductions and how shops value a piece.' : 'قيمة غرام الذهب المستعمل في الإمارات حسب العيار، مع أمثلة للخصم وطريقة تقييم المحل للقطعة.'),
       body: `${hero(en ? 'Used Gold Price in UAE Today' : 'سعر الذهب المستعمل اليوم في الإمارات', en ? 'What your gold is worth when you sell, against the price of new gold' : 'قيمة ذهبك عند البيع مقابل سعر شراء الجديد، بالدرهم للغرام', L)}
@@ -783,7 +783,7 @@ ${spark('ar')}${histBody}${links('ar', 'history')}` });
       out.push({
         lang: L, fixed: true, alt: true, slug: 'gold-dca-calculator', lastmod: TODAY,
         crumbs: [[en ? 'Gold DCA savings calculator' : 'حاسبة الادخار الشهري بالذهب', url(L, 'gold-dca-calculator')]],
-        title: en ? 'Gold Monthly Savings (DCA) & Bullion Plan Calculator | Maelumatii' : 'حاسبة الادخار الشهري بالذهب وخطة شراء السبائك (DCA) | معلوماتي',
+        title: en ? 'Gold Monthly Savings (DCA) & Bullion Plan Calculator' : 'حاسبة الادخار الشهري بالذهب وخطة شراء السبائك (DCA)',
         desc: en ? 'Plan your monthly gold savings (DCA): calculate total grams, troy ounces, and matching 24K bullion bars (1g, 5g, 10g, 1oz) based on today’s live gold price.' : 'خطط لادخارك الشهري بالذهب: احسب إجمالي الغرامات والأونصات والسبائك المناسبة لميزانيتك الشهرية (1 غرام، 5 غرام، 10 غرام، أونصة) بناءً على سعر الذهب اليوم.',
         schema: [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: en ? 'Gold Monthly Savings (DCA) Calculator' : 'حاسبة الادخار الشهري بالذهب (DCA)', url: ctx.SITE + url(L, 'gold-dca-calculator'), applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: L }],
         faq: faqDca,
@@ -900,7 +900,7 @@ ${links('ar', '')}` });
 
   // ── من نحن / اتصل بنا / الخصوصية ───────────────────────
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'about', lastmod: '2026-12-22', crumbs: [['من نحن', '/about/']],
-    title: 'من نحن | معلوماتي — أسعار الذهب في الإمارات',
+    title: 'من نحن | أسعار الذهب في الإمارات',
     desc: 'تعرّف على موقع معلوماتي لأسعار الذهب في الإمارات: مصادر البيانات، طريقة حساب الأسعار، سياسة التحرير والتصحيح.',
     schema: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'من نحن', url: ctx.SITE + '/about/' }],
     body: `<div class="hero"><h1>من نحن</h1></div>
@@ -917,7 +917,7 @@ ${links('ar', '')}` });
 <p><strong>تنبيه:</strong> المعلومات في الموقع للاطلاع فقط ولا تمثّل نصيحة مالية أو استثمارية.</p></div></section>` });
 
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'contact', lastmod: '2026-11-01', crumbs: [['اتصل بنا', '/contact/']],
-    title: 'اتصل بنا | معلوماتي — أسعار الذهب في الإمارات',
+    title: 'اتصل بنا | أسعار الذهب في الإمارات',
     desc: 'تواصل مع فريق موقع معلوماتي لأسعار الذهب في الإمارات للاستفسارات والاقتراحات والإبلاغ عن الأخطاء.',
     schema: [{ '@context': 'https://schema.org', '@type': 'ContactPage', name: 'اتصل بنا', url: ctx.SITE + '/contact/' }],
     body: `<div class="hero"><h1>اتصل بنا</h1><p class="hero-sub">Contact us</p></div>
@@ -928,7 +928,7 @@ ${links('ar', '')}` });
 <p>For enquiries in English, email <a class="em-obf" data-u="zza570310" data-d="gmail.com" href="/contact/">zza570310 [at] gmail [dot] com</a>.</p></div></section>` });
 
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'privacy', lastmod: '2026-11-23', crumbs: [['سياسة الخصوصية', '/privacy/']],
-    title: 'سياسة الخصوصية | معلوماتي',
+    title: 'سياسة الخصوصية',
     desc: 'سياسة الخصوصية لموقع معلوماتي: البيانات التي نجمعها، ملفات تعريف الارتباط، إعلانات Google AdSense، وحقوقك.',
     body: `<div class="hero"><h1>سياسة الخصوصية</h1><p class="hero-sub">آخر تحديث: ${arDate(TODAY)}</p></div>
 <section class="card-section"><div class="prose">
@@ -948,7 +948,7 @@ ${links('ar', '')}` });
   // ── Trust pages for review: English about/contact/privacy/terms + Arabic terms (no ad units on these) ──
   const POLICY_EMAIL = '<a class="em-obf" data-u="zza570310" data-d="gmail.com" href="/contact/">zza570310 [at] gmail [dot] com</a>';
   out.push({ lang: 'en', fixed: true, noAds: true, slug: 'about', lastmod: TODAY, crumbs: [['About us', '/en/about/']],
-    title: 'About Maelumatii | Gold Prices, Tools and Guides',
+    title: 'About UAE Gold Prices | Tools and Guides',
     desc: 'Who runs Maelumatii, where the gold and exchange-rate data comes from, how prices are calculated, and how guides are sourced and corrected.',
     schema: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About Maelumatii', url: ctx.SITE + '/en/about/' }],
     body: `<div class="hero"><h1>About Maelumatii</h1><p class="hero-sub">An independent site for gold prices, calculators and plain-English guides</p></div>
@@ -966,7 +966,7 @@ ${links('ar', '')}` });
 
   // ── Methodology and corrections pages (linked from footer) ──
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'methodology', lastmod: TODAY, crumbs: [['المنهجية والمصادر', '/methodology/']],
-    title: 'المنهجية والمصادر | كيف نحسب أسعار الذهب في معلوماتي',
+    title: 'المنهجية والمصادر: كيف نحسب أسعار الذهب',
     desc: 'مصدر سعر الذهب العالمي، طريقة تحويله إلى العملات المحلية والعيارات، حدود الدقة، وكيف نتعامل مع المعلومات القانونية والضريبية في الأدلة.',
     schema: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'المنهجية والمصادر', url: ctx.SITE + '/methodology/' }],
     body: `<div class="hero"><h1>المنهجية والمصادر</h1><p class="hero-sub">كيف تُحسب الأرقام، ومن أين تأتي، وما الذي لا تعنيه</p></div>
@@ -989,7 +989,7 @@ ${links('ar', '')}` });
 <p>الإعلانات عبر Google AdSense تموّل الموقع ولا تؤثر في السعر المعروض. راجع أيضاً <a href="/about/">من نحن</a> و<a href="/corrections/">سياسة التصحيح</a>. للأسئلة عن المنهجية: <a class="em-obf" data-u="zza570310" data-d="gmail.com" href="/contact/">zza570310 [at] gmail [dot] com</a>.</p></div></section>` });
 
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'corrections', lastmod: TODAY, crumbs: [['سياسة التصحيح', '/corrections/']],
-    title: 'سياسة التصحيح وسجل التعديلات | معلوماتي',
+    title: 'سياسة التصحيح وسجل التعديلات',
     desc: 'كيف نصحح الأخطاء في الأسعار والأدلة، وكيف تبلغنا عن خطأ، وسجل بأهم التصحيحات المنشورة.',
     schema: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'سياسة التصحيح', url: ctx.SITE + '/corrections/' }],
     body: `<div class="hero"><h1>سياسة التصحيح</h1><p class="hero-sub">يراجع المحتوى فريق تحرير معلوماتي</p></div>
@@ -1007,7 +1007,7 @@ ${links('ar', '')}` });
 <li><strong>28 نوفمبر 2026:</strong> توحيد أساس مؤشر التغيّر على كل الصفحات (إغلاق آخر يوم مسجّل).</li></ul></div></section>` });
 
   out.push({ lang: 'en', fixed: true, noAds: true, slug: 'methodology', lastmod: TODAY, crumbs: [['Methodology and sources', '/en/methodology/']],
-    title: 'Methodology and Sources | How Maelumatii Calculates Gold Prices',
+    title: 'Methodology and Sources | How UAE Gold Prices Are Calculated',
     desc: 'Where the world gold price comes from, how it becomes local-currency karat prices, the limits of accuracy, and how legal and tax claims in guides are sourced.',
     schema: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Methodology and sources', url: ctx.SITE + '/en/methodology/' }],
     body: `<div class="hero"><h1>Methodology and sources</h1><p class="hero-sub">How the numbers are calculated, where they come from, and what they do not mean</p></div>
@@ -1030,7 +1030,7 @@ ${links('ar', '')}` });
 <p>Google AdSense funds the site and does not affect the price shown. See also <a href="/en/about/">About us</a> and the <a href="/en/corrections/">corrections policy</a>. Questions about methodology: <a class="em-obf" data-u="zza570310" data-d="gmail.com" href="/contact/">zza570310 [at] gmail [dot] com</a>.</p></div></section>` });
 
   out.push({ lang: 'en', fixed: true, noAds: true, slug: 'corrections', lastmod: TODAY, crumbs: [['Corrections policy', '/en/corrections/']],
-    title: 'Corrections Policy and Change Log | Maelumatii',
+    title: 'Corrections Policy and Change Log',
     desc: 'How Maelumatii corrects errors in prices and guides, how to report one, and a log of notable corrections.',
     schema: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Corrections policy', url: ctx.SITE + '/en/corrections/' }],
     body: `<div class="hero"><h1>Corrections policy</h1><p class="hero-sub">Content is reviewed by the Maelumatii editorial team</p></div>
@@ -1048,7 +1048,7 @@ ${links('ar', '')}` });
 <li><strong>28 Nov 2026:</strong> The change indicator now uses the same basis everywhere (last recorded daily close).</li></ul></div></section>` });
 
   out.push({ lang: 'en', fixed: true, noAds: true, slug: 'contact', lastmod: TODAY, crumbs: [['Contact', '/en/contact/']],
-    title: 'Contact Maelumatii | Questions and Corrections',
+    title: 'Contact UAE Gold Prices | Questions and Corrections',
     desc: 'Contact the Maelumatii team to report a wrong price or an out-of-date rule, ask a question about a calculator, or make a suggestion.',
     schema: [{ '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact Maelumatii', url: ctx.SITE + '/en/contact/' }],
     body: `<div class="hero"><h1>Contact us</h1><p class="hero-sub">Questions, suggestions and corrections are welcome</p></div>
@@ -1059,7 +1059,7 @@ ${links('ar', '')}` });
 <p>See also: <a href="/en/about/">About us</a> · <a href="/en/privacy/">Privacy policy</a> · <a href="/en/terms/">Terms of use</a>.</p></div></section>` });
 
   out.push({ lang: 'en', fixed: true, noAds: true, slug: 'privacy', lastmod: TODAY, crumbs: [['Privacy policy', '/en/privacy/']],
-    title: 'Privacy Policy | Maelumatii',
+    title: 'Privacy Policy',
     desc: 'How maelumatii.com handles visitor data: what we collect, cookies and Google AdSense advertising, third-party services and your choices.',
     body: `<div class="hero"><h1>Privacy policy</h1><p class="hero-sub">Last updated: ${TODAY}</p></div>
 <section class="card-section"><div class="prose">
@@ -1078,7 +1078,7 @@ ${links('ar', '')}` });
 <p>For privacy questions write to ${POLICY_EMAIL}.</p></div></section>` });
 
   out.push({ lang: 'en', fixed: true, noAds: true, slug: 'terms', lastmod: TODAY, crumbs: [['Terms of use', '/en/terms/']],
-    title: 'Terms of Use | Maelumatii',
+    title: 'Terms of Use',
     desc: 'Terms for using maelumatii.com: information only, no financial advice, accuracy of prices and guides, advertising, links and copyright.',
     body: `<div class="hero"><h1>Terms of use</h1><p class="hero-sub">Last updated: ${TODAY}</p></div>
 <section class="card-section"><div class="prose">
@@ -1097,7 +1097,7 @@ ${links('ar', '')}` });
 <p>We may update these terms and will change the date above when we do. Questions: ${POLICY_EMAIL}. See also the <a href="/en/privacy/">privacy policy</a>.</p></div></section>` });
 
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'terms', lastmod: TODAY, crumbs: [['الشروط والأحكام', '/terms/']],
-    title: 'الشروط والأحكام | معلوماتي',
+    title: 'الشروط والأحكام',
     desc: 'شروط استخدام موقع معلوماتي: المعلومات للاطلاع فقط، دقة الأسعار والأدلة، الإعلانات والروابط الخارجية وحقوق النشر.',
     body: `<div class="hero"><h1>الشروط والأحكام</h1><p class="hero-sub">آخر تحديث: ${arDate(TODAY)}</p></div>
 <section class="card-section"><div class="prose">
@@ -2697,7 +2697,7 @@ ${MSK.filter(([k2]) => k2 !== k).map(([, n2, s2]) => `<a class="link-card" href=
   // ── صفحات خاصة (خارج الـ sitemap) ─────────────────────
   // ── المقالات التعليمية ─────────────────────────────────
   out.push({ lang: 'ar', fixed: true, slug: 'articles',
-    title: 'مقالات الذهب: أدلة الشراء والادخار والزكاة | معلوماتي',
+    title: 'مقالات الذهب: أدلة الشراء والادخار والزكاة',
     desc: 'مقالات تعليمية مبسطة عن الذهب: كيف يُحسب السعر، الفرق بين العيارات، المصنعية، السبائك أم المشغولات، زكاة الذهب، ومتى تشتري.',
     crumbs: [['مقالات الذهب', '/articles/']],
     body: `<div class="hero"><h1>مقالات وأدلة الذهب</h1><p class="hero-sub">شروحات مبسطة تساعدك تشتري وتدخر في الذهب بفهم</p></div>
@@ -2723,7 +2723,7 @@ ${share('ar', `articles/${a.slug}`, a.h1)}`,
 
   // ── المقالات الإنجليزية (دليل لكل سوق كبير) ──────────────
   out.push({ lang: 'en', fixed: true, slug: 'articles',
-    title: 'Gold Guides: Karats, Prices and Buying Tips | Maelumatii',
+    title: 'Gold Guides: Karats, Prices and Buying Tips',
     desc: 'Plain-English gold guides: travel and customs rules, buying and investing, markets and history, plus 40 country guides.',
     crumbs: [['Gold articles', '/en/articles/']],
     body: `<div class="hero"><h1>Gold Guides & Articles</h1><p class="hero-sub">Plain-English guides to help you buy and save in gold with confidence</p></div>
@@ -2761,8 +2761,8 @@ ${share('en', `articles/${a.slug}`, a.h1)}`,
     const wFx = JSON.stringify({ AED: 3.6725, SAR: 3.75, QAR: 3.64, OMR: 0.3845, BHD: 0.376, JOD: 0.709, USD: 1, KWD: ctx.fx.KWD || 0.307, EGP: ctx.fx.EGP || 50, INR: ctx.fx.INR || 85, PKR: ctx.fx.PKR || 278, GBP: ctx.fx.GBP || 0.79, EUR: ctx.fx.EUR || 0.92, TRY: ctx.fx.TRY || 35 });
     const g24Init = ctx.g24 ? ctx.g24.toFixed(4) : '320';
     out.push({ lang: 'ar', fixed: true, raw: true, slug: 'widget', file: 'widget/index.html', noindex: true, noAds: true,
-      title: 'ويدجت أسعار الذهب — معلوماتي', desc: 'ويدجت مباشر لأسعار الذهب',
-      body: `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>ويدجت أسعار الذهب — معلوماتي</title>
+      title: 'ويدجت أسعار الذهب', desc: 'ويدجت مباشر لأسعار الذهب',
+      body: `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>ويدجت أسعار الذهب</title>
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('mael-theme')==='light'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
 <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#111319;color:#f3f4f6;padding:10px}
 body.lt{background:#f8fafc;color:#111827}.w{border:1px solid rgba(233,184,0,.35);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03)}body.lt .w{background:#fff}
@@ -2805,7 +2805,7 @@ Promise.all([fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'}).then
     const arOpts = ctx.markets.filter(m => m.slug === 'uae' || arSet.has(m.slug)).map(m => `<option value="${m.slug}">${m.ar} (${m.currency})</option>`).join('');
     const enOpts = ctx.markets.map(m => `<option value="${m.slug}">${m.en} (${m.currency})</option>`).join('');
     out.push({ lang: 'ar', slug: 'embed', alt: true, lastmod: TODAY, noAds: true,
-      title: 'تضمين ويدجت أسعار الذهب اليوم في موقعك | معلوماتي',
+      title: 'تضمين ويدجت أسعار الذهب اليوم في موقعك',
       desc: 'أضف ويدجت أسعار الذهب المباشرة عيار 24 و22 و21 و18 لأي دولة عربية أو عالمية إلى موقعك أو مدونتك بكود iframe مجاني وخفيف.',
       body: `<div class="hero"><h1>تضمين ويدجت أسعار الذهب في موقعك</h1><p class="hero-sub">احصل على كود مجاني وخفيف يعرض أسعار الذهب المباشرة محدثة تلقائياً في موقعك أو مدونتك</p></div>
 <section class="card-section"><div class="embed-grid">
@@ -2818,7 +2818,7 @@ Promise.all([fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'}).then
 <div><label style="font-size:.86rem;font-weight:700;color:var(--t2);display:block;margin-bottom:6px">معاينة مباشرة</label><iframe id="gw-prev" class="embed-frame" src="/widget/?country=uae&amp;lang=ar&amp;theme=dark" title="معاينة ويدجت أسعار الذهب" loading="lazy"></iframe></div>
 </div></section>` });
     out.push({ lang: 'en', slug: 'embed', alt: true, lastmod: TODAY, noAds: true,
-      title: 'Embed Live Gold Price Widget on Your Website | Maelumatii',
+      title: 'Embed Live Gold Price Widget on Your Website',
       desc: 'Add a lightweight live 24K, 22K, 21K and 18K gold ticker widget for UAE, Saudi Arabia, Egypt, India, USA and 40+ countries to your website for free.',
       body: `<div class="hero"><h1>Embed Live Gold Price Widget</h1><p class="hero-sub">Add an automatically updating gold price ticker for 40+ countries to your blog or website in seconds</p></div>
 <section class="card-section"><div class="embed-grid">

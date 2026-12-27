@@ -112,8 +112,8 @@ ${factRow(t('الترخيص', 'Licence'), `<a href="${LICENSE}" rel="noopener">C
     return {
       lang, slug: 'gold-history-data', alt: true, body,
       title: en
-        ? 'Gold Price History Dataset (JSON): Daily XAU Gram Price and FX | Maelumatii'
-        : 'بيانات تاريخ سعر الذهب (JSON): سعر الغرام وأسعار الصرف يومياً | معلوماتي',
+        ? 'Gold Price History Dataset (JSON): Daily XAU Gram Price and FX'
+        : 'بيانات تاريخ سعر الذهب (JSON): سعر الغرام وأسعار الصرف يومياً',
       desc: en
         ? `A free daily dataset: the XAU/USD gram price with same-date exchange rates for ${cur} currencies, as JSON under CC BY 4.0, with the fields, the limits and a ready citation.`
         : `مجموعة بيانات مجانية: سعر غرام الذهب بالدولار مع أسعار الصرف لنفس اليوم مقابل ${cur} عملة، بصيغة JSON وبترخيص CC BY 4.0، مع الحقول والحدود ونص اقتباس جاهز.`,

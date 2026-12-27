@@ -565,15 +565,15 @@ function layout(p, ctx) {
   const langHome = LANG_HOME[L] || '';
   const crumbs = [[en ? 'Home' : tr ? 'Ana sayfa' : L === 'hi' ? 'होम' : L === 'ur' ? 'ہوم' : L === 'id' ? 'Beranda' : L === 'bn' ? 'হোম' : L === 'tl' ? 'Home' : L === 'ms' ? 'Laman Utama' : 'الرئيسية', url(L, langHome)], ...(p.crumbs || [])];
   const schema = [
-    ...(p.slug === '' ? [{ '@context': 'https://schema.org', '@type': 'WebSite', name: en ? 'UAE Gold Prices' : 'أسعار الذهب في الإمارات', alternateName: ['ذهب الإمارات', 'UAE Gold Prices', 'معلوماتي', 'Maelumatii', 'maelumatii.com'], url: SITE + '/', inLanguage: L },
-      { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#organization', name: en ? 'UAE Gold Prices' : 'أسعار الذهب في الإمارات', alternateName: ['ذهب الإمارات', 'معلوماتي', 'Maelumatii'], url: SITE + '/',
+    ...(p.slug === '' ? [{ '@context': 'https://schema.org', '@type': 'WebSite', name: L === 'ar' ? 'أسعار الذهب في الإمارات' : 'UAE Gold Prices', alternateName: ['ذهب الإمارات', 'UAE Gold Prices', 'معلوماتي', 'Maelumatii', 'maelumatii.com'], url: SITE + '/', inLanguage: L },
+      { '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#organization', name: L === 'ar' ? 'أسعار الذهب في الإمارات' : 'UAE Gold Prices', alternateName: ['ذهب الإمارات', 'معلوماتي', 'Maelumatii'], url: SITE + '/',
         logo: { '@type': 'ImageObject', url: SITE + '/icons/icon-512x512.png', width: 512, height: 512 },
         sameAs: ['https://t.me/emaratijob', 'https://play.google.com/store/apps/details?id=com.goldprices.today'],
         publishingPrinciples: SITE + url(L, 'methodology'), correctionsPolicy: SITE + url(L, 'corrections'),
         contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: SITE + url(L, 'contact'), availableLanguage: ['ar', 'en'] } }] : []),
     { '@context': 'https://schema.org', '@type': 'WebPage', name: p.title, description: p.desc, url: self, inLanguage: L, dateModified: p.lastmod || TODAY,
-      isPartOf: { '@type': 'WebSite', name: en ? 'UAE Gold Prices' : 'أسعار الذهب في الإمارات', url: SITE + '/' },
-      publisher: { '@type': 'Organization', '@id': SITE + '/#organization', name: en ? 'UAE Gold Prices' : 'أسعار الذهب في الإمارات', url: SITE + '/', logo: SITE + '/icons/icon-512x512.png' } },
+      isPartOf: { '@type': 'WebSite', name: L === 'ar' ? 'أسعار الذهب في الإمارات' : 'UAE Gold Prices', url: SITE + '/' },
+      publisher: { '@type': 'Organization', '@id': SITE + '/#organization', name: L === 'ar' ? 'أسعار الذهب في الإمارات' : 'UAE Gold Prices', url: SITE + '/', logo: SITE + '/icons/icon-512x512.png' } },
     ...(crumbs.length > 1 ? [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: crumbs.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }] : []),
     ...(p.faq ? [{ '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -701,7 +701,7 @@ function layout(p, ctx) {
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="${tr ? 'tr_TR' : L === 'hi' ? 'hi_IN' : L === 'ur' ? 'ur_PK' : L === 'id' ? 'id_ID' : L === 'bn' ? 'bn_BD' : L === 'tl' ? 'tl_PH' : L === 'ms' ? 'ms_MY' : L === 'fr' ? 'fr_FR' : L === 'pt' ? 'pt_BR' : L === 'ja' ? 'ja_JP' : L === 'ko' ? 'ko_KR' : en ? 'en_AE' : 'ar_AE'}" />
-  <meta property="og:site_name" content="${tr ? 'Maelumatii — Altın Fiyatları' : en ? 'UAE Gold Prices' : L === 'fr' ? "Maelumatii — Cours de l'or" : L === 'pt' ? 'Maelumatii — Cotação do ouro' : L === 'ja' ? 'Maelumatii — 今日の金価格' : L === 'ko' ? 'Maelumatii — 오늘의 금시세' : 'أسعار الذهب في الإمارات'}" />
+  <meta property="og:site_name" content="${L === 'ar' ? 'أسعار الذهب في الإمارات' : 'UAE Gold Prices'}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="${SITE}/icons/og-image-v2.png" />
   <link rel="manifest" href="/manifest.json" />

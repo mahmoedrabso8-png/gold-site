@@ -78,9 +78,9 @@ ${links(L, 'gold-coin-price')}`,
       title: en ? 'Gold Rate Today in Abu Dhabi, Sharjah, Dubai & Ajman' : 'سعر الذهب اليوم في أبوظبي والشارقة ودبي وعجمان',
       ...liveDesc(L,
         en ? 'Gold rate in Abu Dhabi, Sharjah, Dubai and Ajman, {d}: 24K AED {s24}, 22K {s22}, 21K {s21}, 18K {s18} per gram, and each gold souk.'
-          : 'سعر الذهب اليوم في أبوظبي والشارقة ودبي وعجمان {d}: عيار 24 بـ {s24} درهم، عيار 22 بـ {s22}، عيار 21 بـ {s21}، عيار 18 بـ {s18}، وسوق الذهب في كل إمارة.',
+          : 'سعر الذهب اليوم في أبوظبي والشارقة ودبي وعجمان {d}: عيار 24 بـ {s24} درهم، عيار 22 بـ {s22}، عيار 21 بـ {s21}، عيار 18 بـ {s18}.',
         en ? 'Gold rate in Abu Dhabi, Sharjah, Dubai and Ajman, {d}: raw 24K AED {r24}, 22K {r22}, 21K {r21} per gram, and each gold souk.'
-          : 'سعر الذهب اليوم في أبوظبي والشارقة ودبي وعجمان {d}: الخام عيار 24 بـ {r24} درهم، عيار 22 بـ {r22}، عيار 21 بـ {r21}، وسوق الذهب في كل إمارة.',
+          : 'سعر الذهب اليوم في أبوظبي والشارقة ودبي وعجمان {d}: الخام عيار 24 بـ {r24} درهم، عيار 22 بـ {r22}، عيار 21 بـ {r21}.',
         en ? 'Gold rate per gram in Abu Dhabi, Sharjah, Dubai and Ajman, why it is the same everywhere, and where to buy.' : 'سعر غرام الذهب في أبوظبي والشارقة ودبي وعجمان، ولماذا هو واحد، وأين تشتري.'),
       body: `${hero(en ? 'Gold Rate Today in Abu Dhabi, Sharjah, Dubai and Ajman' : 'سعر الذهب اليوم في أبوظبي والشارقة ودبي وعجمان', dayMove(L, en ? 22 : 21) || (en ? 'One reference price for every emirate, in AED per gram' : 'سعر مرجعي واحد لكل الإمارات، بالدرهم للغرام'), L)}
 ${errBox}${karatCards(L)}
