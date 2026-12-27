@@ -1443,7 +1443,7 @@
   "id": "noon-deal-2026-12-27",
   "store": "noon",
   "template": "T6",
-  "status": "queued",
+  "status": "sent",
   "text": "🟡 نون السعودية | eufy X10 Pro Omni by Anker Robot Vacuum and Mop with Self-Emptying…\nالسعر على صفحة نون: 1,599 ر.س بدل 4,999 ر.س (خصم 68%)\nالبائع: AnkerDirect SA (بيع عبر نون، وليس نون نفسها)\n🔗 https://www.noon.com/saudi-en/eufy-x10-pro-omni-by-anker-robot-vacuum-and-mop-with-self-emptying-station-dual-mops-with-12mm-auto-lift-ai-obstacle-avoidance-self-refilling-auto-mop-washing-and-drying-black-20-w-t2351-black/N70053098V/p/\n⏳ قرأناه من صفحة نون في 27 ديسمبر في 12:16 م، وصلاحيته المعلنة في بيانات الصفحة حتى 28 ديسمبر في 02:59 ص.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
   "link": "https://www.noon.com/saudi-en/eufy-x10-pro-omni-by-anker-robot-vacuum-and-mop-with-self-emptying-station-dual-mops-with-12mm-auto-lift-ai-obstacle-avoidance-self-refilling-auto-mop-washing-and-drying-black-20-w-t2351-black/N70053098V/p/",
   "send_at": "2026-12-27T14:00:00.000Z",
@@ -1461,7 +1461,9 @@
    "read_at": "2026-12-27T09:16:15.090Z"
   },
   "approved_at": "2026-12-27T09:16:00.000Z",
-  "approved_by": "Main on 27 Dec 2026: \"موافق على الكارت زي ما هو. انشره 14:00Z.\""
+  "approved_by": "Main on 27 Dec 2026: \"موافق على الكارت زي ما هو. انشره 14:00Z.\"",
+  "sent_at": "2026-12-27T14:21:21.252Z",
+  "message_id": 594
  },
  {
   "id": "tip-2026-12-27-19",
