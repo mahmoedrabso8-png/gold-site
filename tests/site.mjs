@@ -41,7 +41,7 @@ function checkPrices(u, h) {
 // ── Pages ──
 const titles = new Map(), descs = new Map(), alts = new Map(), GONE = /\/(saudi|kuwait|qatar|oman|bahrain|egypt|india|pakistan|turkey|usa|uk|dollar|tr|hi|ur|id|bn|tl|ms|de|es|fr|pt|ja|ko)\//;
 for (const [u, h] of byUrl) {
-  if (/NaN|undefined|\[object|\$\{/.test(h.replace(/<script[\s\S]*?<\/script>/g, ''))) fail(u, 'a broken value in the page');
+  if (/NaN|undefined|\[object|\$\{/.test(h.replace(/<(script|style)[\s\S]*?<\/\1>/g, ''))) fail(u, 'a broken value in the page');
   for (const m of h.matchAll(/<a [^>]*href="([^"]+)"/g)) {
     const href = m[1].replace(/&amp;/g, '&'); if (/^(https?:|mailto:|#)/.test(href) && !href.startsWith(SITE)) continue;
     const p = href.replace(SITE, '').split(/[?#]/)[0] || '/';

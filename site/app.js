@@ -62,6 +62,7 @@
   let drawn = '';
   function invoice() {
     if (!q) return;
+    for (const r of [q.r, q.mr]) r.style.setProperty('--v', r.value / r.max * 100 + '%');
     const g = Math.min(read(q.g), 100000), m = Math.max(0, read(q.m) || 0), k = q.k(), v = q.v(), p = gram(k), ok = g > 0 && p > 0;
     const gold = p * g, make = m * g, vat = (gold + make) * v / 100;
     const n = $('#q-gold-n'); if (ok && n) n.textContent = `${f(g, g % 1 ? 2 : 0)} ${T('غرام', 'g')} × ${f(p)}`;

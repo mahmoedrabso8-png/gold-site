@@ -5,7 +5,6 @@ import { dgjgPack } from '../dgjg-move.mjs';
 export const NAME = { ar: 'أسعار الذهب في الإمارات', en: 'UAE Gold Prices' };
 const ORG = SITE + '/#organization';
 const SOCIAL = ['https://t.me/emaratijob', 'https://play.google.com/store/apps/details?id=com.goldprices.today'];
-export const FONTS = ['readex-arabic.v1.woff2', 'readex-latin.v1.woff2'];
 
 // The mark: the same gold bar as on the home page.
 export const MARK = '<svg class="mark" viewBox="0 0 48 34" aria-hidden="true"><path d="M2 22 14 6h32L34 22Z" fill="#f6cd6a"/><path d="M2 22h32v8H2Z" fill="#b57b17"/><path d="M34 22 46 6v8L34 30Z" fill="#855508"/><path d="M10 19 17.5 9h21L31 19Z" fill="none" stroke="#b57b17" stroke-width="1.4"/></svg>';
@@ -82,8 +81,7 @@ ${alternates(p).map(([h, u]) => `<link rel="alternate" hreflang="${h}" href="${S
 <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" href="/icons/icon-96x96.png" type="image/png" />
-${(en ? FONTS.slice(1) : FONTS).map(f => `<link rel="preload" href="/fonts/${f}" as="font" type="font/woff2" crossorigin />`).join('\n')}
-<style>${ctx.css}</style>
+<style>${(en ? '' : ctx.fonts.arabic) + ctx.fonts.latin + ctx.css}</style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1982414703735990" data-overlays="bottom" crossorigin="anonymous"></script>
 ${schema(p, ctx)}
 ${ctx.analytics}
