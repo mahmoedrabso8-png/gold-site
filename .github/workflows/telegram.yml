@@ -9,6 +9,13 @@ on:
     - cron: '55 1,5,9,13,17,21 * * *'
     - cron: '25 2,6,10,14,18,22 * * *'
   workflow_dispatch:
+    inputs:
+      delete_message_id:
+        # 27 Dec 2026: the channel owner's delete path. Used once to remove the seven-country card
+        # (8063) when the channel became UAE gold only. With this input set the run deletes that
+        # message and posts nothing.
+        description: 'Optional: delete this message id from the channel instead of posting'
+        required: false
 permissions:
   contents: write   # the posted-today record is committed with each post
 # تشغيل واحد في المرة: الحارس يقرأ السجل من نسخة التشغيل عند بدايته، فلو بدأ تشغيلان معًا
@@ -34,7 +41,19 @@ jobs:
           node tests/telegram-quote.mjs
           node tests/telegram-weekend.mjs
           node tests/telegram-zone-label.mjs
+      - name: Delete a message from the channel
+        if: inputs.delete_message_id != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          INPUT_ID: ${{ inputs.delete_message_id }}
+        run: |
+          set -uo pipefail
+          r=$(curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/deleteMessage" \
+            -H 'content-type: application/json' \
+            -d "{\"chat_id\":\"@emaratijob\",\"message_id\":${INPUT_ID}}")
+          echo "$r" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{let j={};try{j=JSON.parse(s)}catch(e){console.log('unparseable answer');process.exit(1)}console.log('deleted='+j.ok+(j.description?' description='+j.description:'')+(j.result===true?' result=true':''));if(!j.ok)process.exit(1)})"
       - name: Post to Telegram
+        if: inputs.delete_message_id == ''
         run: node telegram.mjs
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
