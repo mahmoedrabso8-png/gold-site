@@ -3,8 +3,9 @@
 // Rule: this layer may only improve the page. Any failure returns the built page untouched.
 import { AED, TROY, cellText, fillDesc } from '../edge-core.mjs';
 import { goldQuote, shopPrice } from '../edge-quotes.mjs';
-import { priceLabel, priceState } from '../price-state.mjs';
-import { dgjgCell, dgjgChange, dgjgDay, dgjgPrev, dgjgSentence, dgjgSlotOf, dgjgState, dgjgUnpack } from '../dgjg-move.mjs';
+import { priceState } from '../price-state.mjs';
+import { rawNote, shopNote } from '../site/wording.mjs';
+import { dgjgCell, dgjgChange, dgjgDay, dgjgPrev, dgjgSentence, dgjgSlotOf, dgjgUnpack } from '../dgjg-move.mjs';
 
 const safe = fn => ({ element(el) { try { fn(el); } catch { /* keep the built value */ } } });
 
@@ -28,7 +29,6 @@ export async function onRequest(context) {
 
   const lang = url.pathname.startsWith('/en/') ? 'en' : 'ar';
   const karats = shop && shop.karats, readMs = shop ? Date.parse(shop.readAt) : NaN, now = Date.now();
-  const time = new Date(at).toLocaleString(lang === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short', timeZone: 'Asia/Dubai' });
   const live = JSON.stringify({ g24: +g24.toFixed(4), usd: quote.price, at: quote.updatedAt, sourceAt: quote.updatedAt, fetchedAt: new Date().toISOString(), storedAt: null });
   let desc = null, prev = null, slotDay = null;
 
@@ -39,15 +39,7 @@ export async function onRequest(context) {
     }))
     .on('meta[property="og:description"]', safe(el => { if (desc) el.setAttribute('content', desc); }))
     .on('span[data-p]', safe(el => { const t = cellText(n => el.getAttribute(n), g24); if (t) el.setInnerContent(t); }))
-    .on('span[data-upd]', safe(el => el.setInnerContent(time)))
-    .on('[data-price-state]', safe(el => { el.setAttribute('data-price-state', state.state); el.setInnerContent(priceLabel(state.state, lang, quote.updatedAt, 'Asia/Dubai')); }))
-    .on('span[data-chg][data-base]', safe(el => {
-      const base = Number(el.getAttribute('data-base'));
-      if (!(base > 0)) return;
-      const pct = (g24 / base - 1) * 100, dir = pct > 0.005 ? 'up' : pct < -0.005 ? 'dn' : 'fl';
-      el.setAttribute('class', 'chg ' + dir);
-      el.setInnerContent(`${dir === 'up' ? '▲' : dir === 'dn' ? '▼' : '●'} ${Math.abs(pct).toFixed(2)}% · ${el.getAttribute('data-base-day') || '—'}`);
-    }))
+    .on('[data-price-state]', safe(el => { el.setAttribute('data-price-state', state.state); el.setInnerContent(rawNote(lang, state.state, at, now)); }))
     .on('body', { element(el) {
       // The archived closes travel on <body>, ahead of everything that is compared with them.
       try { prev = dgjgPrev(dgjgUnpack(el.getAttribute('data-dgjg-days')), now); } catch { /* no comparison */ }
@@ -57,7 +49,6 @@ export async function onRequest(context) {
     const ratio = karats[24] / g24, shopState = ratio >= 1.015 && ratio <= 1.035 ? 'live' : 'delayed';
     rewriter
       .on('[data-retail-cell]', safe(el => { const t = dgjgCell(n => el.getAttribute(n), karats); if (t) el.setInnerContent(t); }))
-      .on('[data-retail-k]', safe(el => { const v = Number(karats[el.getAttribute('data-retail-k')]); if (v > 0) el.setInnerContent(v.toFixed(2)); }))
       .on('#uae-quick-calc', safe(el => el.setAttribute('data-dgjg', JSON.stringify(karats))))
       .on('[data-k-chg]', safe(el => { const c = dgjgChange(karats, prev, el.getAttribute('data-k-chg')); if (c) { el.setAttribute('class', 'k-chg ' + c.dir); el.setInnerContent(c.text); } }))
       .on('[data-day-move]', safe(el => { const t = dgjgSentence(lang, karats, prev, now, el.getAttribute('data-day-move')); if (t) el.setInnerContent(t); }))
@@ -67,17 +58,13 @@ export async function onRequest(context) {
         if (v > 0 && slotDay === dgjgDay(readMs) && el.getAttribute('data-slot') === dgjgSlotOf(readMs)) el.setInnerContent(v.toFixed(2));
       }))
       .on('[data-retail]', safe(el => { el.setAttribute('data-state', shopState); el.setAttribute('data-read-at', shop.readAt); }))
-      .on('[data-retail-state]', safe(el => el.setInnerContent(dgjgState(lang, shopState, readMs))))
-      .on('[data-retail-band]', safe(el => {
-        const p = ((ratio - 1) * 100).toFixed(2);
-        el.setInnerContent(lang === 'en' ? `Retail 24K vs raw spot: ${p}% (expected 1.5%–3.5%)` : `فارق التجزئة عن سعر الذهب الخام: ${p}% (المتوقع 1.5%–3.5%)`);
-      }));
+      .on('[data-retail-state]', safe(el => el.setInnerContent(shopNote(lang, shopState, readMs, now))));
   } else {
     // No answer from the source: the built price stays, and a reading older than an hour is not called current.
     let builtRead = NaN;
     rewriter
       .on('[data-retail]', safe(el => { builtRead = Date.parse(el.getAttribute('data-read-at')); if (now - builtRead > 3600000) el.setAttribute('data-state', 'stale'); }))
-      .on('[data-retail-state]', safe(el => { if (now - builtRead > 3600000) el.setInnerContent(dgjgState(lang, 'stale', builtRead)); }));
+      .on('[data-retail-state]', safe(el => { if (now - builtRead > 3600000) el.setInnerContent(shopNote(lang, 'stale', builtRead, now)); }));
   }
 
   const out = new Response(page.body, page);
