@@ -624,7 +624,7 @@
    "key": "2026-12-27:14:00",
    "day": "2026-12-27",
    "slot": "2026-12-27T14:00:00.000Z",
-   "at": "2026-12-27T16:44:31.874Z",
+   "at": "2026-12-27T17:00:32.971Z",
    "status": "skipped",
    "reason": "closed day: 2026-12-27:06:00 already posted (message 8065), one card per closed day"
   }
