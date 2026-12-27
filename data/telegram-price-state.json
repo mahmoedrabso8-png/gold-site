@@ -611,6 +611,22 @@
     "status": "confirmed",
     "checked_at": "2026-12-27T08:15:39.618Z"
    }
+  },
+  {
+   "key": "2026-12-27:10:00",
+   "day": "2026-12-27",
+   "slot": "2026-12-27T10:00:00.000Z",
+   "status": "skipped",
+   "reason": "superseded by 14:00",
+   "at": "2026-12-27T14:26:36.319Z"
+  },
+  {
+   "key": "2026-12-27:14:00",
+   "day": "2026-12-27",
+   "slot": "2026-12-27T14:00:00.000Z",
+   "at": "2026-12-27T14:26:36.319Z",
+   "status": "skipped",
+   "reason": "closed day: 2026-12-27:06:00 already posted (message 8065), one card per closed day"
   }
  ],
  "channelHolds": [
