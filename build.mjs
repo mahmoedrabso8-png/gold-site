@@ -46,6 +46,8 @@ const hist = await recordDgjg(fresh ? retail : null), days = dgjgDays(hist);
 const shop = retail ? Object.fromEntries(KS.map(k => [k, Number(retail.karats[k])])) : null;
 const before = dgjgPrev(days, now);
 
+// The two text fonts travel inside the page: the first paint already has them, so nothing moves when a font arrives.
+const face = async (name, range) => `@font-face{font-family:"Readex Pro";src:url(data:font/woff2;base64,${await fs.readFile(`site/fonts/ui-${name}.v1.woff2`, 'base64')}) format("woff2");font-weight:400 650;unicode-range:${range}}`;
 const ctx = {
   now, today, price, g24: price.g24, ag, fx, shop, shopAt: retail && retail.readAt,
   shopState: !fresh ? 'stale' : retailBand(shop[24], price.g24).inBand ? 'live' : 'delayed',
@@ -53,6 +55,7 @@ const ctx = {
   yesterday: before ? { day: before.day, k: before.karats } : null,
   year: world.rows.map(r => ({ day: r.day, v: r.usdGram * AED })),
   dayPages: daily.filter(d => d.n >= 3 && d.day < today),
+  fonts: { arabic: await face('arabic', 'U+060C-0671,U+200C-200F'), latin: await face('latin', 'U+0020-00FF,U+2013-2026,U+2212') },
   css: (await read('site/style.css')).split('\n').map(l => l.trim()).join(''),
   analytics: (await read('analytics-tag.html')).trim()
 };
@@ -72,7 +75,6 @@ for (const p of pages) await write(p.file || path.join(url(p.lang, p.slug), 'ind
 // ── Files ──
 await write('assets/app.js', appJs);
 for (const f of ['ads.txt', 'app-ads.txt', '_headers', 'sw.js', 'manifest.json', 'favicon.ico']) await copy(f, f);
-for (const f of await fs.readdir('site/fonts')) await copy('site/fonts/' + f, 'fonts/' + f);
 for (const f of await fs.readdir('site/icons')) await copy('site/icons/' + f, 'icons/' + f);
 await write('_redirects', (await read('_redirects')).trimEnd() + '\n\n# Pages removed on 27 December 2026 that have a close equivalent (site/redirects.mjs)\n' + redirectRules().map(([a, b]) => `${a} ${b} 301`).join('\n') + '\n');
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
