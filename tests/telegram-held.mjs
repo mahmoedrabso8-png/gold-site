@@ -24,8 +24,8 @@ try {
     assert.equal(r.status,0,r.stderr); return r.stdout;
   };
   writeFileSync(state, '{"posts":[]}');
-  assert.match(run('hold'), /^held 2026-12-12:16:03: channel check:/m);
-  assert.match(run('hold'), /^still held 2026-12-12:16:03:/m);
+  assert.match(run('hold'), /^held 2026-12-12:18:00: channel check:/m);
+  assert.match(run('hold'), /^still held 2026-12-12:18:00:/m);
   let data = JSON.parse(readFileSync(state));
   assert.equal(data.channelHolds.length,1);
   assert.equal(data.posts.at(-1).status,'held');

@@ -46,12 +46,16 @@ jobs:
             echo "already=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Post digest to @emaratijob
-        if: steps.state.outputs.already != 'true' || github.event.inputs.delete_message_id != ''
-        run: node jobs-digest.mjs
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          DELETE_MESSAGE_ID: ${{ github.event.inputs.delete_message_id }}
+      # 27 Dec 2026: posting to @emaratijob is switched off while the channel becomes UAE gold
+      # prices only. The step is commented out, not deleted, and the workflow keeps running: the
+      # schedule, the state gate and the state commit all still work, so turning it back on is
+      # restoring these lines. The digest itself is unaffected, it is built from gulf-jobs.pages.dev.
+      # - name: Post digest to @emaratijob
+      #   if: steps.state.outputs.already != 'true' || github.event.inputs.delete_message_id != ''
+      #   run: node jobs-digest.mjs
+      #   env:
+      #     TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      #     DELETE_MESSAGE_ID: ${{ github.event.inputs.delete_message_id }}
 
       - name: Commit digest state
         # always(): a post that failed half way must still commit the parts it sent, or the next run

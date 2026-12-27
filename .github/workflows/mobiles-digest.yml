@@ -29,12 +29,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Post daily mobile drops & tools digest to Telegram
-        run: node mobiles-digest.mjs
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          EDIT_MESSAGE_ID: ${{ inputs.edit_message_id }}
-          EDIT_TEXT_FILE: ${{ inputs.edit_text_file }}
+      # 27 Dec 2026: posting to @emaratijob is switched off while the channel becomes UAE gold
+      # prices only. The step is commented out, not deleted, and the workflow keeps running, so
+      # turning it back on is restoring these lines.
+      # - name: Post daily mobile drops & tools digest to Telegram
+      #   run: node mobiles-digest.mjs
+      #   env:
+      #     TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      #     EDIT_MESSAGE_ID: ${{ inputs.edit_message_id }}
+      #     EDIT_TEXT_FILE: ${{ inputs.edit_text_file }}
       - name: Commit digest state
         run: |
           git config user.name "gold-site-bot"
