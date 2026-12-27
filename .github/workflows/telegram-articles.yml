@@ -19,11 +19,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Post next article
-        run: node telegram-articles.mjs
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      # 27 Dec 2026: the cron alone was not enough. An external guard dispatched this workflow at
+      # 08:39Z (run 342) because it saw the last article 5.4 hours old, and workflow_dispatch skips
+      # the schedule. So the posting step itself is off: no dispatch, from a guard or from a person,
+      # can put an article on the channel now. The workflow still runs and the state step still
+      # works. To turn articles back on, restore these five lines and the cron above.
+      # - name: Post next article
+      #   run: node telegram-articles.mjs
+      #   env:
+      #     TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      #     TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - name: Save state
         run: |
           if git diff --quiet data/telegram-articles-state.json; then exit 0; fi
