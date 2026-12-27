@@ -1373,19 +1373,6 @@
   "skip_reason": "Its 11:00 Riyadh slot passed with no run, and the price card owns the 13:00 slot: ksa-deals.mjs posts the daily price card and returns before the queue, so the tip never got a turn. Left queued it would be the oldest due card and would take the 17:00 Riyadh slot from noon-deal-2026-12-26, pushing a tip written for 11:00 ahead of a card written for its own slot - the same logic applied to the 24 Dec card. Cause is code ordering, not a bad card."
  },
  {
-  "id": "tip-2026-12-26-19",
-  "store": "tip",
-  "template": "T4",
-  "link": null,
-  "text": "💡 التغليف\nلو هتشتري سبيكة، اطلب العلبة والشهادة معاها. بيسهلوا البيع بعدين وبيقللوا الأسئلة على القطعة.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
-  "send_at": "2026-12-26T19:00:00+03:00",
-  "expire_at": "2026-12-27T23:59:00+03:00",
-  "status": "sent",
-  "produced_by": "ksa-deals-daily",
-  "sent_at": "2026-12-26T16:09:43.155Z",
-  "message_id": 591
- },
- {
   "id": "noon-deal-2026-12-26",
   "store": "noon",
   "template": "T6",
@@ -1412,6 +1399,19 @@
   "message_id": 590
  },
  {
+  "id": "tip-2026-12-26-19",
+  "store": "tip",
+  "template": "T4",
+  "link": null,
+  "text": "💡 التغليف\nلو هتشتري سبيكة، اطلب العلبة والشهادة معاها. بيسهلوا البيع بعدين وبيقللوا الأسئلة على القطعة.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "send_at": "2026-12-26T19:00:00+03:00",
+  "expire_at": "2026-12-27T23:59:00+03:00",
+  "status": "sent",
+  "produced_by": "ksa-deals-daily",
+  "sent_at": "2026-12-26T16:09:43.155Z",
+  "message_id": 591
+ },
+ {
   "id": "price-2026-12-26",
   "store": "price",
   "template": "T5",
@@ -1425,5 +1425,27 @@
    "22": 401.89,
    "24": 438.42
   }
+ },
+ {
+  "id": "tip-2026-12-27-11",
+  "store": "tip",
+  "template": "T4",
+  "link": null,
+  "text": "💡 رقم الموديل\nقبل ما تدفع، طابق رقم الموديل المكتوب في صفحة المتجر مع رقم الموديل على موقع الشركة المصنّعة، عشان تتأكد إنه نفس الإصدار اللي بتدور عليه.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "send_at": "2026-12-27T11:00:00+03:00",
+  "expire_at": "2026-12-28T23:59:00+03:00",
+  "status": "queued",
+  "produced_by": "ksa-deals-daily"
+ },
+ {
+  "id": "tip-2026-12-27-19",
+  "store": "tip",
+  "template": "T4",
+  "link": null,
+  "text": "💡 احفظ إثبات الشراء\nخد لقطة شاشة لصفحة العرض وسعرها يوم الشراء، واحفظ رقم الطلب ورسالة التأكيد. لو حصل خلاف على السعر أو المواصفات، ده اللي هتحتاجه.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "send_at": "2026-12-27T19:00:00+03:00",
+  "expire_at": "2026-12-28T23:59:00+03:00",
+  "status": "queued",
+  "produced_by": "ksa-deals-daily"
  }
 ]
