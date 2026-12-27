@@ -573,6 +573,20 @@
    "at": "2026-12-26T20:00:25.079Z",
    "status": "skipped",
    "reason": "closed day: 2026-12-26:10:03 already posted (message 8057), one card per closed day"
+  },
+  {
+   "key": "2026-12-27:04:03",
+   "day": "2026-12-27",
+   "slot": "2026-12-27T04:03:00.000Z",
+   "at": "2026-12-27T06:24:05.000Z",
+   "message_id": 8063,
+   "label": "وقت النشر: 9:24 ص",
+   "quote_at": "2026-12-25T22:00:00.089Z",
+   "quote_label": "آخر إغلاق · السوق العالمي مغلق في عطلة الأسبوع",
+   "visibility": {
+    "status": "confirmed",
+    "checked_at": "2026-12-27T06:24:05.810Z"
+   }
   }
  ],
  "channelHolds": [
