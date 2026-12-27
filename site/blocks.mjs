@@ -12,20 +12,20 @@ export function makeBlocks(ctx, ui) {
 
   const invoice = (L, { k = 21, g = 10, mc = 10, h = true } = {}) => {
     const row = (id, t, v, cls = '') => `<tr${cls ? ` class="${cls}"` : ''}><th scope="row">${t}</th><td id="${id}">${v}</td></tr>`;
-    return `<section class="scale" id="uae-quick-calc"><h2 class="google-anno-skip">${h ? T(L, 'كم ستدفع في المحل؟', 'What will you pay in the shop?') : T(L, 'أدخل أرقام المحل', 'Enter the shop’s numbers')}</h2>
+    return `<section class="scale google-anno-skip" id="uae-quick-calc"><h2 class="google-anno-skip">${h ? T(L, 'كم ستدفع في المحل؟', 'What will you pay in the shop?') : T(L, 'أدخل أرقام المحل', 'Enter the shop’s numbers')}</h2>
 <p>${T(L, 'غيّر الوزن وشاهد حجم القطعة بجانب عملة الدرهم.', 'Change the weight and see the size of the piece beside a one-dirham coin.')}</p>
-<div class="piece" id="q-piece">${pieceSvg(g, k, pieceLabel(L, g, k))}</div>
-<div class="scale-form"><fieldset><legend>${T(L, 'العيار', 'Karat')}</legend><div class="pick">${KS.map(x => `<label><input type="radio" name="q-k" value="${x}"${x === k ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset>
-<fieldset><label class="lab" for="q-g">${T(L, 'الوزن بالغرام', 'Weight in grams')}</label><div class="grams"><input type="range" id="q-r" min="0" max="100" value="${Math.round(Math.log10(g) / 3 * 100)}" aria-label="${T(L, 'الوزن', 'Weight')}"><span class="numf"><input id="q-g" inputmode="decimal" value="${g}" autocomplete="off"></span></div></fieldset>
-<fieldset><label class="lab" for="q-m">${T(L, 'المصنعية بالدرهم لكل غرام', 'Making charge, dirhams per gram')}</label><div class="grams"><input type="range" id="q-mr" min="0" max="60" value="${mc}" aria-label="${T(L, 'المصنعية', 'Making charge')}"><span class="numf"><input id="q-m" inputmode="decimal" value="${mc}" autocomplete="off"></span></div></fieldset>
-<fieldset><legend>${T(L, 'الضريبة', 'VAT')}</legend><div class="pick"><label><input type="radio" name="q-v" value="5" checked><span>${T(L, '5% للمشغولات', '5% for jewellery')}</span></label><label><input type="radio" name="q-v" value="0"><span>${T(L, '0% لسبائك 24', '0% for 24K bars')}</span></label></div></fieldset></div></section>
+<div class="scale-form"><div class="piece" id="q-piece">${pieceSvg(g, k, pieceLabel(L, g, k))}</div>
+<fieldset><legend>${T(L, 'العيار', 'Karat')}</legend><div class="pick">${KS.map(x => `<label><input type="radio" name="q-k" value="${x}"${x === k ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset>
+<fieldset><label class="lab" for="q-g">${T(L, 'الوزن بالغرام', 'Weight in grams')}</label><div class="grams"><input type="range" id="q-r" min="0" max="100" value="${Math.round(Math.log10(g) / 3 * 100)}" style="--v:${Math.round(Math.log10(g) / 3 * 100)}%" aria-label="${T(L, 'الوزن', 'Weight')}"><span class="numf"><input id="q-g" inputmode="decimal" value="${g}" autocomplete="off"></span></div></fieldset>
+<fieldset><label class="lab" for="q-m">${T(L, 'المصنعية بالدرهم لكل غرام', 'Making charge, dirhams per gram')}</label><div class="grams"><input type="range" id="q-mr" min="0" max="60" value="${mc}" style="--v:${Math.round(mc / 60 * 100)}%" aria-label="${T(L, 'المصنعية', 'Making charge')}"><span class="numf"><input id="q-m" inputmode="decimal" value="${mc}" autocomplete="off"></span></div></fieldset>
+<fieldset><legend>${T(L, 'الضريبة', 'VAT')}</legend><div class="pick"><label><input type="radio" name="q-v" value="5" checked><span>${T(L, '5% للمشغولات', '5% for jewellery')}</span></label><label><input type="radio" name="q-v" value="0"><span>${T(L, '0% لسبائك 24', '0% for 24K bars')}</span></label></div></fieldset></div>
 <div class="bill google-anno-skip"><table><caption class="vh">${T(L, 'الفاتورة التقديرية', 'Estimated invoice')}</caption><tbody>
 ${row('q-gold', `${T(L, 'الذهب', 'Gold')}<small id="q-gold-n">${fmt(g, 0)} ${T(L, 'غرام', 'g')} × ${retail(k)}</small>`, retail(k, g))}
 ${row('q-make', T(L, 'المصنعية', 'Making charge'), fmt(mc * g))}
 ${row('q-vat', T(L, 'ضريبة القيمة المضافة', 'VAT'), retail(k, g, { mc, pct: -95 }))}
 ${row('q-total', T(L, 'الإجمالي بالدرهم', 'Total in dirhams'), retail(k, g, { mc, pct: 5 }), 'total')}
 ${row('q-per', T(L, 'الغرام عليك بـ', 'Cost per gram'), retail(k, 1, { mc, pct: 5 }))}
-</tbody></table><p>${T(L, 'السعر من مجموعة دبي للذهب (DGJG). رقم المصنعية مثال، فاكتب رقم المحل. نسبة الصفر للذهب بنقاء 99% فأكثر المتداول كسبائك.', 'The gram price comes from the Dubai Jewellery Group (DGJG). The making charge is an example, so type the shop’s. The zero rate is for gold of 99% purity or more traded as bullion.')}</p></div>`;
+</tbody></table><p>${T(L, 'السعر من مجموعة دبي للذهب (DGJG). رقم المصنعية مثال، فاكتب رقم المحل. نسبة الصفر للذهب بنقاء 99% فأكثر المتداول كسبائك.', 'The gram price comes from the Dubai Jewellery Group (DGJG). The making charge is an example, so type the shop’s. The zero rate is for gold of 99% purity or more traded as bullion.')}</p></div></section>`;
   };
 
   // Raw gold, one reading a day. The live price closes the line.
