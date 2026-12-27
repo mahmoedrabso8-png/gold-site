@@ -901,7 +901,7 @@ ${links('ar', '')}` });
   // ── من نحن / اتصل بنا / الخصوصية ───────────────────────
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'about', lastmod: '2026-12-22', crumbs: [['من نحن', '/about/']],
     title: 'من نحن | أسعار الذهب في الإمارات',
-    desc: 'تعرّف على موقع معلوماتي لأسعار الذهب في الإمارات: مصادر البيانات، طريقة حساب الأسعار، سياسة التحرير والتصحيح.',
+    desc: 'تعرّف على موقع أسعار الذهب في الإمارات: مصادر البيانات، طريقة حساب الأسعار، سياسة التحرير والتصحيح.',
     schema: [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'من نحن', url: ctx.SITE + '/about/' }],
     body: `<div class="hero"><h1>من نحن</h1></div>
 <section class="card-section"><h2>عن الموقع</h2><div class="prose">
@@ -918,7 +918,7 @@ ${links('ar', '')}` });
 
   out.push({ lang: 'ar', fixed: true, noAds: true, slug: 'contact', lastmod: '2026-11-01', crumbs: [['اتصل بنا', '/contact/']],
     title: 'اتصل بنا | أسعار الذهب في الإمارات',
-    desc: 'تواصل مع فريق موقع معلوماتي لأسعار الذهب في الإمارات للاستفسارات والاقتراحات والإبلاغ عن الأخطاء.',
+    desc: 'تواصل مع فريق أسعار الذهب في الإمارات للاستفسارات والاقتراحات والإبلاغ عن الأخطاء.',
     schema: [{ '@context': 'https://schema.org', '@type': 'ContactPage', name: 'اتصل بنا', url: ctx.SITE + '/contact/' }],
     body: `<div class="hero"><h1>اتصل بنا</h1><p class="hero-sub">Contact us</p></div>
 <section class="card-section"><div class="prose">
