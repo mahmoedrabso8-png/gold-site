@@ -26,7 +26,7 @@ let cells = 0;
 const attrs = s => Object.fromEntries([...s.matchAll(/data-([a-z-]+)(?:="([^"]*)")?/g)].map(m => [m[1], m[2]]));
 const close = (shown, want) => Math.abs(shown - want) <= Math.max(0.011, want * 0.000001) || Math.abs(shown - Math.round(want)) < 1;
 function checkPrices(u, h) {
-  for (const m of h.matchAll(/<span (data-p[^>]*)>([^<]*)<\/span>/g)) {
+  for (const m of h.matchAll(/<span (data-p(?=[ >])[^>]*)>([^<]*)<\/span>/g)) {
     const a = attrs(m[1]), w = Number(a.w || 1); cells++;
     const base = a.m === 'ag' ? facts.silverAed * Number(a.f || 1) : facts.g24Aed * Number(a.k) / 24;
     const rate = !a.cur || a.cur === 'aed' ? 1 : a.cur === 'usd' ? 1 / 3.6725 : facts.rates[a.cur.toUpperCase()] / 3.6725;
