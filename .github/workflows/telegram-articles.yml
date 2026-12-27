@@ -1,7 +1,10 @@
 name: Telegram article post
 on:
-  schedule:
-    - cron: '0 */4 * * *'
+  # 27 Dec 2026: article posting to @emaratijob is switched off while the channel becomes UAE gold
+  # prices only. The schedule is commented out, not deleted: workflow_dispatch still works, so the
+  # poster can be run by hand when it is wanted again. Re-enable by restoring the cron line.
+  # schedule:
+  #   - cron: '0 */4 * * *'
   workflow_dispatch:
 permissions:
   contents: write

@@ -28,13 +28,13 @@ try {
   const monday = '2026-12-14T18:07:40Z';
   const freshTime = Date.parse('2026-12-14T18:06:00Z');
   const fresh = render(monday, freshTime);
-  assert.match(fresh,/وقت النشر: 9:07 م/);
+  assert.match(fresh,/وقت النشر: 10:07 م/);
   assert.match(fresh,/سعر مرجعي حديث/);
-  assert.match(fresh,/وقت السعر لدى المصدر:.*9:06 م/);
+  assert.match(fresh,/وقت السعر لدى المصدر:.*10:06 م/);
   const closed = render('2026-12-12T18:07:40Z', Date.parse('2026-12-11T22:00:00Z'));
-  assert.match(closed,/وقت النشر: 9:07 م/);
+  assert.match(closed,/وقت النشر: 10:07 م/);
   assert.match(closed,/آخر إغلاق · السوق العالمي مغلق في عطلة الأسبوع/);
-  assert.match(closed,/وقت السعر لدى المصدر:.*1:00 ص/);
+  assert.match(closed,/وقت السعر لدى المصدر:.*2:00 ص/);
   assert.doesNotMatch(closed,/سعر مرجعي حديث/);
   const noQuote = render(monday, null);
   assert.match(noQuote,/وقت السعر غير متاح، ولا يمكن تأكيد حداثته/);
@@ -42,7 +42,7 @@ try {
   const noResponseDate = render(monday, freshTime, false);
   assert.match(noResponseDate,/response=n\/a/);
   assert.match(noResponseDate,/لا يمكن تأكيد حداثة السعر: وقت استجابة المصدر غير متاح/);
-  assert.match(noResponseDate,/وقت السعر لدى المصدر:.*9:06 م/);
+  assert.match(noResponseDate,/وقت السعر لدى المصدر:.*10:06 م/);
   assert.doesNotMatch(noResponseDate,/سعر مرجعي حديث/);
   console.log('Telegram quote labels: fresh quote, weekend close, missing quote time and missing HTTP Date passed. No sends.');
 } finally { rmSync(dir,{recursive:true,force:true}); }

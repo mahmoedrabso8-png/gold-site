@@ -1,6 +1,7 @@
 // ══════════════════════════════════════════════════════════════
 //  نشر أسعار الذهب في قناة تيليجرام — maelumatii.com
-//  كل مرة يشتغل: منشور واحد مجمّع لكل الدول (الخليج + مصر)
+//  كل مرة يشتغل: بطاقة واحدة للإمارات وحدها — عيار 24 و22 و21 و18 بالدرهم
+//  (27 ديسمبر 2026: القناة بقت أسعار ذهب إمارات بس، والست دول التانية اتشالت من الكارت)
 //  بيشتغل من GitHub Actions (ملف .github/workflows/telegram.yml)
 //  محتاج: TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID (اسم القناة زي @mychannel)
 // ══════════════════════════════════════════════════════════════
@@ -10,7 +11,7 @@ import { fetchXAU } from './price-source.mjs';
 import { epoch, marketClosed, priceState, PRICE_WINDOWS, closedDayCard } from './price-state.mjs';
 import { recentGoldCard, confirmGoldVisibility } from './telegram-channel.mjs';
 import { tag } from './utm.mjs';
-import { CARD_ZONE } from './card-zone.mjs';
+import { UAE_ZONE } from './card-zone.mjs';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
 const SITE = 'https://www.maelumatii.com';
@@ -18,18 +19,11 @@ const TROY = 31.1035;
 const SB_URL = 'https://kmvadxkjehxfxpeveekg.supabase.co';
 const SB_KEY = 'sb_publishable_kWJE1YujD-0VdmAOET0dVw_xOUNu2d1';
 
-// الدول بالترتيب: الاسم، العملة، سعر الدولار (null = من سعر الصرف اليومي)، الكسور، المنطقة الزمنية، صفحة الموقع
-const COUNTRIES = [
-  { flag: '🇦🇪', name: 'الإمارات', code: 'AED', cur: 'درهم', usd: 3.6725, d: 2 },
-  { flag: '🇸🇦', name: 'السعودية', code: 'SAR', cur: 'ريال', usd: 3.75, d: 2 },
-  { flag: '🇰🇼', name: 'الكويت', code: 'KWD', cur: 'دينار', usd: null, d: 3 },
-  { flag: '🇶🇦', name: 'قطر', code: 'QAR', cur: 'ريال', usd: 3.64, d: 2 },
-  { flag: '🇴🇲', name: 'عُمان', code: 'OMR', cur: 'ريال', usd: 0.3845, d: 3 },
-  { flag: '🇧🇭', name: 'البحرين', code: 'BHD', cur: 'دينار', usd: 0.376, d: 3 },
-  { flag: '🇪🇬', name: 'مصر', code: 'EGP', cur: 'جنيه', usd: null, d: 0 }
-];
-// احتياطي لو خدمة سعر الصرف وقعت: آخر قيم تقريبية (تتجاوزها القيمة الحية عند توفرها)
-const FX_FALLBACK = { KWD: 0.307, EGP: 50 };
+// الكارت للإمارات وحدها (27 ديسمبر 2026). الدرهم مربوط بالدولار عند 3.6725،
+// فالسعر يطلع من سعر الأونصة مباشرة بلا خدمة أسعار صرف وبلا احتياطي.
+const UAE = { flag: '🇦🇪', name: 'الإمارات', code: 'AED', cur: 'درهم', usd: 3.6725, d: 2 };
+// العيارات في الكارت، بالترتيب اللي بيتقرأ بيه: 24 ثم 22 ثم 21 ثم 18.
+const KARATS = [24, 22, 21, 18];
 
 const getJSON = async (u, o = {}) => { const r = await fetch(u, { ...o, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
 const f = (v, d = 2) => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
@@ -68,15 +62,15 @@ function dueSlot(now) {
     const [h, mi] = SLOTS[SLOTS.length - 1].split(':').map(Number);
     picked = { slot: SLOTS[SLOTS.length - 1], at: new Date(Date.UTC(y, m, d - 1, h, mi)) };
   }
-  const dayKey = picked.at.toLocaleDateString('en-CA', { timeZone: CARD_ZONE.id });
+  const dayKey = picked.at.toLocaleDateString('en-CA', { timeZone: UAE_ZONE.id });
   return { key: dayKey + ':' + picked.slot, dayKey, slot: picked.slot, at: picked.at };
 }
 
 // ختم المنشور يحمل وقت النشر الفعلي: منشور فتحة 10:03 يصل السادسة مساءً لا يصح أن يقول «تحديث الظهر».
 function sendStamp(now) {
   return {
-    timeAr: now.toLocaleString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: CARD_ZONE.id }),
-    dayAr: now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: CARD_ZONE.id }),
+    timeAr: now.toLocaleString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: UAE_ZONE.id }),
+    dayAr: now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: UAE_ZONE.id }),
   };
 }
 const slotMins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
@@ -111,9 +105,9 @@ function quoteCaption(quote, now) {
     : state === 'LIVE' ? 'سعر مرجعي حديث'
     : state === 'DELAYED' ? 'سعر مرجعي متأخر' : 'سعر مرجعي سابق، ليس مباشراً';
   const time = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
-    timeZone: CARD_ZONE.id, dateStyle: 'medium', timeStyle: 'short',
+    timeZone: UAE_ZONE.id, dateStyle: 'medium', timeStyle: 'short',
   }).format(new Date(at));
-  return { label, time: 'وقت السعر لدى المصدر: ' + time + ' بتوقيت ' + CARD_ZONE.ar };
+  return { label, time: 'وقت السعر لدى المصدر: ' + time + ' بتوقيت ' + UAE_ZONE.ar };
 }
 
 // كل قرار يُكتب في السجل: نشر، أو تجاوز بسبب فتحة أحدث، أو تأجيل بسبب الفاصل الزمني.
@@ -193,20 +187,13 @@ async function main() {
     console.log('refused ' + s0.key + ': price response is ' + age.responseMin + ' minutes old, limit is ' + MAX_PRICE_AGE_MIN);
     return;
   }
-  // عملات غير مربوطة بالدولار (الدينار الكويتي والجنيه المصري) من سعر الصرف اليومي
-  const fx = { ...FX_FALLBACK };
-  try {
-    const rates = (await getJSON('https://open.er-api.com/v6/latest/USD')).rates;
-    for (const c of Object.keys(fx)) if (rates[c]) fx[c] = rates[c];
-  } catch {}
-
   // التغيّر عن إغلاق أمس (نفس النسبة لكل الدول تقريباً لأن السعر العالمي واحد)
   // في عطلة الأسبوع لا يوجد تداول: السعر المعروض هو آخر إغلاق، فلا ننسب إليه حركة.
   let chg = '';
   if (marketClosed()) {
     chg = '➖ بدون تغيير عن آخر إغلاق';
   } else try {
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: UAE_ZONE.id });
     const rows = await getJSON(`${SB_URL}/rest/v1/gold_daily?day=lt.${today}&order=day.desc&limit=1&select=close_24k`,
       { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
     if (rows[0]) {
@@ -215,8 +202,6 @@ async function main() {
     }
   } catch {}
 
-  const only = process.env.ONLY;   // للتجربة: ONLY=EGP ينشر مصر بس
-  const list = COUNTRIES.filter(c => !only || only === c.code);
   const now = new Date();
   const state = loadState();
   const step = plan(state, now);
@@ -311,30 +296,26 @@ async function main() {
   const stamp = sendStamp(sendAt);
   const caption = quoteCaption(quote, +sendAt);
 
-  // Item 2 format test: the 10:03Z card carries the tagged site link as its first line, the
-  // 04:03Z and 16:03Z cards keep it at the bottom as the same-day control. Words and price rows
-  // are identical in both arms; only the link block's position changes.
-  const variant = slot.at.getUTCHours() === 10;
-  const linkBlock = [`📊 كل العيارات لحظة بلحظة + حاسبة الذهب:`, `${tag(SITE + '/', { source: 'telegram', campaign: 'gold-card' })}`, ``];
+  // 27 ديسمبر 2026: الاختبار بتاع موضع اللينك اتشال. كان على كارت سبع دول، والكارت بقى
+  // الإمارات وحدها، فأول حاجة القارئ يشوفها لازم تكون السعر مش لينك. اللينك تحت في كل السلات.
   const lines = [
-    ...(variant ? linkBlock : []),
     `🟡 <b>أسعار الذهب اليوم — ${stamp.dayAr}</b>`,
-    `<i>وقت النشر: ${stamp.timeAr} بتوقيت ${CARD_ZONE.ar}</i>`,
+    `<i>وقت النشر: ${stamp.timeAr} بتوقيت ${UAE_ZONE.ar}</i>`,
     caption.label,
     ...(caption.time ? [caption.time] : []),
     ...(chg ? [chg] : []),
     ``
   ];
-  for (const c of list) {
-    const usd = c.usd ?? fx[c.code];
-    const gram = k => ounceUSD / TROY * k / 24 * usd;
-    lines.push(`${c.flag} <b>${c.name}</b> · عيار 21: <b>${f(gram(21), c.d)}</b> · عيار 24: <b>${f(gram(24), c.d)}</b> ${c.cur}`);
-  }
+  // سطر عنوان للبلد، وتحته عيار في كل سطر: أربعة أرقام في سطر واحد بتتلخبط على الموبايل.
+  const gram = k => ounceUSD / TROY * k / 24 * UAE.usd;
+  lines.push(`${UAE.flag} <b>${UAE.name}</b> · ${UAE.cur} للغرام`);
+  for (const k of KARATS) lines.push(`عيار ${k}: <b>${f(gram(k), UAE.d)}</b>`);
   lines.push(
     ``,
     `🌍 الأونصة العالمية: <b>$${f(ounceUSD)}</b>`,
-    ...(variant ? [] : [``, `📊 كل العيارات لحظة بلحظة + حاسبة الذهب:`,
-      `${tag(SITE + '/', { source: 'telegram', campaign: 'gold-card' })}`]),
+    ``,
+    `📊 كل العيارات لحظة بلحظة + حاسبة الذهب:`,
+    `${tag(SITE + '/', { source: 'telegram', campaign: 'gold-card' })}`,
     ``,
     `<i>الأسعار للذهب الخام بدون مصنعية أو ضريبة.</i>`
   );
@@ -374,4 +355,4 @@ async function main() {
   console.log('posted ' + slot.key + ' as message ' + (messageId || 'unknown') + ' to ' + CHAT);
 }
 if (!process.env.TG_LIB) main().catch(e => { console.error(e.message); process.exit(1); });
-export { plan, dueSlot, sendStamp, priceAge, quoteCaption, closedDayCard, CARD_ZONE, GAP_MS, MAX_PRICE_AGE_MIN };
+export { plan, dueSlot, sendStamp, priceAge, quoteCaption, closedDayCard, UAE_ZONE, GAP_MS, MAX_PRICE_AGE_MIN };
