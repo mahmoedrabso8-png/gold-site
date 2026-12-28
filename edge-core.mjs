@@ -2,7 +2,7 @@
 // request time reads exactly like a page that was just built. No Node or browser APIs here.
 export const AED = 3.6725;
 export const TROY = 31.1035;
-const KS = [24, 22, 21, 18];
+const KS = [24, 22, 21, 18, 14];
 
 export const num = (v, d = 2) => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 
