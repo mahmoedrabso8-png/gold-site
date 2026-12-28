@@ -140,5 +140,13 @@
   "repaired": true,
   "note": "No scheduled run had produced today's digest: the newest posts on @emaratijob were gold articles 8060 and 8061, and the last jobs digest was 8055 on 26 Dec; the last jobs-digest run was #59 on 26 Dec. Dispatched jobs-digest.yml at 05:45:33Z on Main's 26 Dec order. Run #60 (52064582324) completed success in 22s on commit 6b2e95a, and post 8062 went out at 05:46:08Z in one part. First line: '18 وظيفة أضفناها خلال آخر 24 ساعة من 10 جهة، وهذه أبرز 12', matching digest.json (generated 2026-12-27T03:34:14.555Z, total_new 18, sources_count 10, 12 items). The job summary itself could not be read from the keeper: GitHub's run page requires sign-in for logs and the public HTML carries no summary, and the vault holds push tokens only. Verified instead by running the same script from main against the live digest with GITHUB_STEP_SUMMARY pointed at a file, which emits 'digest fetch: date 2026-12-27, today 2026-12-27, items 12, total_new 18'.",
   "status": "posted by dispatch"
+ },
+ {
+  "date": "2026-12-28",
+  "post_id": null,
+  "source": "schedule",
+  "repaired": false,
+  "note": "Second check at 10:30 Cairo: no jobs digest on @emaratijob today, and the newest digest is still 8062 (2026-12-27T05:46Z); today's posts are gold cards 8067, 8068, 8069. The posting step is commented out on origin/main (jobs-digest.yml line 55, '#   run: node jobs-digest.mjs'), disabled by the owner on 27 Dec, so no dispatch was made and nothing was repaired. Nothing here is a defect: the digest is absent because the owner stopped the poster.",
+  "status": "stopped by owner - poster step commented out on main"
  }
 ]
