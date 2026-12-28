@@ -80,6 +80,16 @@ async function dispatch(workflow, why, key) {
   return false;
 }
 
+// The queue comes from the API, not the checkout: a run that starts a few seconds after the poster
+// commits would otherwise read a stale file and report a card missing that has just been sent.
+async function readQueue() {
+  const r = await gh(`/repos/${REPO}/contents/${DEALS.queue}?ref=main`);
+  if (r.status === 200 && r.body && r.body.content) {
+    try { return JSON.parse(Buffer.from(r.body.content, 'base64').toString('utf8')); } catch {}
+  }
+  try { return JSON.parse(fs.readFileSync(DEALS.queue, 'utf8')); } catch { return null; }
+}
+
 // ---- gold card (telegram.yml) ------------------------------------------------
 try {
   const slot = dueSlot(now);
@@ -109,7 +119,8 @@ try {
 
 // ---- KSA deals (ksa-deals.yml) ----------------------------------------------
 try {
-  const q = JSON.parse(fs.readFileSync(DEALS.queue, 'utf8'));
+  const q = await readQueue();
+  if (!q) { attention.push('deals: queue unreadable from the API and from the checkout, so this pass cannot tell what is due'); throw new Error('queue unreadable'); }
   const broken = q.filter((c) => c.status === 'queued' && Date.parse(c.expire_at) + 60000 < now.getTime());
   for (const c of broken) {
     if (state.reported.includes(c.id)) continue;
@@ -142,6 +153,40 @@ try {
   }
 } catch (e) {
   attention.push(`deals check failed: ${e.message}`);
+}
+
+// ---- KSA price card (13:00 Riyadh = 10:00Z) ----------------------------------
+// The price card has no queue row until it posts, so the deals rule cannot see it: nothing is queued
+// to be due. This keys on the ABSENCE of the day's row, the same way the keeper's local guard does.
+// Added 28 Dec after the card sat 46 minutes past its slot with no run behind it.
+try {
+  const q = await readQueue();
+  if (!q) { attention.push('price: queue unreadable from the API and from the checkout'); throw new Error('queue unreadable'); }
+  const riyadhDay = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+  const cardId = `price-${riyadhDay}`;
+  const row = q.find((x) => x.id === cardId);
+  const slotAt = Date.parse(riyadhDay + 'T10:00:00Z');
+  const dueAt = slotAt + DEALS.graceMs;
+  if (riyadhDay < '2026-12-07') {
+    notes.push(`price ${cardId}: card not switched on yet`);
+  } else if (row) {
+    notes.push(`price ${cardId}: posted${row.message_id ? ` (message ${row.message_id})` : ''}`);
+  } else if (now.getTime() < dueAt) {
+    notes.push(`price ${cardId}: inside its grace until ${new Date(dueAt).toISOString()}`);
+  } else if (state.attempts[`price:${cardId}`]) {
+    notes.push(`price ${cardId}: already dispatched at ${state.attempts[`price:${cardId}`]}`);
+  } else {
+    const runs = await runsFor(DEALS.workflow);
+    if (runs) {
+      const live = runs.filter((r) => r.status === 'queued' || r.status === 'in_progress');
+      const ranSince = runs.some((r) => new Date(r.created_at).getTime() >= slotAt - 5 * 60000);
+      if (live.length) notes.push(`price ${cardId}: run in flight, leaving it`);
+      else if (ranSince) attention.push(`price ${cardId}: a run started since the slot and wrote no row for it - the poster declined the card. Not re-dispatching.`);
+      else await dispatch(DEALS.workflow, `the ${riyadhDay} price card has no row and no run behind its 13:00 Riyadh slot`, `price:${cardId}`);
+    }
+  }
+} catch (e) {
+  attention.push(`price check failed: ${e.message}`);
 }
 
 if (stateChanged) saveState();
