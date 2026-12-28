@@ -1,6 +1,6 @@
 // Blocks used on more than one page: the invoice with the drawn bar, the price chart, the day's three prices,
 // and the tables by weight, bar, coin and making charge.
-import { KS, STAMP, T, TOLA, TROY, date, fmt, kName, shortDate, url } from './core.mjs';
+import { KS, STAMP, T, TOLA, TROY, date, fmt, kName, shortDate, url, withK } from './core.mjs';
 import { pieceSvg } from './piece.mjs';
 import { chartStats, chartSvg } from './chart.mjs';
 
@@ -15,7 +15,7 @@ export function makeBlocks(ctx, ui) {
     return `<section class="scale google-anno-skip" id="uae-quick-calc"><h2 class="google-anno-skip">${h ? T(L, 'كم ستدفع في المحل؟', 'What will you pay in the shop?') : T(L, 'أدخل أرقام المحل', 'Enter the shop’s numbers')}</h2>
 <p>${T(L, 'غيّر الوزن وشاهد حجم القطعة بجانب عملة الدرهم.', 'Change the weight and see the size of the piece beside a one-dirham coin.')}</p>
 <div class="scale-form"><div class="piece" id="q-piece">${pieceSvg(g, k, pieceLabel(L, g, k))}</div>
-<fieldset><legend>${T(L, 'العيار', 'Karat')}</legend><div class="pick">${KS.map(x => `<label><input type="radio" name="q-k" value="${x}"${x === k ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset>
+<fieldset><legend>${T(L, 'العيار', 'Karat')}</legend><div class="pick">${withK(k).map(x => `<label><input type="radio" name="q-k" value="${x}"${x === k ? ' checked' : ''}><span>${x}</span></label>`).join('')}</div></fieldset>
 <fieldset><label class="lab" for="q-g">${T(L, 'الوزن بالغرام', 'Weight in grams')}</label><div class="grams"><input type="range" id="q-r" min="0" max="100" value="${Math.round(Math.log10(g) / 3 * 100)}" style="--v:${Math.round(Math.log10(g) / 3 * 100)}%" aria-label="${T(L, 'الوزن', 'Weight')}"><span class="numf"><input id="q-g" inputmode="decimal" value="${g}" autocomplete="off"></span></div></fieldset>
 <fieldset><label class="lab" for="q-m">${T(L, 'المصنعية بالدرهم لكل غرام', 'Making charge, dirhams per gram')}</label><div class="grams"><input type="range" id="q-mr" min="0" max="60" value="${mc}" style="--v:${Math.round(mc / 60 * 100)}%" aria-label="${T(L, 'المصنعية', 'Making charge')}"><span class="numf"><input id="q-m" inputmode="decimal" value="${mc}" autocomplete="off"></span></div></fieldset>
 <fieldset><legend>${T(L, 'الضريبة', 'VAT')}</legend><div class="pick"><label><input type="radio" name="q-v" value="5" checked><span>${T(L, '5% للمشغولات', '5% for jewellery')}</span></label><label><input type="radio" name="q-v" value="0"><span>${T(L, '0% لسبائك 24', '0% for 24K bars')}</span></label></div></fieldset></div>
@@ -45,7 +45,7 @@ ${row('q-per', T(L, 'الغرام عليك بـ', 'Cost per gram'), retail(k, 1,
     const more = cur >= s.avg;
     return sec(T(L, 'هل سعر الذهب مرتفع أم منخفض هذه الأيام؟', 'Is gold expensive or cheap right now?'), `
 <p>${T(L, `غرام عيار ${k} الخام اليوم ${more ? 'أعلى' : 'أقل'} من متوسط آخر 30 يوماً بـ${fmt(Math.abs(cur - s.avg))} درهم. وأعلى سعر سجّلناه خلال سنة كان ${fmt(y.hi)} درهم يوم ${date(L, y.hiDay)}، والسعر الآن ${gap < -0.05 ? `أقل منه بـ${fmt(Math.abs(gap), 1)}%` : 'عند هذا المستوى'}.`, `Raw ${k}K gold is ${fmt(Math.abs(cur - s.avg))} dirhams a gram ${more ? 'above' : 'below'} its 30-day average today. The highest price we recorded in a year was ${fmt(y.hi)} on ${date(L, y.hiDay)}, and today’s price is ${gap < -0.05 ? `${fmt(Math.abs(gap), 1)}% below it` : 'at that level'}.`)}</p>
-<div class="c-pick"><span data-range>${[[30, T(L, '30 يوماً', '30 days')], [180, T(L, '6 شهور', '6 months')], [366, T(L, 'سنة', '1 year')]].map(([d, t], i) => `<button type="button" data-d="${d}" aria-pressed="${!i}">${t}</button>`).join('')}</span><span data-karat>${KS.map(x => `<button type="button" data-k="${x}" aria-pressed="${x === k}">${kName(L, x)}</button>`).join('')}</span></div>
+<div class="c-pick"><span data-range>${[[30, T(L, '30 يوماً', '30 days')], [180, T(L, '6 شهور', '6 months')], [366, T(L, 'سنة', '1 year')]].map(([d, t], i) => `<button type="button" data-d="${d}" aria-pressed="${!i}">${t}</button>`).join('')}</span><span data-karat>${withK(k).map(x => `<button type="button" data-k="${x}" aria-pressed="${x === k}">${kName(L, x)}</button>`).join('')}</span></div>
 <p class="c-read" id="c-read" aria-live="polite">${T(L, 'اليوم', 'Today')}: <b>${fmt(cur)}</b> ${T(L, 'درهم للغرام الخام', 'dirhams a gram, raw')}</p>
 <div class="chart" id="chart">${chartSvg(pts, { label: T(L, `حركة سعر عيار ${k} الخام خلال 30 يوماً`, `Raw ${k}K gold over 30 days`), day: d => shortDate(L, d) })}</div>
 <script type="application/json" id="series">${JSON.stringify({ s: start, v: vals })}</script>
@@ -88,7 +88,7 @@ ${row('q-per', T(L, 'الغرام عليك بـ', 'Cost per gram'), retail(k, 1,
     ws.map(w => [barName(L, w), raw(24, w), retail(24, w), raw(24, w, { cur: 'usd' })]),
     { cap: T(L, 'أسعار سبائك الذهب عيار 24', '24K gold bar prices'), note: T(L, 'بالدرهم قبل علاوة السبيكة. كلما كبرت السبيكة قلّت العلاوة على الغرام.', 'In dirhams, before the bar’s premium. The bigger the bar, the smaller the premium per gram.') });
 
-  const COINS = [[8, 21, 'جنيه ذهب <small>8 غرام عيار 21</small>', 'Gold pound <small>8 g, 21K</small>'], [4, 21, 'نصف جنيه <small>4 غرام عيار 21</small>', 'Half pound <small>4 g, 21K</small>'], [2, 21, 'ربع جنيه <small>2 غرام عيار 21</small>', 'Quarter pound <small>2 g, 21K</small>'], [8, 22, 'بافان <small>8 غرام عيار 22</small>', 'Pavan <small>8 g, 22K</small>'], [7.98, 22, 'جنيه إنجليزي <small>7.98 غرام عيار 22</small>', 'British sovereign <small>7.98 g, 22K</small>'], [3.99, 22, 'نصف إنجليزي <small>3.99 غرام عيار 22</small>', 'Half sovereign <small>3.99 g, 22K</small>']];
+  const COINS = [[8, 21, 'جنيه ذهب <small>8 غرام عيار 21</small>', 'Gold pound <small>8 g, 21K</small>'], [4, 21, 'نصف جنيه <small>4 غرام عيار 21</small>', 'Half pound <small>4 g, 21K</small>'], [2, 21, 'ربع جنيه <small>2 غرام عيار 21</small>', 'Quarter pound <small>2 g, 21K</small>'], [8, 22, 'بافان <small>8 غرام عيار 22</small>', 'Pavan <small>8 g, 22K</small>'], [7.98, 22, 'جنيه أو ليرة إنجليزي <small>7.98 غرام عيار 22</small>', 'British sovereign <small>7.98 g, 22K</small>'], [3.99, 22, 'نصف إنجليزي <small>3.99 غرام عيار 22</small>', 'Half sovereign <small>3.99 g, 22K</small>'], [7.216, 22, 'ليرة رشادي <small>7.216 غرام عيار 22</small>', 'Reshad gold lira <small>7.216 g, 22K</small>'], [3.608, 22, 'نصف ليرة رشادي <small>3.608 غرام عيار 22</small>', 'Half Reshad lira <small>3.608 g, 22K</small>']];
   const coins = (L, rows = COINS) => table([T(L, 'العملة', 'Coin'), T(L, 'القيمة الخام', 'Raw value'), T(L, 'بسعر محلات دبي', 'At the Dubai shop rate'), T(L, 'مع ضريبة 5%', 'With 5% VAT')],
     rows.map(([w, k, a, e]) => [T(L, a, e), raw(k, w), retail(k, w), retail(k, w, { pct: 5 })]),
     { cap: T(L, 'أسعار العملات الذهبية', 'Gold coin prices'), note: T(L, 'بالدرهم قبل علاوة المحل.', 'In dirhams, before the shop’s premium.') });

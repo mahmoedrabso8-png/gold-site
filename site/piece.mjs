@@ -1,13 +1,14 @@
 // The gold bar drawn beside a one-dirham coin. Its size comes from the weight: volume = grams / density of the karat,
 // in the proportions of a 10 g bar. Used by the build and the browser.
-const PIECE_DENSITY = { 24: 19.32, 22: 17.8, 21: 17.0, 18: 15.5 };
+const PIECE_DENSITY = { 24: 19.32, 22: 17.8, 21: 17.0, 18: 15.5, 14: 13.2 };
 const PIECE_TONE = {
   24: ['#ffe59a', '#f0bd45', '#a9700f', '#7f500a'],
   22: ['#fbdc8b', '#e6b03b', '#9c650f', '#74470a'],
   21: ['#f6d382', '#dda637', '#935d10', '#6c410b'],
-  18: ['#f3d59b', '#d3a551', '#8b5f22', '#664416']
+  18: ['#f3d59b', '#d3a551', '#8b5f22', '#664416'],
+  14: ['#f0d8ac', '#cda766', '#85622f', '#62471f']
 };
-const PIECE_FINE = { 24: '999.9', 22: '916', 21: '875', 18: '750' };
+const PIECE_FINE = { 24: '999.9', 22: '916', 21: '875', 18: '750', 14: '585' };
 
 // Length, width and thickness in millimetres.
 export function pieceSize(g, k) {

@@ -10,9 +10,10 @@ export const SITE = 'https://www.maelumatii.com';
 export const AED = 3.6725;
 export const TROY = 31.1035;
 export const TOLA = 11.6638;
-export const KS = [24, 22, 21, 18];
-export const PURITY = { 24: '99.99%', 22: '91.7%', 21: '87.5%', 18: '75%' };
-export const STAMP = { 24: '999', 22: '916', 21: '875', 18: '750' };
+export const KS = [24, 22, 21, 18];   // on the board and in every table; 14K has its own page only
+export const PURITY = { 24: '99.99%', 22: '91.7%', 21: '87.5%', 18: '75%', 14: '58.5%' };
+export const STAMP = { 24: '999', 22: '916', 21: '875', 18: '750', 14: '585' };
+export const withK = k => (KS.includes(k) ? KS : [...KS, k]);
 
 export const T = (L, ar, en) => (L === 'en' ? en : ar);
 export const url = (L, slug = '') => (L === 'en' ? '/en/' : '/') + (slug ? slug + '/' : '');
@@ -37,7 +38,7 @@ export function makeUi(ctx) {
   };
   // Dubai shop price (DGJG). Falls back to the raw price when the build has no reading, so a table is never empty.
   const retail = (k = 24, w = 1, { mc = 0, pct = 0 } = {}) => {
-    if (!shop) return raw(k, w, { mc, pct });
+    if (!shop || !(shop[k] > 0)) return raw(k, w, { mc, pct });
     const a = { 'data-retail-cell': k, 'data-retail-w': w, 'data-retail-mc': mc, 'data-retail-pct': pct };
     return `<bdi data-retail-cell="${k}"${w !== 1 ? ` data-retail-w="${w}"` : ''}${mc ? ` data-retail-mc="${mc}"` : ''}${pct ? ` data-retail-pct="${pct}"` : ''}>${dgjgCell(n => a[n], shop)}</bdi>`;
   };
