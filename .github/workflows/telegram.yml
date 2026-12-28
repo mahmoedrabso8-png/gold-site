@@ -93,6 +93,7 @@ jobs:
             git commit -q -m "chore: telegram price post state [skip ci]"
             git pull --rebase --autostash -q origin main
             git push -q
+          fi
       # The guard that protects a slot has to run inside the workflow that posts it (Main, 28 Dec 2026).
       # guard.yml was built as a second dispatcher on a 15-minute cron and its cron has never fired in this
       # repo - 0 of 21 expected fires in 5h23m on 28 Dec while telegram, ksa-deals-daily, jobs-digest and
@@ -105,4 +106,3 @@ jobs:
         run: node scripts/slot-selfcheck.mjs
         env:
           TG_LIB: '1'
-          fi
