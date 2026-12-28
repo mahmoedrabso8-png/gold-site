@@ -637,14 +637,6 @@
    "reason": "closed day: 2026-12-27:06:00 already posted (message 8065), one card per closed day"
   },
   {
-   "key": "2026-12-28:06:00",
-   "day": "2026-12-28",
-   "slot": "2026-12-27T06:00:00.000Z",
-   "status": "skipped",
-   "reason": "superseded by 22:00",
-   "at": "2026-12-27T22:24:27.040Z"
-  },
-  {
    "key": "2026-12-28:10:00",
    "day": "2026-12-28",
    "slot": "2026-12-27T10:00:00.000Z",
@@ -694,6 +686,20 @@
    "visibility": {
     "status": "confirmed",
     "checked_at": "2026-12-28T02:51:37.582Z"
+   }
+  },
+  {
+   "key": "2026-12-28:06:00",
+   "day": "2026-12-28",
+   "slot": "2026-12-28T06:00:00.000Z",
+   "at": "2026-12-28T06:27:17.000Z",
+   "message_id": 8069,
+   "label": "وقت النشر: 10:27 ص",
+   "quote_at": "2026-12-28T06:27:16.059Z",
+   "quote_label": "سعر مرجعي حديث",
+   "visibility": {
+    "status": "confirmed",
+    "checked_at": "2026-12-28T06:27:18.281Z"
    }
   }
  ],
