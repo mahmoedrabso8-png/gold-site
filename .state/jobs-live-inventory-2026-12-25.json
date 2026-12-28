@@ -1,0 +1,37 @@
+{
+ "read_at": "2026-12-25T14:03:00Z",
+ "deploy_stamp_served": "2026-12-25 12:41 Cairo (home page data stamp)",
+ "source": "https://jobs.maelumatii.com/jobs-index.json",
+ "entries": 5443,
+ "companies": 504,
+ "fields": 14,
+ "by_country": {
+  "الإمارات": 3100,
+  "السعودية": 1626,
+  "البحرين": 145,
+  "قطر": 345,
+  "عن بعد": 24,
+  "عُمان": 128,
+  "الكويت": 75
+ },
+ "posted_2026_12_18_to_24": 833,
+ "posted_2026_12_19_to_25": 757,
+ "posted_today": 48,
+ "uae": 3100,
+ "uae_companies": 357,
+ "uae_by_city": {
+  "دبي": 1542,
+  "أبوظبي": 991,
+  "": 258,
+  "رأس الخيمة": 90,
+  "الشارقة": 80,
+  "العين": 65,
+  "عجمان": 33,
+  "الفجيرة": 31,
+  "الرياض": 5,
+  "الدوحة": 3,
+  "أم القيوين": 1,
+  "جبل علي": 1
+ },
+ "note": "Baseline for the crawl watch: the rebuilt jobs pages are the trigger, not a date. When the live inventory or its deploy stamp moves in a way the repo build could not produce, the rebuild has gone live. Counts here are the live published inventory at that stamp, not the repo data file."
+}
