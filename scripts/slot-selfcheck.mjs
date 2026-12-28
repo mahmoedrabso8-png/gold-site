@@ -53,6 +53,50 @@ for (const s of wanted) {
   }
 }
 
+// Declines have to prove themselves (Main, 28 Dec). A row that says "skipped" is a claim that we chose
+// not to post, and the difference between "we chose not to post this" and "nothing posted and the run
+// said success" is the whole point of this check. Two kinds are allowed, each with its evidence:
+//   superseded by HH:MM  - only if a card for a LATER slot was already posted when the decision was written.
+//   closed day: ...      - the closed-day rule, which names the card it deferred to in its own reason.
+// A refused row must carry the age of the price that made it refuse. Anything else fails the run.
+//
+// Scope: the decisions written by THIS run (last 30 minutes), not an audit of history. Pass --audit to
+// widen it to 24 hours for review.
+const AUDIT = process.argv.includes('--audit');
+const WINDOW_MS = (AUDIT ? 24 : 0.5) * 3600e3;
+const recent = posts.filter((p) => p.status && Date.parse(p.at) >= now.getTime() - WINDOW_MS);
+const problems = [];
+for (const row of recent) {
+  const reason = String(row.reason || '');
+  const sup = reason.match(/superseded by (\d{1,2}:\d{2})/);
+  if (row.status === 'skipped' && sup) {
+    const [h, m] = sup[1].split(':').map(Number);
+    const rowSlot = Date.parse(row.slot);
+    const base = new Date(rowSlot);
+    const superAt = Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), h, m);
+    const postedBefore = posts.some(
+      (p) => !p.status && Date.parse(p.slot) >= superAt && Date.parse(p.at) <= Date.parse(row.at)
+    );
+    if (!postedBefore) {
+      problems.push(`${row.key}: declined as "${reason}" but no card for a later slot was posted when that decision was written (${row.at})`);
+    }
+  } else if (row.status === 'skipped' && /closed day:\s*(\S+)\s+already posted/.test(reason)) {
+    // The closed-day rule defers to a card it names. That card has to exist and be posted, or the reason
+    // is a claim about a post that never happened.
+    const named = reason.match(/closed day:\s*(\S+)\s+already posted/)[1];
+    const card = posts.find((p) => p.key === named && !p.status);
+    if (!card) problems.push(`${row.key}: declined as a closed day on the strength of "${named}", but no posted row for ${named} exists`);
+  } else if (row.status === 'refused' && !/\d+\s*m\b|\d+\s*min/.test(reason)) {
+    problems.push(`${row.key}: refused without recording the price age (reason: "${reason}")`);
+  }
+}
+
+if (problems.length) {
+  for (const p of problems) console.error(`DECLINE NOT PROVEN: ${p}`);
+  console.error(`SLOT SELF-CHECK FAILED: ${problems.length} decline(s) without the evidence that justifies them`);
+  process.exit(1);
+}
+
 if (missing.length) {
   console.error(`SLOT SELF-CHECK FAILED: ${missing.map((s) => s.key).join(', ')} left no record. A promised card was not posted and not declined.`);
   process.exit(1);

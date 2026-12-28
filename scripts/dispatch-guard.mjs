@@ -89,6 +89,38 @@ const DRY = process.argv.includes("--dry");
 const STATE_DIR = "/home/sandbox/.state";
 const STATE = path.join(STATE_DIR, "dispatch-guard.json");
 const LOG = path.join(STATE_DIR, "dispatch-guard.log");
+const PASS_LOG = path.join(STATE_DIR, "guard-passes.jsonl");
+// One line per target per pass (Main, 28 Dec). Without it a workflow sitting stale through three passes
+// while the guard dispatches nothing is indistinguishable from a quiet night: the dispatch log records
+// only the passes that acted, so staleness had to be inferred from dispatch spacing. Kept seven days.
+function logPasses(records) {
+  const ts = new Date().toISOString();
+  const lines = records.map((r) =>
+    JSON.stringify({
+      ts,
+      target: r.check || r.repo,
+      stamp: r.served || r.slotAt || r.cardId || r.slot || null,
+      ageH: r.ageH === undefined ? null : r.ageH,
+      action: r.action || null,
+      run: r.run || null,
+    })
+  );
+  try {
+    fs.appendFileSync(PASS_LOG, lines.join("\n") + "\n");
+    const raw = fs.readFileSync(PASS_LOG, "utf8").split("\n").filter(Boolean);
+    const cut = Date.now() - 7 * 24 * 36e5;
+    let oldest = Infinity;
+    try { oldest = Date.parse(JSON.parse(raw[0]).ts); } catch {}
+    if (oldest < cut) {
+      const kept = raw.filter((l) => {
+        try { return Date.parse(JSON.parse(l).ts) >= cut; } catch { return false; }
+      });
+      fs.writeFileSync(PASS_LOG, kept.join("\n") + "\n");
+    }
+  } catch (e) {
+    console.log(`pass log write failed: ${e.message}`);
+  }
+}
 const TOKEN = fs.readFileSync("/home/sandbox/.vault/github-repo-push-token-a29db9/password", "utf8").trim();
 const UA = { "user-agent": "instinct-dispatch-guard/1.0", authorization: `Bearer ${TOKEN}`, accept: "application/vnd.github+json" };
 
@@ -851,7 +883,17 @@ async function goldCardPass() {
         // the 02:00Z slot on 28 Dec went unposted: run 225 backfilled 2026-12-28:02:00 as
         // "skipped / superseded by 22:00" at 22:24Z, so the 02:25Z pass read the placeholder as a
         // card and skipped. The one skip that is a decision we honour is the closed-day rule.
-        const row = (st.posts || []).find((x) => x.key === key);
+        // Match on the slot INSTANT, not the key alone (28 Dec). The poster writes "superseded"
+        // placeholders labelled with the next Dubai day, so a row keyed 2026-12-28:14:00 can describe
+        // 27 Dec 14:00Z. Counting that as this slot's record is the same error as counting a skip row
+        // as a post. A row with no slot stamp at all is treated as coverage: better to leave a slot
+        // alone than to dispatch over a decision we cannot date.
+        const covers = (x) => {
+          if (x.key !== key) return false;
+          const at = Date.parse(x.slot);
+          return !x.slot || !Number.isFinite(at) || Math.abs(at - slotAt.getTime()) <= 60000;
+        };
+        const row = (st.posts || []).find(covers);
         posted = Boolean(row && !row.status);
         closedSkip = Boolean(row && row.status === "skipped" && /closed day/i.test(row.reason || ""));
         stateRead = "ok";
@@ -873,6 +915,18 @@ async function goldCardPass() {
     const busy = list.some((x) => ["in_progress", "queued", "pending", "waiting", "requested"].includes(x.status));
     if (busy) {
       rec.action = "skip-busy";
+      return rec;
+    }
+
+    // Main, 28 Dec: a slot-anchored wake may dispatch a missed slot itself, bounded so it cannot loop.
+    // At most one dispatch per slot, never a retry inside the same slot, and a dispatch that produced no
+    // run is recorded and dropped rather than tried again. The latch lives in the state file, so a
+    // restarted session does not start the slot over.
+    const attempt = (state.goldAttempts || {})[key];
+    if (attempt) {
+      rec.action = attempt.run ? "skip-attempted" : "skip-attempted-no-run";
+      rec.note = `dispatched at ${attempt.at}${attempt.run ? ` (run ${attempt.run})` : " and no run appeared"}; not retrying this slot`;
+      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key }) + "\n");
       return rec;
     }
     // No covered-run test any more. A run existing for the slot is not coverage: on 28 Dec the
@@ -905,6 +959,9 @@ async function goldCardPass() {
       if (fresh) { runId = String(fresh.id); runNumber = String(fresh.run_number); }
     }
     rec.action = refused ? "dispatch-blocked-auth" : (runId ? "dispatched" : "dispatched-no-run");
+    // The bound: one attempt per slot, recorded whether or not a run appeared.
+    state.goldAttempts = state.goldAttempts || {};
+    if (!refused) state.goldAttempts[key] = { at: new Date().toISOString(), run: runId || "", status: d.status };
     rec.run = runId ? `#${runNumber} (${runId})` : "";
     rec.capUsed = state.dispatches.filter((x) => x.repo === GOLD_CARD.key && Date.now() - new Date(x.ts).getTime() < 12 * 36e5).length;
     if (!refused) state.dispatches.push({ ts: new Date().toISOString(), repo: GOLD_CARD.key, seen: rec.slotAt, run_id: runId, run_number: runNumber, dispatch_status: d.status });
@@ -925,7 +982,11 @@ out.push(goldCard);
 // Same function, same grace, same skip-busy, same cap: only the timing of the pass changes.
 if (process.argv.includes("--gold-only")) {
   state.dispatches = state.dispatches.filter((d) => Date.now() - new Date(d.ts).getTime() < 7 * 24 * 36e5);
+  for (const k of Object.keys(state.goldAttempts || {})) {
+    if (Date.now() - Date.parse(state.goldAttempts[k].at) > 7 * 24 * 36e5) delete state.goldAttempts[k];
+  }
   fs.writeFileSync(STATE, JSON.stringify(state, null, 1));
+  logPasses([goldCard]);
   console.log(JSON.stringify([goldCard], null, 1));
   const late = goldCard.slotAt ? Math.round((Date.now() - new Date(goldCard.slotAt).getTime()) / 60000) : null;
   console.log(`GOLD PASS slot=${goldCard.slot || "-"} action=${goldCard.action} minsAfterSlot=${late}`);
@@ -988,6 +1049,7 @@ if (tallyDayKey < TALLY_FROM) {
 }
 state.dispatches = state.dispatches.filter((d) => Date.now() - new Date(d.ts).getTime() < 7 * 24 * 36e5);
 fs.writeFileSync(STATE, JSON.stringify(state, null, 1));
+logPasses(out);
 console.log(JSON.stringify(out, null, 1));
 const capped = out.filter((r) => r.action === "cap" || r.action === "cap-stop");
 if (capped.length) {
