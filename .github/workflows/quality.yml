@@ -29,6 +29,7 @@ jobs:
           node tests/freshness-guard.mjs
           node tests/edge-core.mjs
           node tests/noon-deals-produce.mjs
+          node tests/ksa-deal-post-time.mjs
       - name: Test the Telegram card rules without posting
         run: |
           node tests/telegram-channel.mjs

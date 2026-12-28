@@ -3,6 +3,7 @@
 import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
 import { workerPostedCard } from './ksa-card-worker-check.mjs';
+import { withPostTime, postLabel } from './ksa-deal-stamp.mjs';
 const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
 const CHAT=process.env.KSA_DEALS_CHAT||'@uaejobsss';
 const FILE='data/ksa-deals-queue.json';
@@ -71,9 +72,18 @@ export function affiliate(text){
   return used&&!out.includes('روابط أفلييت')?out+DISCLOSE:out;
 }
 if(due){
-  const j=await api('sendMessage',{chat_id:CHAT,text:affiliate(due.text),disable_web_page_preview:false});
+  // A deal card is built hours before it is sent, so the producer cannot stamp the post time and the
+  // card used to show only its reading time - a reader could take a two-and-a-half-hour-old price as
+  // current (Main, 28 Dec 2026). The stamp goes last, after the price and the validity.
+  const sentAt=new Date();
+  const text=due.template==='T6'?withPostTime(affiliate(due.text),sentAt.getTime()):affiliate(due.text);
+  const j=await api('sendMessage',{chat_id:CHAT,text,disable_web_page_preview:false});
   if(!j.ok)throw new Error('Telegram error: '+j.description);
-  due.status='sent';due.sent_at=new Date().toISOString();due.message_id=j.result.message_id;changed=true;
+  due.status='sent';due.sent_at=sentAt.toISOString();due.message_id=j.result.message_id;
+  // The row carries the same label the gold rows carry, so reconciliation reads the send time from the
+  // record instead of going back to the channel.
+  if(due.template==='T6')due.label=postLabel(sentAt.getTime());
+  changed=true;
   console.log('Posted',due.id,'message',j.result.message_id);
 }else console.log('Nothing due.');
 if(changed)fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
