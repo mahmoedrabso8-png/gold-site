@@ -86,7 +86,11 @@ await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
 // Pages whose prices the edge function rewrites on request.
 const live = listed.filter(p => !p.slug.startsWith('history') && /data-(p|retail-cell)\b/.test(p.hero + p.body)).map(p => url(p.lang, p.slug));
 if (live.length > 99) { console.error('Cloudflare allows 100 routes; this build needs ' + (live.length + 1)); process.exit(1); }
-await write('_routes.json', JSON.stringify({ version: 1, include: ['/api/' + '*', ...live], exclude: [] }) + '\n');
+// The legacy Blogger pattern needs the edge too: functions/_middleware.js answers 410 for
+// /YYYY/MM/<name>.html, but a Pages Function only runs for routes listed here. Without these the
+// 410 never fires and the paths keep answering 404 (found on 28 Dec, after the first deploy of it).
+const LEGACY_YEARS = ['2016','2017','2018','2019','2020','2021','2022','2023','2024','2025','2026'].map((y) => `/${y}/` + '*');
+await write('_routes.json', JSON.stringify({ version: 1, include: ['/api/' + '*', ...live, ...LEGACY_YEARS], exclude: [] }) + '\n');
 
 // ── Data for others and for the next build ──
 await write('assets/gold-history.json', JSON.stringify({ source: world.source, method: world.method, updated: world.rows.at(-1)?.day || null, rows: world.rows }));
