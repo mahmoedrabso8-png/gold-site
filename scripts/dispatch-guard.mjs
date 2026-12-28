@@ -6,6 +6,15 @@
 // deals and price-card rules with their alarms. Committed here on 28 Dec (Main) so a rebuilt box does
 // not lose the checks that catch what the CI guard does not.
 //
+// WHAT THIS GUARD PROMISES, AND WHAT IT DOES NOT (Main, 28 Dec 2026). Its latency is wake delivery, not
+// the slot offset. A pass cannot run before a wake is delivered, and delivery has been measured late by
+// minutes to over an hour on this platform: 7 minutes for one of the keeper's own wakes on 28 Dec, and
+// 72 and 54 minutes for two of Main's scheduled wakes the same day. So the honest sentence is: if the
+// poster's own run lands, the card is on time; if it does not, the card is as late as the wake. Never
+// describe this as a card landing within minutes of its slot, and never shorten the grace or the lead to
+// compensate for a late wake - that trades a real bound for a number that reads better.
+// The evidence for that sentence is printed by scripts/slot-lateness.mjs, one line per card.
+//
 // WHAT IT NEEDS FROM THE MACHINE IT RUNS ON - it is not self-contained:
 //   - Node 20 or newer.
 //   - ./slot-tally.mjs beside it. It is imported, not optional, and it is committed here for the same reason.

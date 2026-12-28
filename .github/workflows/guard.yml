@@ -14,6 +14,12 @@ name: Slot guard
 # the file's on: block was verified on main. So this is not the repo-wide 2%-21% drop: this workflow
 # specifically was never entered on the schedule, and the cause is not established.
 #
+# ITS LATENCY IS WAKE DELIVERY, NOT THE CRON (Main, 28 Dec): a pass cannot run before a wake is delivered,
+# and delivery on this platform has been measured 7, 54 and 72 minutes late on 28 Dec alone. So the guard is
+# a safety net, not a promise that a card lands within minutes of its slot: if the poster's own run lands
+# the card is on time, and if it does not the card is as late as the wake. Never shorten the grace or the
+# lead to compensate. scripts/slot-lateness.mjs prints the evidence, one line per card.
+#
 # The cover therefore lives where it cannot be missed:
 #   - inside telegram.yml, as its last step (scripts/slot-selfcheck.mjs): after every run, the slot that
 #     run was meant to serve must have a record, and the run fails loudly if it does not.
