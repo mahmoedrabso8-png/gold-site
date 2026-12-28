@@ -6,6 +6,13 @@
 // deals and price-card rules with their alarms. Committed here on 28 Dec (Main) so a rebuilt box does
 // not lose the checks that catch what the CI guard does not.
 //
+// THE CADENCE IS A FRESHNESS CONTROL, NOT A POLLING INTERVAL (Main, 28 Dec 2026). Measured that day over
+// the last ten scheduled runs of every workflow with a cron: the three with the smallest offset between
+// declared and delivered time - gulf-jobs refresh 20m, telegram 35m, mobiles refresh 54m - are exactly the
+// three this guard dispatches. The ones it does not dispatch sit 2.8 to 6.6 hours off their declared time.
+// So the 30-minute cadence sets a floor under every offset this guard covers: slow the wake down and every
+// covered workflow degrades with it. Nobody should shorten it as a cost saving without knowing that.
+//
 // WHAT THIS GUARD PROMISES, AND WHAT IT DOES NOT (Main, 28 Dec 2026). Its latency is wake delivery, not
 // the slot offset. A pass cannot run before a wake is delivered, and delivery has been measured late by
 // minutes to over an hour on this platform: 7 minutes for one of the keeper's own wakes on 28 Dec, and
