@@ -1,0 +1,184 @@
+// Slot guard, run by Actions rather than by an agent's session (Main, 28 Dec 2026).
+//
+// Why it exists: on 28 Dec the 11:00 Riyadh KSA tip was 34 minutes late because the keeper's guard
+// pass is a command an agent runs on a wake, and the wake landed while that agent was inside a long
+// build. A guard that depends on an agent being free is one long build away from a missing card.
+// This one runs on GitHub's clock instead, so a busy session cannot block it.
+//
+// What it does NOT do: fix the scheduler. GitHub drops most scheduled fires on this repo (measured
+// 2%-21% of declared fires, lateness from minutes to nineteen hours). This is a second, independent
+// dispatcher on a scheduler that drops fires - better than one dispatcher on a bad scheduler, not a
+// repair for the scheduler. Do not read a green run here as "the problem is closed".
+//
+// Rules it obeys, all of them Main's:
+// - dispatch only. It never posts to a channel; the poster decides whether a card may post, and a
+//   poster that runs and declines is an answer, not a failure to retry (latched by card id).
+// - the gold card's grace is 12 minutes past the slot, the deals grace is 10 minutes past send_at.
+// - one issue, updated, never a new one per pass.
+// - a slot it can see is missed and cannot dispatch is said in that issue and fails the run, rather
+//   than staying quiet.
+import fs from 'node:fs';
+import { dueSlot } from '../telegram.mjs';
+
+const TOKEN = process.env.GITHUB_TOKEN;
+const REPO = process.env.GITHUB_REPOSITORY;
+const API = 'https://api.github.com';
+const STATE = 'data/guard-ci-state.json';
+const ISSUE_TITLE = 'Slot guard';
+const GOLD = { workflow: 'telegram.yml', state: 'data/telegram-price-state.json', graceMs: 12 * 60e3 };
+const DEALS = { workflow: 'ksa-deals.yml', queue: 'data/ksa-deals-queue.json', graceMs: 10 * 60e3 };
+
+const H = {
+  authorization: `Bearer ${TOKEN}`,
+  accept: 'application/vnd.github+json',
+  'user-agent': 'gold-site-slot-guard',
+  'x-github-api-version': '2022-11-28',
+};
+async function gh(path, init = {}) {
+  const r = await fetch(API + path, { ...init, headers: { ...H, ...(init.headers || {}) } });
+  const text = await r.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = text; }
+  return { status: r.status, body };
+}
+
+const state = (() => {
+  try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return {}; }
+})();
+state.attempts = state.attempts || {};
+state.reported = state.reported || [];
+let stateChanged = false;
+function saveState() { fs.writeFileSync(STATE, JSON.stringify(state, null, 1)); }
+
+const now = new Date();
+const attention = [];
+const acted = [];
+const notes = [];
+
+async function runsFor(workflow) {
+  const r = await gh(`/repos/${REPO}/actions/workflows/${workflow}/runs?per_page=20`);
+  if (r.status !== 200) {
+    notes.push(`${workflow}: run list unreadable (http ${r.status}); cannot tell a missed slot from a sent one, so this pass will not dispatch on a guess`);
+    return null;
+  }
+  return r.body.workflow_runs || [];
+}
+
+async function dispatch(workflow, why, key) {
+  const r = await gh(`/repos/${REPO}/actions/workflows/${workflow}/dispatches`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ref: 'main' }),
+  });
+  if (r.status === 204) {
+    acted.push(`${workflow} - ${why}`);
+    state.attempts[key] = now.toISOString();
+    stateChanged = true;
+    return true;
+  }
+  attention.push(`${workflow} could not be dispatched (http ${r.status}) - ${why}. A card is promised and nothing has asked for it.`);
+  return false;
+}
+
+// ---- gold card (telegram.yml) ------------------------------------------------
+try {
+  const slot = dueSlot(now);
+  const posts = (JSON.parse(fs.readFileSync(GOLD.state, 'utf8')).posts) || [];
+  const row = posts.find((p) => p.key === slot.key);
+  const posted = row && !row.status;
+  const minsPast = Math.round((now.getTime() - slot.at.getTime()) / 60000);
+  if (posted) {
+    notes.push(`gold ${slot.key}: posted${row.message_id ? ` (message ${row.message_id})` : ''}`);
+  } else if (now.getTime() < slot.at.getTime() + GOLD.graceMs) {
+    notes.push(`gold ${slot.key}: inside its 12-minute grace, the poster's own fire owns it`);
+  } else if (state.attempts[`gold:${slot.key}`]) {
+    notes.push(`gold ${slot.key}: already dispatched at ${state.attempts[`gold:${slot.key}`]}`);
+  } else {
+    const runs = await runsFor(GOLD.workflow);
+    if (runs) {
+      const live = runs.filter((r) => r.status === 'queued' || r.status === 'in_progress');
+      const ranSince = runs.some((r) => new Date(r.created_at).getTime() >= slot.at.getTime() - 5 * 60000);
+      if (live.length) notes.push(`gold ${slot.key}: run in flight (${live.map((r) => '#' + r.run_number).join(', ')}), leaving it`);
+      else if (ranSince) attention.push(`gold ${slot.key}: a run started since the slot and the state row carries no card - the poster ran and did not post. Not re-dispatching; the poster decides.`);
+      else await dispatch(GOLD.workflow, `slot ${slot.key} has no run and no card, ${minsPast} minutes past it`, `gold:${slot.key}`);
+    }
+  }
+} catch (e) {
+  attention.push(`gold check failed: ${e.message}`);
+}
+
+// ---- KSA deals (ksa-deals.yml) ----------------------------------------------
+try {
+  const q = JSON.parse(fs.readFileSync(DEALS.queue, 'utf8'));
+  const broken = q.filter((c) => c.status === 'queued' && Date.parse(c.expire_at) + 60000 < now.getTime());
+  for (const c of broken) {
+    if (state.reported.includes(c.id)) continue;
+    attention.push(`${c.id}: its stated validity (${c.expire_at}) passed while it was still queued - a card was promised to the channel and never sent`);
+    state.reported.push(c.id);
+    stateChanged = true;
+  }
+  const due = q.filter(
+    (c) => c.status === 'queued' && Date.parse(c.send_at) + DEALS.graceMs <= now.getTime() && Date.parse(c.expire_at) > now.getTime()
+  );
+  if (!due.length) notes.push('deals: nothing due');
+  for (const c of due) {
+    const key = `deals:${c.id}`;
+    const at = state.attempts[key];
+    if (at) { notes.push(`deals ${c.id}: already dispatched at ${at}`); continue; }
+    const runs = await runsFor(DEALS.workflow);
+    if (!runs) continue;
+    const live = runs.filter((r) => r.status === 'queued' || r.status === 'in_progress');
+    if (live.length) { notes.push(`deals ${c.id}: run in flight, leaving it`); continue; }
+    const ranSince = runs.some((r) => new Date(r.created_at).getTime() >= Date.parse(c.send_at) - 5 * 60000);
+    if (ranSince) {
+      if (!state.reported.includes(c.id)) {
+        attention.push(`deals ${c.id}: a run exists since the slot and the row is still queued - the poster ran and declined. Not re-dispatching.`);
+        state.reported.push(c.id);
+        stateChanged = true;
+      }
+      continue;
+    }
+    await dispatch(DEALS.workflow, `${c.id} still queued past its slot with no run behind it`, key);
+  }
+} catch (e) {
+  attention.push(`deals check failed: ${e.message}`);
+}
+
+if (stateChanged) saveState();
+
+// ---- one issue, updated ------------------------------------------------------
+const list = (a) => (a.length ? a.map((x) => `- ${x}`).join('\n') : '- nothing');
+const body = [
+  `Last pass: ${now.toISOString()}`,
+  '',
+  '**Attention**',
+  list(attention),
+  '',
+  '**Dispatched this pass**',
+  list(acted),
+  '',
+  '**Skipped, and why**',
+  list(notes),
+  '',
+  '---',
+  'Standing note: this guard is a second dispatcher, not a scheduler fix. GitHub drops most scheduled',
+  'fires on this repo (measured 2%-21% of declared fires, lateness from minutes to nineteen hours).',
+  'A green run here means the guard did its job on this pass, not that the slots now have a clock.',
+  "Only a trigger outside GitHub's scheduler gives them one.",
+].join('\n');
+
+try {
+  const open = await gh(`/repos/${REPO}/issues?state=open&per_page=50`);
+  const found = (open.body || []).find((i) => i.title === ISSUE_TITLE && !i.pull_request);
+  if (found) await gh(`/repos/${REPO}/issues/${found.number}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body }) });
+  else await gh(`/repos/${REPO}/issues`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: ISSUE_TITLE, body }) });
+} catch (e) {
+  console.error(`could not write the issue: ${e.message}`);
+}
+
+console.log(JSON.stringify({ attention, acted, notes }, null, 1));
+if (attention.length) {
+  console.log(`ATTENTION: ${attention.length} item(s) need a person`);
+  process.exit(1);
+}
+console.log('nothing to report');
