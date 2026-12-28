@@ -309,6 +309,7 @@ async function gh(url, opts = {}) {
 // the same scheduler. It buys redundancy (two crons missing on the same day is much less likely than
 // one) and half an hour of cover. It is not independence, and nothing here should assume it is.
 const DEALS = { repo: "mahmoedrabso8-png/gold-site", workflow: "ksa-deals.yml", file: "data/ksa-deals-queue.json" };
+const DEALS_PRODUCER = "ksa-deals-daily.yml";
 const DEALS_ALERT = path.join(STATE_DIR, "deals-alert.json");
 const DEALS_STATE = path.join(STATE_DIR, "deals-guard.json");
 const DEALS_BLIND = path.join(STATE_DIR, "deals-blind.json");
@@ -392,6 +393,32 @@ async function dealsPass() {
       rec.broken = [rec.producerMissing];
       if (!rec.action || rec.action === "ok") rec.action = "no-cards-for-today";
       fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: "no-cards-for-today", day: riyadhDay }) + "\n");
+      // Dispatch the producer, once per Riyadh day (Main, 28 Dec). The alarm above stays: it is what tells
+      // us the producer failed after we dispatched it, and a silent successful dispatch would be the same
+      // blindness one layer down. The latch keys on the DAY, not on the run - two dispatches inside one
+      // Riyadh day would regenerate cards the poster may already have sent, and a day rolling over at
+      // 00:00 Riyadh is a new day by design, not a loop.
+      const pkey = `producer:${riyadhDay}`;
+      const pstate = (() => { try { return JSON.parse(fs.readFileSync(DEALS_STATE, "utf8")); } catch { return {}; } })();
+      const pat = (pstate.attempts || {})[pkey];
+      if (pat) {
+        rec.producerAttempt = `dispatched at ${pat.at}${pat.run ? ` (run ${pat.run})` : " and no cards appeared"}; not retrying inside ${riyadhDay}`;
+      } else if (DRY) {
+        rec.producerAttempt = "would dispatch ksa-deals-daily";
+      } else {
+        const d = await gh(`https://api.github.com/repos/${DEALS.repo}/actions/workflows/${DEALS_PRODUCER}/dispatches`, {
+          method: "POST",
+          headers: { ...UA, "content-type": "application/json" },
+          body: JSON.stringify({ ref: "main" }),
+        });
+        rec.producerDispatchStatus = d.status;
+        const at = new Date().toISOString();
+        const attempts = { ...(pstate.attempts || {}) };
+        attempts[pkey] = { at, run: "", status: d.status };
+        fs.writeFileSync(DEALS_STATE, JSON.stringify({ ...pstate, attempts }, null, 1));
+        rec.producerAttempt = d.status === 204 ? `dispatched ksa-deals-daily at ${at}` : `dispatch failed http ${d.status}`;
+        fs.appendFileSync(LOG, JSON.stringify({ ts: at, repo: "deals", action: "producer-dispatched", day: riyadhDay, status: d.status }) + "\n");
+      }
     }
     const CLAIMED = new Set(["T4", "T5", "T6"]);
     const unclaimed = all.filter((x) => x.status === "queued" && !CLAIMED.has(x.template));
