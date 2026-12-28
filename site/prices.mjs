@@ -14,7 +14,7 @@ export function pricePages(ctx, ui, bl) {
     add(L, '', {
       cls: 'home',
       title: t('سعر الذهب اليوم في الإمارات بالدرهم: عيار 21 و22 و24 و18', 'Gold Rate in Dubai & UAE Today (AED): 24K, 22K, 21K, 18K'),
-      desc: t('أسعار الذهب اليوم في الإمارات ودبي وأبوظبي والشارقة بالدرهم والدولار: عيار 21 و24 و22 و18 (سعر محلات دبي DGJG والخام)، والسبائك وحاسبة المصنعية.', 'Today’s gold rate in Dubai, Abu Dhabi and Sharjah in AED and USD: 24K, 22K, 21K and 18K per gram at the DGJG shop rate and raw, plus bars and a making-charge calculator.'),
+      desc: t('أسعار الذهب اليوم في الإمارات ودبي وأبوظبي والشارقة بالدرهم والدولار: عيار 21 و24 و22 و18 (سعر محلات دبي DGJG والخام)، والسبائك وحاسبة المصنعية.', 'Today’s gold rate in Dubai, Abu Dhabi and Sharjah in AED and USD: 24K, 22K, 21K and 18K per gram at the DGJG shop rate and raw, plus bars and a calculator.'),
       h1: t('سعر الذهب اليوم في الإمارات ودبي بالدرهم', 'Gold Rate Today in Dubai and the UAE'),
       hero: move(L, t(21, 22)) + board(L) + notes(L),
       body: bl.invoice(L, { k: t(21, 22) })
