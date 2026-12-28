@@ -57,9 +57,11 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'mahmoedrabso' }} --branch=main
       - name: Keep the DGJG price archive
-        # The source has no past prices to ask for, so a reading that is not committed is lost.
-        # Never blocks the deploy; a rejected push is a race with another workflow and is retried.
-        continue-on-error: true
+        # The source has no past prices to ask for, so a reading that is not committed is lost, and
+        # lost for good. Main, 28 Dec 2026: this step used to be continue-on-error, which is the one
+        # kind of step that cannot be silent - a green run hid a permanent loss. A rejected push is a
+        # race with another workflow and is retried three times; a third failure is a lost reading and
+        # turns the run red.
         run: |
           git config user.name "dgjg-archive-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -71,17 +73,26 @@ jobs:
             sleep 4
           done
           exit 1
+      - name: The archive must carry today's reading
+        # The archive step can succeed and still add nothing (a read that produced no slot, an
+        # unreadable file it refused to overwrite). Main, 28 Dec 2026: the thing that was missing was
+        # a check that dgjg-history.json grew by a reading for today; if it did not, that is red.
+        run: node scripts/check-dgjg-archive.mjs
       - name: Notify IndexNow
         run: node scripts/indexnow.mjs || true
-      - name: Morning safety net for the jobs digest
+      - name: Morning safety net for the jobs digest (OFF 28 Dec 2026)
+        # OFF, and left in the file so it is restored rather than rewritten. Posting in jobs-digest.yml
+        # is commented out since 27 Dec 2026 (the channel became UAE gold prices only), so this net was
+        # dispatching a workflow that cannot post: noise at best, and a false sense of coverage at worst.
+        # Main, 28 Dec 2026: turn it off now, and bring it back with the digest, not before. To turn it
+        # back on, delete the `if: false` line below once jobs-digest.yml has a posting step again.
         # GitHub delivers only about one of jobs-digest's 28 daily cron slots, and it arrives hours
         # late: 5-15 Dec, every scheduled fire of that workflow landed between 14:09Z and 23:08Z for
         # a 03:07-09:52Z window, while this workflow's own 3-hourly schedule kept arriving on time
         # (05:57Z today). So the digest is dispatched from here when the morning post is still
         # missing. It stays idempotent: jobs-digest exits immediately if its state file already
         # carries today, so a dispatch after the post has gone out does nothing.
-        if: github.event_name == 'schedule'
-        continue-on-error: true
+        if: false
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
