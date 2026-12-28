@@ -43,7 +43,7 @@ try {
   try { const last = JSON.parse(await read('data/dgjg-last.json')); if (last.karats && last.karats[24] > 0) retail = last; } catch { console.warn('no saved shop price either'); }
 }
 const hist = await recordDgjg(fresh ? retail : null), days = dgjgDays(hist);
-const shop = retail ? Object.fromEntries(KS.map(k => [k, Number(retail.karats[k])])) : null;
+const shop = retail ? Object.fromEntries([...KS, 14].map(k => [k, Number(retail.karats[k])]).filter(x => x[1] > 0)) : null;
 const before = dgjgPrev(days, now);
 
 // The two text fonts travel inside the page: the first paint already has them, so nothing moves when a font arrives.
