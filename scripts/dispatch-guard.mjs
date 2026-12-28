@@ -378,6 +378,21 @@ async function dealsPass() {
     // An unclaimed card type is how a gap is found on purpose rather than by a card going missing
     // (Main, 28 Dec). Every live template needs a rule that names it; a queued card whose template no
     // rule claims is reported here instead of sitting uncovered until someone notices a late post.
+    // The day's cards have to exist at all (28 Dec). The producer's cron is declared for 02:20Z and its
+    // scheduled runs land 08:52-09:55Z, six to seven hours late, every day this week; today's cards exist
+    // only because someone dispatched it at 04:39Z. If it never runs, no card exists for the day, every
+    // rule below reads "nothing due", and the first tip of the morning has nothing to post - the same
+    // "no row at all" shape as the price card. So: after 09:00 Riyadh, a day with no cards at all is an
+    // alarm, not a quiet pass.
+    const riyadhDay = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" });
+    const riyadhHour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", hour: "2-digit", hour12: false }).format(new Date()));
+    const todays = all.filter((x) => String(x.send_at || "").slice(0, 10) === riyadhDay);
+    if (riyadhHour >= 9 && !todays.length) {
+      rec.producerMissing = `no card exists for the Riyadh day ${riyadhDay}, so the producer has not run`;
+      rec.broken = [rec.producerMissing];
+      if (!rec.action || rec.action === "ok") rec.action = "no-cards-for-today";
+      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: "no-cards-for-today", day: riyadhDay }) + "\n");
+    }
     const CLAIMED = new Set(["T4", "T5", "T6"]);
     const unclaimed = all.filter((x) => x.status === "queued" && !CLAIMED.has(x.template));
     if (unclaimed.length) {
@@ -1057,7 +1072,7 @@ if (capped.length) {
     `CAP BINDING, SITE STILL STALE: ${capped.map((r) => `${r.repo} stale ${r.ageH}h, ${r.capSeen12h ?? "?"} dispatches on the workflow in 12h (${r.capUsed} of them mine, cap ${CAP_PER_12H})`).join("; ")} -- message Main now`
   );
 }
-const dealsBroken = out.filter((r) => r.action === "unclaimed-card-type" || r.action === "poster-declined" || r.action === "promise-broken" || (r.promiseBroken && r.promiseBroken.length) || r.action === "owner-missed" || r.action === "dispatch-failed" || (r.check === "deals" && r.action === "error"));
+const dealsBroken = out.filter((r) => r.action === "no-cards-for-today" || r.action === "unclaimed-card-type" || r.action === "poster-declined" || r.action === "promise-broken" || (r.promiseBroken && r.promiseBroken.length) || r.action === "owner-missed" || r.action === "dispatch-failed" || (r.check === "deals" && r.action === "error"));
 if (dealsBroken.length) {
   console.log(
     `DEALS ALARM: ${dealsBroken.map((r) => `${r.action} ${JSON.stringify(r.broken || r.promiseBroken || r.error || r.dispatchStatus || "")}`).join("; ")} -- message Main now, a card was promised and not sent`
