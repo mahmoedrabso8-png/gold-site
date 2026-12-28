@@ -7,16 +7,27 @@ name: Slot guard
 # the pass did not run at all. A guard that depends on an agent being free is one long build away
 # from a missing card. This workflow has no agent in the path.
 #
-# What it is not: a fix for the scheduler. GitHub drops most scheduled fires on this repo - measured
-# 2% to 21% of declared fires, lateness from minutes to nineteen hours - so a 15-minute cron here
-# will not fire 96 times a day. Two independent dispatchers on a scheduler that drops fires is
-# better than one; it is not the same as giving the slots a clock. Only a trigger outside GitHub's
-# scheduler does that.
+# MEASURED 28 DEC 2026, AND THE REASON NOT TO RELY ON THIS FILE AS COVER: its cron has never fired.
+# It went live at 08:46Z and by 14:10Z - 5h23m, 21 expected fires on */15 - the scheduler had produced
+# zero of them, while telegram.yml (09:00Z, 09:58Z), ksa-deals-daily (09:55Z), jobs-digest (12:57Z) and
+# deploy (11:34Z) all fired in the same window. Its state on the API was "active" the whole time, and
+# the file's on: block was verified on main. So this is not the repo-wide 2%-21% drop: this workflow
+# specifically was never entered on the schedule, and the cause is not established.
+#
+# The cover therefore lives where it cannot be missed:
+#   - inside telegram.yml, as its last step (scripts/slot-selfcheck.mjs): after every run, the slot that
+#     run was meant to serve must have a record, and the run fails loudly if it does not.
+#   - the keeper's slot-anchored pass, for a slot where telegram.yml did not run at all.
+# This workflow is kept as a MANUAL dispatch tool: it still holds the deals, price-card and gold logic
+# and it keeps its issue. Dispatch it by hand when you want that pass. Do not describe it as automatic
+# cover, and do not add a second cron hoping it behaves differently.
 #
 # It dispatches. It never posts to a channel: the poster decides whether a card may post, and a
 # poster that runs and declines is an answer, not a retry. Findings go to one issue that is updated
 # in place, and a missed slot it cannot dispatch fails the run rather than staying quiet.
 on:
+  # Kept so the file stays a valid scheduled workflow, but treat the cron as unproven: it produced zero
+  # fires in its first 5h23m. The real cover is the self-check inside telegram.yml.
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:

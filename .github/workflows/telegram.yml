@@ -93,4 +93,16 @@ jobs:
             git commit -q -m "chore: telegram price post state [skip ci]"
             git pull --rebase --autostash -q origin main
             git push -q
+      # The guard that protects a slot has to run inside the workflow that posts it (Main, 28 Dec 2026).
+      # guard.yml was built as a second dispatcher on a 15-minute cron and its cron has never fired in this
+      # repo - 0 of 21 expected fires in 5h23m on 28 Dec while telegram, ksa-deals-daily, jobs-digest and
+      # deploy all fired in the same window - so nothing automatic can be trusted to dispatch it. This step
+      # is the cover: after posting, check that the slot this run was meant to serve has a record, and fail
+      # the run loudly if it does not. A slot missed entirely, with no run here at all, is the keeper's
+      # slot-anchored pass's job.
+      - name: Slot self-check (did the slot this run served get recorded?)
+        if: always() && inputs.delete_message_id == '' && inputs.set_description == ''
+        run: node scripts/slot-selfcheck.mjs
+        env:
+          TG_LIB: '1'
           fi
