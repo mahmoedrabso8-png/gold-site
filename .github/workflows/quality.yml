@@ -28,3 +28,10 @@ jobs:
           node tests/ksa-card-worker-check.mjs
           node tests/freshness-guard.mjs
           node tests/edge-core.mjs
+      - name: Test the Telegram card rules without posting
+        run: |
+          node tests/telegram-channel.mjs
+          node tests/telegram-held.mjs
+          node tests/telegram-quote.mjs
+          node tests/telegram-weekend.mjs
+          node tests/telegram-zone-label.mjs
