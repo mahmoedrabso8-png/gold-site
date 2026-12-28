@@ -26,6 +26,13 @@ const tuesday = new Date('2026-12-15T10:37:00Z');
 assert.equal(closedDayCard([posted('2026-12-15', '2026-12-15:02:00', 7001)], dueSlot(tuesday).dayKey, tuesday), null);
 assert.equal(plan({ posts: [posted('2026-12-15', '2026-12-15:02:00', 7001)] }, tuesday).action, 'post');
 
+// نافذة السماح 12 دقيقة: تشغيل يصل قبل الفتحة بـ10.4 دقيقة يخدم الفتحة القادمة، لا السابقة.
+// هذا هو عطل 28 ديسمبر: تشغيل 01:49:36Z أُغلق على فتحة 02:00 فلم تُنشر بطاقتها.
+assert.equal(dueSlot(new Date('2026-12-28T01:49:36Z')).key, '2026-12-28:02:00');
+assert.equal(dueSlot(new Date('2026-12-19T09:49:36Z')).key, '2026-12-19:10:00');
+// وقبل الفتحة بـ13 دقيقة يبقى على الفتحة السابقة.
+assert.equal(dueSlot(new Date('2026-12-19T09:47:00Z')).key, '2026-12-19:06:00');
+
 // بطاقة اليوم المرفوضة أو المؤجَّلة ليست بطاقة: اليوم المغلق ما زال بلا منشور، فالفتحة التالية تنشر.
 const refused = { posts: [{ key: '2026-12-19:02:00', day: '2026-12-19', slot: '2026-12-19T02:00:00.000Z', at: '2026-12-19T02:07:00.000Z', status: 'refused', reason: 'price response 300m old' }] };
 assert.equal(closedDayCard(refused.posts, dueSlot(saturday).dayKey, saturday), null);
