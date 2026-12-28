@@ -48,7 +48,8 @@ const STATE_FILE = 'data/telegram-price-state.json';
 const SLOTS = ['02:00', '06:00', '10:00', '14:00', '18:00', '22:00'];
 // التشغيل يسبق الفتحة دقائق حتى تصل البطاقة مع افتتاحها لا بعد عشر دقائق.
 // نافذة السماح تحدد أي فتحة يخدمها التشغيل، ولا تغيّر موعد الفتحة نفسها.
-const SLOT_LEAD_MIN = 8;
+// 12 دقيقة: تشغيل :55 يصل قبل الفتحة بنحو عشر دقائق فيخدمها، بدل أن يُنسب للفتحة السابقة ويرفضها.
+const SLOT_LEAD_MIN = 12;
 function dueSlot(now) {
   const y = now.getUTCFullYear(), m = now.getUTCMonth(), d = now.getUTCDate();
   const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
