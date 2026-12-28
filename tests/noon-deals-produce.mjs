@@ -1,0 +1,52 @@
+// بطاقة عرض نون: النص يقول ما تقوله صفحة نون نفسها، وينسب النسبة المئوية إليها.
+// الفحص هنا على النص الذي يبنيه المنتج، لا على أي إرسال: التشغيل كله بـ --dry ولا يكتب قائمة.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const dir = mkdtempSync(join(tmpdir(), 'noon-produce-'));
+const valid = new Date(Date.now() + 24 * 3600e3).toISOString();
+const base = {
+  url: 'https://www.noon.com/saudi-en/test-tv/N70000001V/p/',
+  name: 'Test TV 100 Inch QNED86 MiniLED',
+  price: 5999,
+  strike: 24699,
+  avail: 'https://schema.org/InStock',
+  valid,
+  seller: 'noon',
+};
+const parse = (s) => JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));
+const run = (cands) => {
+  const f = join(dir, 'c.json');
+  writeFileSync(f, JSON.stringify(cands));
+  const r = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f, '--dry', '--slot', '17:00'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, 'the producer must exit clean: ' + (r.stderr || ''));
+  return parse(r.stdout);
+};
+
+// 1) النسبة تُنسب إلى الصفحة، لا تُقدَّم كتأكيد منّا.
+const plain = run([base]);
+assert.equal(plain.produced, 1);
+assert.match(plain.card.text, /خصم 75% \(نسبة نون على الصفحة\)/);
+assert.doesNotMatch(plain.card.text, /خصم 75%\)\n/, 'a bare percentage is not allowed');
+// 2) الرقم المذكور هو سعر JSON-LD، لا سعر «مع العروض».
+assert.match(plain.card.text, /5,999 ر\.س/);
+assert.doesNotMatch(plain.card.text, /5,899/);
+// 3) شارة «أقل سعر في 90 يوم» تظهر فقط حين تكون الصفحة تعرضها.
+assert.doesNotMatch(plain.card.text, /أقل سعر في 90 يوم/);
+assert.equal(plain.card.facts.lowest_90_days, false);
+const corroborated = run([{ ...base, lowest90: true, offersPrice: 5899 }]);
+assert.match(corroborated.card.text, /أقل سعر في 90 يوم/);
+assert.equal(corroborated.card.facts.lowest_90_days, true);
+// 4) حين تعرض الصفحة سعرًا أقل «مع العروض»، البطاقة تقول إن رقمها قبل تلك العروض.
+assert.match(corroborated.card.text, /5,999 ر\.س \(قبل عروض الخصم\)/);
+assert.equal(corroborated.card.facts.offers_price, 5899);
+// 5) بلا سعر مشطوب لا بطاقة، والسبب مذكور بالعدد.
+const noStrike = run([{ ...base, strike: null }]);
+assert.equal(noStrike.produced, 0);
+assert.equal(noStrike.rejected.no_strike, 1);
+
+rmSync(dir, { recursive: true, force: true });
+console.log('noon-deals-produce: 10 assertions passed, no card written, no send');

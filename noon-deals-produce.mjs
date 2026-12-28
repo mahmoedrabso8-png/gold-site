@@ -15,6 +15,13 @@
 // Expiry is the store's own priceValidUntil, not our idea of when an offer probably ends. If the page
 // does not state one, there is no card: a card that outlives its offer is a wrong price on the channel.
 //
+// Whose number is the percentage. Main, 28 Dec 2026: the card reports the store's claim, it does not
+// certify it, so the discount is attributed to the page in the card text. And the corroboration the
+// page actually shows is carried with it: noon's own "Lowest price in 90 days" badge, when the page
+// shows one. Where the page also displays a lower with-offers price beside the plain price, the card
+// says the number it quotes is before those offers, so a reader who clicks and sees the smaller
+// figure does not feel the card misled them. The quoted price itself stays the JSON-LD price.
+//
 // The reading happens in the browser (noon refuses plain HTTP clients: Akamai answers a 59KB head with
 // no body), and the browser hands this script a JSON array of candidates. This script is the part that
 // decides and writes; the fetch is the part that cannot live in a cron.
@@ -106,7 +113,9 @@ const readText = fmtRiyadh(now, true);
 
 const lines = [];
 lines.push(`🟡 نون السعودية | ${name}`);
-lines.push(`السعر على صفحة نون: ${money(pick.price)} ر.س بدل ${money(pick.strike)} ر.س (خصم ${pct}%)`);
+const offersNote = pick.offersPrice > 0 && pick.offersPrice < pick.price ? ' (قبل عروض الخصم)' : '';
+lines.push(`السعر على صفحة نون: ${money(pick.price)} ر.س${offersNote} بدل ${money(pick.strike)} ر.س — خصم ${pct}% (نسبة نون على الصفحة)`);
+if (pick.lowest90) lines.push('📉 أقل سعر في 90 يوم (شارة نون على الصفحة)');
 if (pick.seller && !/^نون$|^noon$/i.test(String(pick.seller).trim())) {
   lines.push(`البائع: ${String(pick.seller).trim()} (بيع عبر نون، وليس نون نفسها)`);
 }
@@ -152,6 +161,8 @@ const card = {
     seller: pick.seller || null,
     availability: pick.avail || null,
     price_valid_until: pick.valid,
+    lowest_90_days: !!pick.lowest90,
+    offers_price: pick.offersPrice > 0 ? pick.offersPrice : null,
     read_at: new Date().toISOString(),
   },
 };
