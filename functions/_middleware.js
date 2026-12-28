@@ -6,6 +6,7 @@ import { goldQuote, shopPrice } from '../edge-quotes.mjs';
 import { priceState } from '../price-state.mjs';
 import { rawNote, shopNote } from '../site/wording.mjs';
 import { dgjgCell, dgjgChange, dgjgDay, dgjgPrev, dgjgSentence, dgjgSlotOf, dgjgUnpack } from '../dgjg-move.mjs';
+import { LEGACY_KEEP } from '../site/legacy-keep.mjs';
 
 const safe = fn => ({ element(el) { try { fn(el); } catch { /* keep the built value */ } } });
 
@@ -15,11 +16,14 @@ const safe = fn => ({ element(el) { try { fn(el); } catch { /* keep the built va
 // it to drop them. The 108 slugs with a real company, category or article equivalent keep their 301 in
 // _redirects, which Cloudflare applies before this function, so this only catches what has no destination.
 const LEGACY_BLOG = /^\/\d{4}\/\d{2}\/.+\.html$/;
+// The edge runs this middleware before it applies _redirects, so a slug that keeps a real 301 must be
+// excluded here or it would answer 410 instead. Verified live on 28 Dec: without this the naffco slug
+// answered 410 in place of its 301 to /category/engineering.
 
 export async function onRequest(context) {
   const { request } = context;
   const url = new URL(request.url);
-  if (LEGACY_BLOG.test(url.pathname)) {
+  if (LEGACY_BLOG.test(url.pathname) && !LEGACY_KEEP.has(url.pathname)) {
     return new Response('Gone. This address was an article on the old blog and has no equivalent page.\n', {
       status: 410,
       headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' },
