@@ -70,8 +70,11 @@ jobs:
           cp data/dgjg-history.json /tmp/dgjg-ours.json
           git commit -q -m "chore: dgjg price archive [skip ci]"
           for i in 1 2 3; do
+            # FETCH_HEAD, not origin/main: a checkout in Actions fetches the branch into FETCH_HEAD and
+            # refs/remotes/origin/main can stay behind, so rebasing on it is a silent no-op and the
+            # push then fails three times for a reason the log never names (28 Dec 2026).
             git fetch -q origin main
-            if git rebase -q origin/main 2>/dev/null; then
+            if git rebase -q FETCH_HEAD; then
               git push -q origin HEAD:main && exit 0
             else
               # A rebase conflict is not transient: another workflow committed a reading at the same
@@ -81,10 +84,10 @@ jobs:
               # merged file. The merge refuses to print a result that lost this run's newest reading,
               # so a merge that ends with the reading still missing fails here instead of looking done.
               git rebase --abort || true
-              git show origin/main:data/dgjg-history.json > /tmp/dgjg-theirs.json
+              git show FETCH_HEAD:data/dgjg-history.json > /tmp/dgjg-theirs.json
               node scripts/merge-dgjg-archive.mjs /tmp/dgjg-ours.json /tmp/dgjg-theirs.json > data/dgjg-history.json || exit 1
               cp data/dgjg-history.json /tmp/dgjg-ours.json
-              git reset -q --soft origin/main
+              git reset -q --soft FETCH_HEAD
               git add data/dgjg-history.json
               git commit -q -m "chore: dgjg price archive [skip ci]"
             fi
