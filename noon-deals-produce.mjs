@@ -87,7 +87,13 @@ if (!passed.length) {
 passed.sort((a, b) => b.pct - a.pct || a.price - b.price);
 const pick = passed[0];
 
-const money = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+// A price that ends in a zero still shows two decimals: "484.4 ر.س" reads as a typo to anyone
+// looking at a price, and the second number a deal card shows is the one it is trusted on.
+// Whole prices stay whole (1,899 not 1,899.00).
+const money = (n) => Number(n).toLocaleString('en-US', {
+  minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2,
+  maximumFractionDigits: 2,
+});
 // The card's percentage is arithmetic on two prices the page states, so it is never allowed to be
 // larger than the store's own figure: noon rounds its badge down (599/888 shows "خصم 32%"), so a
 // rounded-up 33% on the card would contradict the page it links to. Floor, never round up.

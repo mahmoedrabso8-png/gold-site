@@ -48,5 +48,14 @@ const noStrike = run([{ ...base, strike: null }]);
 assert.equal(noStrike.produced, 0);
 assert.equal(noStrike.rejected.no_strike, 1);
 
+// 6) سعر مشطوب ينتهي بعُشر يظهر بخانتين عشريتين: «484.4 ر.س» يُقرأ كخطأ مطبعي في الرقم الثاني
+// الذي تُصدَّق به البطاقة. السعر الصحيح يبقى بلا كسور.
+const tenth = run([{ ...base, price: 244.35, strike: 484.4 }]);
+assert.match(tenth.card.text, /484\.40 ر\.س/);
+assert.doesNotMatch(tenth.card.text, /484\.4 ر\.س/);
+assert.match(tenth.card.text, /244\.35 ر\.س/);
+const whole = run([{ ...base }]);
+assert.match(whole.card.text, /5,999 ر\.س/);
+
 rmSync(dir, { recursive: true, force: true });
-console.log('noon-deals-produce: 10 assertions passed, no card written, no send');
+console.log('noon-deals-produce: 14 assertions passed, no card written, no send');
