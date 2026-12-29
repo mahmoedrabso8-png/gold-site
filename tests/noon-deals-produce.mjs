@@ -2,7 +2,7 @@
 // الفحص هنا على النص الذي يبنيه المنتج، لا على أي إرسال: التشغيل كله بـ --dry ولا يكتب قائمة.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -69,5 +69,35 @@ const smallOnAccessory = run([{ ...controller, price: 244.35, strike: 484.4 }, w
 assert.match(smallOnAccessory.card.facts.name, /Washing Machine/, 'the household item must win when the discounts are close');
 assert.equal(smallOnAccessory.card.facts.fit_kind, 'full');
 
+// 9-11) إعادة القراءة قبل النشر: النص يُعاد بناؤه من قراءة واحدة، فإن تغيّر السعر تغيّر النص، وإن
+// اختفى العرض أو انتهت صلاحيته حُذف الصف بدل نشر شيء لم يعد صحيحًا.
+const qf = join(dir, 'queue.json');
+const seed = (facts) => {
+  writeFileSync(qf, JSON.stringify([{ id: 'noon-deal-test', store: 'noon', template: 'T6', status: 'queued', text: 'old text', link: base.url, send_at: new Date().toISOString(), expire_at: valid, facts }], null, 1) + '\n');
+};
+const verify = (cands, id = 'noon-deal-test') => {
+  const f = join(dir, 'v.json');
+  writeFileSync(f, JSON.stringify(cands));
+  const r = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f, '--verify', id, '--file', qf], { encoding: 'utf8' });
+  assert.equal(r.status, 0, 'verify must exit clean: ' + (r.stderr || ''));
+  return parse(r.stdout);
+};
+seed({ price: 5999, strikethrough: 24699, discount_pct: 75 });
+const held = verify([base]);
+assert.equal(held.verified, true);
+assert.equal(held.changed, false);
+assert.match(held.text, /5,999 ر\.س/, 'the text is rebuilt from the fresh read');
+const moved = verify([{ ...base, price: 5499 }]);
+assert.equal(moved.changed, true);
+assert.match(moved.text, /5,499 ر\.س بدل 24,699 ر\.س/);
+const qAfter = JSON.parse(readFileSync(qf, 'utf8'));
+assert.equal(qAfter[0].facts.price, 5499);
+assert.equal(qAfter[0].facts.price_changed_from.price, 5999);
+seed({ price: 5999, strikethrough: 24699, discount_pct: 75 });
+const gone = verify([{ ...base, price: 24699 }]);
+assert.equal(gone.dropped, true);
+const qDrop = JSON.parse(readFileSync(qf, 'utf8'));
+assert.equal(qDrop[0].status, 'dropped');
+
 rmSync(dir, { recursive: true, force: true });
-console.log('noon-deals-produce: 18 assertions passed, no card written, no send');
+console.log('noon-deals-produce: 26 assertions passed, no card written, no send');

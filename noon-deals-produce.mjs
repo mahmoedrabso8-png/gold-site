@@ -31,21 +31,30 @@
 // beats 20% on a fridge, while a 49% controller loses to a 41% washing machine. The card still prints
 // the store's own percentage; the weight only decides which card is made.
 //
+// Read once at noon, then read again before the post. Main, 29 Dec 2026: the noon card was being
+// read at 12:16 and posted at 17:21, five hours later, and a deals channel exists so a reader can
+// catch a price that is still there. So --verify <card-id> runs minutes before the slot with a fresh
+// read of the same page and does exactly one of three things: restate the card from that read when the
+// numbers hold, rebuild it when they moved, or mark the row dropped when the offer is gone or its
+// validity has passed. It never posts, and it never edits a card into something no one approved: the
+// text it writes is the same builder on the page as it stands.
+//
 // The reading happens in the browser (noon refuses plain HTTP clients: Akamai answers a 59KB head with
 // no body), and the browser hands this script a JSON array of candidates. This script is the part that
 // decides and writes; the fetch is the part that cannot live in a cron.
 //
 // Usage: node noon-deals-produce.mjs --candidates /tmp/noon-candidates.json [--slot 17:00] [--dry]
-//        [--status draft|queued]
+//        [--status draft|queued] [--verify <card-id>] [--file <queue path>]
 //
 // Output: one card appended to data/ksa-deals-queue.json, or nothing with a printed reason.
 
 import fs from 'node:fs';
 
-const FILE = 'data/ksa-deals-queue.json';
 const argv = process.argv.slice(2);
 const arg = (name, dflt) => { const i = argv.indexOf(`--${name}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
+const FILE = arg('file', 'data/ksa-deals-queue.json');
 const DRY = argv.includes('--dry');
+const VERIFY = arg('verify', '');
 const CAND = arg('candidates', '/tmp/noon-candidates.json');
 const SLOT = arg('slot', '17:00');
 const STATUS = arg('status', 'draft');
@@ -98,7 +107,7 @@ for (const c of list) {
   passed.push({ ...c, pct, validMs, fit: fitOf(c.name) });
 }
 
-if (!passed.length) {
+if (!VERIFY && !passed.length) {
   console.log(JSON.stringify({ produced: 0, read: list.length, rejected: reasons }, null, 1));
   console.log('No card: nothing on the page states a crossed-out price that is still valid.');
   process.exit(0);
@@ -106,8 +115,8 @@ if (!passed.length) {
 
 // Best genuine discount wins, weighted by what the item is. Ties go to the cheaper item, which is the
 // order the search pages listed after that.
-passed.sort((a, b) => b.pct * b.fit.weight - a.pct * a.fit.weight || a.price - b.price);
-const pick = passed[0];
+if (!VERIFY) passed.sort((a, b) => b.pct * b.fit.weight - a.pct * a.fit.weight || a.price - b.price);
+const pick = VERIFY ? null : passed[0];
 
 // A price that ends in a zero still shows two decimals: "484.4 ر.س" reads as a typo to anyone
 // looking at a price, and the second number a deal card shows is the one it is trusted on.
@@ -121,36 +130,100 @@ const money = (n) => Number(n).toLocaleString('en-US', {
 // rounded-up 33% on the card would contradict the page it links to. Floor, never round up.
 // Main, 20 Dec 2026: permanent rule, not a one-off fix. A card may never claim more discount than
 // the store's own page does.
-const pct = Math.floor((1 - pick.price / pick.strike) * 100);
+const pct = pick ? Math.floor((1 - pick.price / pick.strike) * 100) : 0;
 // The store's title, cut for reading only: noon appends campaign strings ("مع هدايا حصرية…",
 // "- نسخة الشرق الأوسط"), and a card that ends mid-parenthesis reads like a broken scrape. The model
 // name survives; nothing else is touched, and every number on the card comes from the JSON-LD.
-let name = String(pick.name).replace(/\s+/g, ' ').trim();
-const paren = name.indexOf(' (');
-if (paren >= 25) name = name.slice(0, paren).trim();
-name = name.replace(/\s+-\s+نسخة الشرق الأوسط.*$/, '').trim();
-name = name.replace(/\s+-\s+Middle East Version\b/i, '').trim();
-if (name.length > 78) name = name.slice(0, 75).replace(/[\s،,-]+\S*$/, '') + '…';
+const cardName = (raw) => {
+  let name = String(raw).replace(/\s+/g, ' ').trim();
+  const paren = name.indexOf(' (');
+  if (paren >= 25) name = name.slice(0, paren).trim();
+  name = name.replace(/\s+-\s+نسخة الشرق الأوسط.*$/, '').trim();
+  name = name.replace(/\s+-\s+Middle East Version\b/i, '').trim();
+  if (name.length > 78) name = name.slice(0, 75).replace(/[\s،,-]+\S*$/, '') + '…';
+  return name;
+};
 
 // Riyadh wall clock for the card, and the store's own validity limit for the queue.
 const fmtRiyadh = (ms, withTime) => new Intl.DateTimeFormat('ar-EG', withTime
   ? { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' }
   : { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', numberingSystem: 'latn' }).format(new Date(ms));
-const validText = fmtRiyadh(pick.validMs, true);
-const readText = fmtRiyadh(now, true);
 
-const lines = [];
-lines.push(`🟡 نون السعودية | ${name}`);
-const offersNote = pick.offersPrice > 0 && pick.offersPrice < pick.price ? ' (قبل عروض الخصم)' : '';
-lines.push(`السعر على صفحة نون: ${money(pick.price)} ر.س${offersNote} بدل ${money(pick.strike)} ر.س — خصم ${pct}% (نسبة نون على الصفحة)`);
-if (pick.lowest90) lines.push('📉 أقل سعر في 90 يوم (شارة نون على الصفحة)');
-if (pick.seller && !/^نون$|^noon$/i.test(String(pick.seller).trim())) {
-  lines.push(`البائع: ${String(pick.seller).trim()} (بيع عبر نون، وليس نون نفسها)`);
+// One builder, used when the card is produced and again when the page is re-read just before posting.
+// Main, 29 Dec 2026: a card read at 12:16 and posted at 17:21 is five hours old, and a reader who acts
+// on it may find the price gone. The re-read must restate every number rather than append to the old
+// ones, which means the text is a function of one read, not of two.
+const buildCardText = (pick, pct, readMs) => {
+  const validText = fmtRiyadh(pick.validMs, true);
+  const readText = fmtRiyadh(readMs, true);
+  const lines = [];
+  lines.push(`🟡 نون السعودية | ${cardName(pick.name)}`);
+  const offersNote = pick.offersPrice > 0 && pick.offersPrice < pick.price ? ' (قبل عروض الخصم)' : '';
+  lines.push(`السعر على صفحة نون: ${money(pick.price)} ر.س${offersNote} بدل ${money(pick.strike)} ر.س — خصم ${pct}% (نسبة نون على الصفحة)`);
+  if (pick.lowest90) lines.push('📉 أقل سعر في 90 يوم (شارة نون على الصفحة)');
+  if (pick.seller && !/^نون$|^noon$/i.test(String(pick.seller).trim())) {
+    lines.push(`البائع: ${String(pick.seller).trim()} (بيع عبر نون، وليس نون نفسها)`);
+  }
+  lines.push(`🔗 ${pick.url}`);
+  lines.push(`⏳ قرأناه من صفحة نون في ${readText}، وصلاحيته المعلنة في بيانات الصفحة حتى ${validText}.`);
+  lines.push('ℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.');
+  return lines.join('\n');
+};
+
+const text = pick ? buildCardText(pick, pct, now) : '';
+
+// RE-READ BEFORE POSTING. Main, 29 Dec 2026: a card read at 12:16 and posted at 17:21 is five hours
+// old, and a deals channel exists so a reader can catch a price that is still there. The queue row is
+// written at noon; this mode runs minutes before the slot with a fresh read of the same page and does
+// one of three things: restate the card from that read when the numbers hold, rebuild it when they
+// moved, or drop the row when the offer is gone or its validity has passed. It never posts.
+if (VERIFY) {
+  const out = (o) => { console.log(JSON.stringify(o, null, 1)); process.exit(0); };
+  const q = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  const row = q.find((x) => x.id === VERIFY);
+  if (!row) out({ verified: false, reason: `no row ${VERIFY}` });
+  const fresh = list.find((c) => String(c.url || '').trim() === String(row.link || '').trim());
+  const nowMs = Date.now();
+  const drop = (why) => {
+    row.status = 'dropped';
+    row.drop_reason = why;
+    row.dropped_at = new Date(nowMs).toISOString();
+    fs.writeFileSync(FILE, JSON.stringify(q, null, 1) + '\n');
+    out({ verified: false, dropped: true, reason: why });
+  };
+  if (!fresh) drop('the product page no longer states the offer');
+  const bad = [];
+  if (!(fresh.strike > 0)) bad.push('no struck price on the page');
+  if (!(fresh.price < fresh.strike)) bad.push('price is no longer below the struck price');
+  if (fresh.avail && !/InStock/i.test(String(fresh.avail))) bad.push('out of stock');
+  const validMs = Date.parse(fresh.valid || '');
+  if (!Number.isFinite(validMs) || validMs <= nowMs) bad.push('the page validity has passed');
+  const pctNow = Math.floor((1 - fresh.price / fresh.strike) * 100);
+  if (pctNow < MIN_PCT) bad.push(`discount now ${pctNow}%, under ${MIN_PCT}%`);
+  if (bad.length) drop(bad.join('; '));
+  const before = {
+    price: row.facts ? row.facts.price : null,
+    strikethrough: row.facts ? row.facts.strikethrough : null,
+    discount_pct: row.facts ? row.facts.discount_pct : null,
+  };
+  const changed = Number(before.price) !== Number(fresh.price) || Number(before.strikethrough) !== Number(fresh.strike);
+  row.text = buildCardText({ ...fresh, validMs }, pctNow, nowMs);
+  row.expire_at = new Date(validMs).toISOString();
+  row.facts = {
+    ...(row.facts || {}),
+    price: fresh.price,
+    strikethrough: fresh.strike,
+    discount_pct: pctNow,
+    availability: fresh.avail || null,
+    seller: fresh.seller || null,
+    price_valid_until: fresh.valid,
+    read_at: new Date(nowMs).toISOString(),
+    verified_at: new Date(nowMs).toISOString(),
+    ...(changed ? { price_changed_from: before } : {}),
+  };
+  fs.writeFileSync(FILE, JSON.stringify(q, null, 1) + '\n');
+  out({ verified: true, changed, before, after: { price: fresh.price, strikethrough: fresh.strike, discount_pct: pctNow }, text: row.text });
 }
-lines.push(`🔗 ${pick.url}`);
-lines.push(`⏳ قرأناه من صفحة نون في ${readText}، وصلاحيته المعلنة في بيانات الصفحة حتى ${validText}.`);
-lines.push('ℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.');
-const text = lines.join('\n');
 
 // Send slot: today at SLOT Riyadh, or the next poster run if that slot has passed. noon sets
 // priceValidUntil to the end of the current day, so a card produced late can only go out late: it is
