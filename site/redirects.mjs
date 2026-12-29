@@ -35,6 +35,10 @@ export function redirectRules() {
   const rules = [], add = (from, to) => { rules.push([`/${from}/`, to], [`/${from}`, to]); };
   for (const [to, froms] of Object.entries(BOTH)) for (const f of froms.split(' ')) for (const L of ['', 'en/']) add(L + f, `/${L}${to ? to + '/' : ''}`);
   for (const [to, froms] of Object.entries(EN)) for (const f of froms.split(' ')) add('en/' + f, `/en/${to}/`);
+  // Price pages that used to live under a country path but have an exact equivalent at the root. Nearest page, not the
+  // home page: they are price pages with a specific karat and the root pages answer the same query. Main's decision,
+  // 29 Dec 2026 — all three were live pages Google had crawled as recently as 15 December.
+  for (const k of ['21k', '22k', '24k']) add(`saudi/gold-${k}`, `/gold-${k}/`);
   for (const L of ['', 'en/']) {
     for (const p of FX) add(L + p, TOOLS + (L ? '/en' : '') + (fxTarget(p) === '/convert/' && L ? '/' : fxTarget(p)));
     for (const [f, p] of Object.entries(DOLLAR)) add(L + f, `${TOOLS}${L ? '/en' : ''}/convert/${p}/`);
