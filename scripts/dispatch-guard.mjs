@@ -993,7 +993,7 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
 // 13:55Z fires created no run at all while the 22:00Z slot - the first under the new schedule - had
 // nobody behind it. Same shape as the deals rule: a due slot with no run and no state row is ours to
 // push, after a grace so the poster's own fires win when they land.
-// The poster attributes any run to the last slot that passed (telegram.mjs dueSlot, lead 8 min), so a
+// The poster attributes any run to the last slot that passed (telegram.mjs dueSlot, lead 12 min), so a
 // late dispatch still posts the slot it missed rather than skipping it.
 const GOLD_CARD = { key: "goldCard", repo: "mahmoedrabso8-png/gold-site", workflow: "telegram.yml", file: "data/telegram-price-state.json" };
 const GOLD_SLOTS = ["02:00", "06:00", "10:00", "14:00", "18:00", "22:00"]; // telegram.mjs SLOTS
