@@ -19,6 +19,8 @@ on:
     # +70 is the last safe point before the poster's 120-minute deferral rule (GAP_MS) crowds the next
     # slot, which is four hours away. Past +228 minutes the run is serving the next slot and this one
     # is written as superseded and never posted, so a backstop can add at most 70 minutes of lateness.
+    # The +40 fire can itself be deferred by the two-hour spacing (GAP_MS) when the previous card
+    # landed late, and then it posts at +70 or not at all: a backstop, not a guarantee.
     # A backstop that finds its slot already posted prints one line and commits nothing: the
     # posted-already branch returns before saveState, and the commit step skips when the file is
     # unchanged.
