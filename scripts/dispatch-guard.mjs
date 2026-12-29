@@ -1028,7 +1028,13 @@ async function goldCardPass() {
       logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key });
       return rec;
     }
-    const f = await gh(`https://api.github.com/repos/${GOLD_CARD.repo}/contents/${GOLD_CARD.file}?ref=main`);
+    // A refused row is the poster saying the price feed itself was too old to publish. It is invisible
+    // unless something reads it, so this pass reads it and says so (Main, 29 Dec).
+    // GOLD_STATE_FIXTURE exists for the test that proves that line: paired with --dry it cannot dispatch.
+    const fixture = process.env.GOLD_STATE_FIXTURE;
+    const f = fixture
+      ? { status: 200, body: { content: Buffer.from(fs.readFileSync(fixture, "utf8")).toString("base64") } }
+      : await gh(`https://api.github.com/repos/${GOLD_CARD.repo}/contents/${GOLD_CARD.file}?ref=main`);
     let posted = false, closedSkip = false, stateRead = "none";
     if (f.status === 200) {
       try {
@@ -1051,10 +1057,18 @@ async function goldCardPass() {
         const row = (st.posts || []).find(covers);
         posted = Boolean(row && !row.status);
         closedSkip = Boolean(row && row.status === "skipped" && /closed day/i.test(row.reason || ""));
+        // The poster refuses when the price response is 240 minutes old or more, and writes the age and
+        // the source into the row. Nothing else can publish that slot either, so this is a feed alarm.
+        if (row && row.status === "refused") {
+          rec.feedRefused = { at: row.at || null, reason: row.reason || "refused" };
+        }
         stateRead = "ok";
       } catch { stateRead = "unparseable"; }
     } else stateRead = `http ${f.status}`;
     rec.stateRead = stateRead;
+    if (rec.feedRefused) {
+      logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: "refused-feed", slot: key, reason: rec.feedRefused.reason });
+    }
     if (posted) {
       rec.action = "skip-posted";
       logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key });
@@ -1144,8 +1158,12 @@ if (GOLD_ONLY) {
   logPasses([goldCard]);
   console.log(JSON.stringify([goldCard], null, 1));
   const late = goldCard.slotAt ? Math.round((Date.now() - new Date(goldCard.slotAt).getTime()) / 60000) : null;
+  if (goldCard.feedRefused) {
+    console.log(`GOLD FEED slot=${goldCard.slot || "-"} refused=${goldCard.feedRefused.reason} at=${goldCard.feedRefused.at || "?"}`);
+  }
   console.log(`GOLD PASS slot=${goldCard.slot || "-"} action=${goldCard.action} minsAfterSlot=${late}`);
   if (["dispatched", "dispatched-no-run", "cap", "error"].includes(goldCard.action)) console.log(`ATTENTION: ${goldCard.action} (goldCard)`);
+  else if (goldCard.feedRefused) console.log("ATTENTION: feed-refused (goldCard)");
   else console.log("nothing to report");
   process.exit(0);
 }
