@@ -1574,6 +1574,31 @@
   "message_id": 600
  },
  {
+  "id": "noon-deal-2026-12-29",
+  "store": "noon",
+  "template": "T6",
+  "status": "queued",
+  "text": "🟡 نون السعودية | DualSense Wireless Controller For PlayStation 5 - White\nالسعر على صفحة نون: 244.35 ر.س بدل 484.40 ر.س — خصم 49% (نسبة نون على الصفحة)\nالبائع: Infinity Games (بيع عبر نون، وليس نون نفسها)\n🔗 https://www.noon.com/saudi-en/dualsense-wireless-controller-for-playstation-5-white/N40633049A/p/\n⏳ قرأناه من صفحة نون في 29 ديسمبر في 12:14 م، وصلاحيته المعلنة في بيانات الصفحة حتى 30 ديسمبر في 02:59 ص.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "link": "https://www.noon.com/saudi-en/dualsense-wireless-controller-for-playstation-5-white/N40633049A/p/",
+  "send_at": "2026-12-29T14:00:00.000Z",
+  "expire_at": "2026-12-29T23:59:59.999Z",
+  "produced_by": "noon-deals-produce",
+  "facts": {
+   "source": "noon product page schema.org Product JSON-LD",
+   "price": 244.35,
+   "strikethrough": 484.4,
+   "discount_pct": 49,
+   "name": "DualSense Wireless Controller For PlayStation 5 - White",
+   "seller": "Infinity Games",
+   "availability": "https://schema.org/InStock",
+   "price_valid_until": "2026-12-29T23:59:59.999Z",
+   "lowest_90_days": false,
+   "offers_price": null,
+   "read_at": "2026-12-29T09:14:07.682Z"
+  },
+  "approved_at": "2026-12-29T09:14:07.000Z"
+ },
+ {
   "id": "tip-2026-12-29-19",
   "store": "tip",
   "template": "T4",
