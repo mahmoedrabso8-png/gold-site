@@ -4,10 +4,26 @@ on:
     # الفتحات الست (02:00 و06:00 و10:00 و14:00 و18:00 و22:00 UTC) يقررها telegram.mjs. التشغيل
     # هنا يسبق الفتحة بخمس دقائق (:55)، والإرسال ينسبه الكود إلى الفتحة القادمة داخل نافذة
     # السماح (8 دقائق). وتشغيل ثانٍ بعدها بنصف ساعة (:25) فرصة أخيرة لو أسقط المُجدِّل الأول:
-    # الكود يرى الفتحة منشورة فيسكت، أو ينشرها إن كانت لم تنشر. 12 تشغيلًا في اليوم، بلا تكلفة
+    # الكود يرى الفتحة منشورة فيسكت، أو ينشرها إن كانت لم تنشر. 24 تشغيلًا في اليوم، بلا تكلفة
     # بناء، وكلها بلا أثر لو الفتحة خلصت.
     - cron: '55 1,5,9,13,17,21 * * *'
     - cron: '25 2,6,10,14,18,22 * * *'
+    # 29 Dec 2026: backstops, not a window. The keeper measured 12 cards and 13 scheduled fires since
+    # the 12-fire cron went in on 27 Dec: ten of the twelve cards came from the guard's dispatch, and
+    # the two a scheduled fire posted are the exceptions. Scheduled delivery on this channel runs from
+    # minus 55 minutes to plus 2 hours 49 minutes with roughly half the fires dropped, so no grace
+    # window is safe. These two lines are the cover for the case where both the poster and the guard
+    # missed a slot.
+    # +40 sits after every observed normal landing (+11 to +27) and after the guard's ten-minute
+    # window, so it cannot compete with either and only fires when both of them missed.
+    # +70 is the last safe point before the poster's 120-minute deferral rule (GAP_MS) crowds the next
+    # slot, which is four hours away. Past +228 minutes the run is serving the next slot and this one
+    # is written as superseded and never posted, so a backstop can add at most 70 minutes of lateness.
+    # A backstop that finds its slot already posted prints one line and commits nothing: the
+    # posted-already branch returns before saveState, and the commit step skips when the file is
+    # unchanged.
+    - cron: '40 2,6,10,14,18,22 * * *'
+    - cron: '10 3,7,11,15,19,23 * * *'
   workflow_dispatch:
     inputs:
       delete_message_id:
