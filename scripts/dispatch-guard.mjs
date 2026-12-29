@@ -100,6 +100,27 @@ const PASS_LOG = path.join(STATE_DIR, "guard-passes.jsonl");
 // One line per target per pass (Main, 28 Dec). Without it a workflow sitting stale through three passes
 // while the guard dispatches nothing is indistinguishable from a quiet night: the dispatch log records
 // only the passes that acted, so staleness had to be inferred from dispatch spacing. Kept seven days.
+// The event log is written by two dozen places and trimmed by the same call, so a change to the append cannot
+// leave the trim behind (Main, 29 Dec 2026). Seven days, matching the pass log and the state counters.
+const LOG_KEEP_MS = 7 * 24 * 36e5;
+function trimEventLog() {
+  try {
+    const rows = fs.readFileSync(LOG, "utf8").split("\n").filter(Boolean);
+    const cut = Date.now() - LOG_KEEP_MS;
+    let oldest = Infinity;
+    try { oldest = Date.parse(JSON.parse(rows[0]).ts); } catch { oldest = 0; }
+    if (!(oldest < cut)) return;
+    const kept = rows.filter((l) => {
+      try { return Date.parse(JSON.parse(l).ts) >= cut; } catch { return true; }
+    });
+    fs.writeFileSync(LOG, kept.join("\n") + "\n");
+  } catch { /* a log that cannot be trimmed must not stop the pass */ }
+}
+function logRow(obj) {
+  try { fs.appendFileSync(LOG, JSON.stringify(obj) + "\n"); } catch { return; }
+  trimEventLog();
+}
+
 function logPasses(records) {
   const ts = new Date().toISOString();
   const lines = records.map((r) =>
@@ -408,7 +429,7 @@ async function dealsPass() {
       }
       q = readQueueViaGit();
       rec.source = q ? "git" : "none";
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: "blind-pass", source: rec.source, since }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: "deals", action: "blind-pass", source: rec.source, since });
       if (!q) {
         rec.action = "error";
         rec.error = `queue unreadable (${f.status}) and the git copy failed too`;
@@ -438,7 +459,7 @@ async function dealsPass() {
       rec.producerMissing = `no card exists for the Riyadh day ${riyadhDay}, so the producer has not run`;
       rec.broken = [rec.producerMissing];
       if (!rec.action || rec.action === "ok") rec.action = "no-cards-for-today";
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: "no-cards-for-today", day: riyadhDay }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: "deals", action: "no-cards-for-today", day: riyadhDay });
       // Dispatch the producer, once per Riyadh day (Main, 28 Dec). The alarm above stays: it is what tells
       // us the producer failed after we dispatched it, and a silent successful dispatch would be the same
       // blindness one layer down. The latch keys on the DAY, not on the run - two dispatches inside one
@@ -463,7 +484,7 @@ async function dealsPass() {
         attempts[pkey] = { at, run: "", status: d.status };
         fs.writeFileSync(DEALS_STATE, JSON.stringify({ ...pstate, attempts }, null, 1));
         rec.producerAttempt = d.status === 204 ? `dispatched ksa-deals-daily at ${at}` : `dispatch failed http ${d.status}`;
-        fs.appendFileSync(LOG, JSON.stringify({ ts: at, repo: "deals", action: "producer-dispatched", day: riyadhDay, status: d.status }) + "\n");
+        logRow({ ts: at, repo: "deals", action: "producer-dispatched", day: riyadhDay, status: d.status });
       }
     }
     const CLAIMED = new Set(["T4", "T5", "T6"]);
@@ -472,7 +493,7 @@ async function dealsPass() {
       rec.unclaimed = unclaimed.map((x) => `${x.id} template ${x.template || "none"} has no rule that dispatches it`);
       rec.broken = rec.unclaimed;
       if (!rec.action || rec.action === "ok") rec.action = "unclaimed-card-type";
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: "unclaimed-card-type", cards: rec.unclaimed }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: "deals", action: "unclaimed-card-type", cards: rec.unclaimed });
     }
     // T4 tips are ours too (Main, 28 Dec): a tip card's promise is a named hour and the poster's own
     // cron is provably unreliable - no run at 08:07 or 08:37 on 28 Dec, and 08:18, 14:50, 15:15, 20:04,
@@ -503,7 +524,7 @@ async function dealsPass() {
       rec.promiseBroken = fresh.map((x) => `${x.id} validity ${x.expire_at} passed unsent`);
       rec.broken = rec.promiseBroken;
       if (!rec.action || rec.action === "ok") rec.action = "promise-broken";
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: "promise-broken", broken: rec.promiseBroken }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: "deals", action: "promise-broken", broken: rec.promiseBroken });
       fs.writeFileSync(DEALS_ALERT, JSON.stringify({ ts: new Date().toISOString(), broken: rec.promiseBroken }, null, 1));
     } else {
       // Nothing unacknowledged is broken: the alert file is cleared here, so its presence always
@@ -533,7 +554,7 @@ async function dealsPass() {
       fs.writeFileSync(DEALS_MISSED, JSON.stringify(seen, null, 1));
       rec.action = fresh.length ? "owner-missed" : "owner-missed-known";
       rec.broken = notMine.map((x) => `${x.id} due ${x.send_at}, still queued, producer ${x.produced_by || "?"} owns this slot`);
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: rec.action, broken: rec.broken }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: "deals", action: rec.action, broken: rec.broken });
       if (fresh.length) {
         fs.writeFileSync(DEALS_ALERT, JSON.stringify({ ts: new Date().toISOString(), action: "owner-missed", broken: rec.broken }, null, 1));
       }
@@ -549,7 +570,7 @@ async function dealsPass() {
       if (waiting.length) {
         rec.grace = waiting.map((x) => `${x.id} own cron due, ours at ${new Date(Date.parse(x.send_at) + DEALS_GRACE_MS).toISOString()}`);
         // Log it, so the count Main asked for is recoverable from the log rather than a memory of a pass.
-        fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: "skip-grace", grace: rec.grace }) + "\n");
+        logRow({ ts: new Date().toISOString(), repo: "deals", action: "skip-grace", grace: rec.grace });
       }
       return rec;
     }
@@ -582,7 +603,7 @@ async function dealsPass() {
       if (!stillQueued.length) {
         rec.action = "skip-posted";
         rec.note = "a run for the slot sent it; the queue row is no longer queued";
-        fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: rec.action, cards: due.map((x) => x.id) }) + "\n");
+        logRow({ ts: new Date().toISOString(), repo: "deals", action: rec.action, cards: due.map((x) => x.id) });
         return rec;
       }
       rec.note = `a run exists for the slot but did not send ${stillQueued.map((x) => x.id).join(", ")}`;
@@ -607,7 +628,7 @@ async function dealsPass() {
       rec.declined = declined.map((x) => `${x.id} dispatched ${attempts[x.id]}, poster ran and left it queued`);
       if (freshDeclined.length) {
         rec.action = "poster-declined";
-        fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: "poster-declined", cards: freshDeclined.map((x) => x.id) }) + "\n");
+        logRow({ ts: new Date().toISOString(), repo: "deals", action: "poster-declined", cards: freshDeclined.map((x) => x.id) });
         fs.writeFileSync(DEALS_ALERT, JSON.stringify({ ts: new Date().toISOString(), action: "poster-declined", cards: rec.declined }, null, 1));
         return rec;
       }
@@ -634,7 +655,7 @@ async function dealsPass() {
     const nextAttempts = { ...(dst.attempts || {}) };
     for (const x of due) nextAttempts[x.id] = dispatchedAt;
     fs.writeFileSync(DEALS_STATE, JSON.stringify({ lastDispatchAt: dispatchedAt, due: rec.due, attempts: nextAttempts }, null, 1));
-    fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: rec.action, due: rec.due, status: d.status }) + "\n");
+    logRow({ ts: new Date().toISOString(), repo: "deals", action: rec.action, due: rec.due, status: d.status });
     return rec;
   } catch (e) {
     rec.action = "error";
@@ -701,7 +722,7 @@ async function ksaPricePass() {
       fs.writeFileSync(DEALS_DECLINED, JSON.stringify(seen, null, 1));
       rec.action = fresh ? "poster-declined" : "poster-declined-known";
       rec.note = `a run started since the ${new Date(slotAt).toISOString()} slot and wrote no ${cardId} row, so the poster declined it; not re-dispatching`;
-      if (fresh) fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: "price-poster-declined", card: cardId }) + "\n");
+      if (fresh) logRow({ ts: new Date().toISOString(), repo: "deals", action: "price-poster-declined", card: cardId });
       return rec;
     }
     if (at) {
@@ -723,7 +744,7 @@ async function ksaPricePass() {
       attempts[key] = at2;
       fs.writeFileSync(DEALS_STATE, JSON.stringify({ ...dst, lastDispatchAt: at2, attempts }, null, 1));
     }
-    fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: "deals", action: rec.action, card: cardId, status: d.status }) + "\n");
+    logRow({ ts: new Date().toISOString(), repo: "deals", action: rec.action, card: cardId, status: d.status });
     return rec;
   } catch (e) {
     rec.action = "error";
@@ -733,7 +754,10 @@ async function ksaPricePass() {
 }
 
 const out = [];
-for (const r of REPOS) {
+// --gold-only exists to cover one card slot, not to be a second unadvertised dispatcher for jobs, mobiles and
+// uaejobs whose dispatches would land in the cap count as if the thirty-minute pass had made them (Main, 29 Dec).
+const GOLD_ONLY = process.argv.includes("--gold-only");
+for (const r of (GOLD_ONLY ? [] : REPOS)) {
   const rec = { repo: r.key, maxAgeH: r.maxAgeH };
     // A pause file stops dispatches for one repo while a known build failure is being fixed: firing into a
     // wall burns runs and fills the cap without publishing anything. The file carries the reason so a paused
@@ -744,7 +768,7 @@ for (const r of REPOS) {
       try { why = JSON.parse(fs.readFileSync(pauseFile, 'utf8')).reason || why; } catch {}
       rec.action = 'paused';
       rec.note = why;
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: r.key, action: 'paused', reason: why, ageH: rec.ageH }) + '\n');
+      logRow({ ts: new Date().toISOString(), repo: r.key, action: 'paused', reason: why, ageH: rec.ageH });
       out.push(rec);
       continue;
     }
@@ -810,7 +834,7 @@ for (const r of REPOS) {
             rec.action = isNew ? "deploy-stale" : "deploy-stale-known";
             rec.newlyDetected = isNew;
             rec.note = `repo build ${repoStamp} is ${rec.deployLagH}h newer than the deployed ${dep.stamp}: the deployment is behind, not the build. No dispatch - a refresh run would rebuild the same thing and the cap pays for it.`;
-            if (isNew) fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: r.key, action: "deploy-stale", deployed: dep.stamp, repoStamp, deployLagH: rec.deployLagH }) + '\n');
+            if (isNew) logRow({ ts: new Date().toISOString(), repo: r.key, action: "deploy-stale", deployed: dep.stamp, repoStamp, deployLagH: rec.deployLagH });
             out.push(rec);
             continue;
           }
@@ -861,7 +885,7 @@ for (const r of REPOS) {
         rec.action = "held";
         rec.held = held;
         rec.note = "concurrency group busy: dispatch would be cancelled as a previously pending run";
-        fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: r.key, action: "held", held, ageH: rec.ageH }) + "\n");
+        logRow({ ts: new Date().toISOString(), repo: r.key, action: "held", held, ageH: rec.ageH });
         out.push(rec);
         continue;
       }
@@ -878,7 +902,7 @@ for (const r of REPOS) {
       // Main, 19 Dec 2026: a cap that binds on a stale site is a message to him, not a log line.
       // Everything here is working as designed and the reader still gets a stale page, so this pass
       // must not be readable as routine. The marker file survives the pass and is checked by the wake.
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: r.key, action: rec.action, capUsed: rec.capUsed, ageH: rec.ageH, served: rec.served }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: r.key, action: rec.action, capUsed: rec.capUsed, ageH: rec.ageH, served: rec.served });
       const alerts = readAlerts();
       alerts[r.key] = { ts: new Date().toISOString(), action: rec.action, capUsed: rec.capUsed, capSeen12h: rec.capSeen12h, ageH: rec.ageH, served: rec.served, maxAgeH: r.maxAgeH };
       fs.writeFileSync(ALERT, JSON.stringify(alerts, null, 1));
@@ -943,7 +967,7 @@ for (const r of REPOS) {
     if (!refused) {
       state.dispatches.push({ ts: new Date().toISOString(), repo: r.key, seen: rec.served, run_id: runId, run_number: runNumber, dispatch_status: d.status });
     }
-    fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: r.key, served: rec.served, staleCheck: rec.staleCheck, ageH: rec.ageH, run: rec.run, status: d.status, ...(refused ? { action: rec.action, blockedSince: rec.blockedSince } : {}) }) + "\n");
+    logRow({ ts: new Date().toISOString(), repo: r.key, served: rec.served, staleCheck: rec.staleCheck, ageH: rec.ageH, run: rec.run, status: d.status, ...(refused ? { action: rec.action, blockedSince: rec.blockedSince } : {}) });
     out.push(rec);
   } catch (e) {
     // An exhausted retry is a fetch failure, not a guard error. Written to the log as its own action so
@@ -954,7 +978,7 @@ for (const r of REPOS) {
       rec.error = e.message;
       rec.attempts = e.attempts;
       rec.url = e.url;
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: r.key, action: "fetch-failure", url: e.url, attempts: e.attempts, ageH: rec.ageH ?? null, error: e.message }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: r.key, action: "fetch-failure", url: e.url, attempts: e.attempts, ageH: rec.ageH ?? null, error: e.message });
     } else {
       rec.action = "error";
       rec.error = e.message;
@@ -1001,7 +1025,7 @@ async function goldCardPass() {
     if (now.getTime() < slotAt.getTime() + GOLD_GRACE_MS) {
       rec.action = "skip-grace";
       rec.graceUntil = new Date(slotAt.getTime() + GOLD_GRACE_MS).toISOString();
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key });
       return rec;
     }
     const f = await gh(`https://api.github.com/repos/${GOLD_CARD.repo}/contents/${GOLD_CARD.file}?ref=main`);
@@ -1033,12 +1057,12 @@ async function goldCardPass() {
     rec.stateRead = stateRead;
     if (posted) {
       rec.action = "skip-posted";
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key });
       return rec;
     }
     if (closedSkip) {
       rec.action = "skip-closed-day";
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key });
       return rec;
     }
     const runs = await gh(`https://api.github.com/repos/${GOLD_CARD.repo}/actions/workflows/${GOLD_CARD.workflow}/runs?per_page=10`);
@@ -1057,7 +1081,7 @@ async function goldCardPass() {
     if (attempt) {
       rec.action = attempt.run ? "skip-attempted" : "skip-attempted-no-run";
       rec.note = `dispatched at ${attempt.at}${attempt.run ? ` (run ${attempt.run})` : " and no run appeared"}; not retrying this slot`;
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key });
       return rec;
     }
     // No covered-run test any more. A run existing for the slot is not coverage: on 28 Dec the
@@ -1070,7 +1094,7 @@ async function goldCardPass() {
     if (recent.length >= CAP_PER_12H) {
       rec.action = "cap";
       rec.capUsed = recent.length;
-      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key, capUsed: rec.capUsed }) + "\n");
+      logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key, capUsed: rec.capUsed });
       return rec;
     }
     if (DRY) { rec.action = "would-dispatch"; return rec; }
@@ -1096,7 +1120,7 @@ async function goldCardPass() {
     rec.run = runId ? `#${runNumber} (${runId})` : "";
     rec.capUsed = state.dispatches.filter((x) => x.repo === GOLD_CARD.key && Date.now() - new Date(x.ts).getTime() < 12 * 36e5).length;
     if (!refused) state.dispatches.push({ ts: new Date().toISOString(), repo: GOLD_CARD.key, seen: rec.slotAt, run_id: runId, run_number: runNumber, dispatch_status: d.status });
-    fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key, run: rec.run, status: d.status }) + "\n");
+    logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key, run: rec.run, status: d.status });
     return rec;
   } catch (e) {
     rec.action = "error";
@@ -1111,7 +1135,7 @@ out.push(goldCard);
 // themselves, because a subscriber measures lateness from the slot. Slot-anchored wakes at :11, :21
 // and :41 past each slot run this mode, so the first one lands one minute past the 10-minute grace.
 // Same function, same grace, same skip-busy, same cap: only the timing of the pass changes.
-if (process.argv.includes("--gold-only")) {
+if (GOLD_ONLY) {
   state.dispatches = state.dispatches.filter((d) => Date.now() - new Date(d.ts).getTime() < 7 * 24 * 36e5);
   for (const k of Object.keys(state.goldAttempts || {})) {
     if (Date.now() - Date.parse(state.goldAttempts[k].at) > 7 * 24 * 36e5) delete state.goldAttempts[k];
