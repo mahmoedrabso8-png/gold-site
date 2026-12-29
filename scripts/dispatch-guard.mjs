@@ -271,8 +271,30 @@ function mobilesStaleCheck() {
   return { oldest, skip, hours, raw: out.trim().replace(/\n/g, " | ") };
 }
 
+// A fetch that fails once must not cost a dispatch. Main, 29 Dec 2026: the 22:00 pass errored with
+// "fetch failed" before it could dispatch anything, the site was never down (digest.json answered in
+// 0.13s a minute later), and the jobs line sat past its threshold until the guard happened to be run
+// again by hand. So: retry inside the same pass, and when every attempt fails record a FETCH FAILURE
+// rather than a guard error, because the two mean different things - a guard error reads as the guard
+// being broken, and this is the guard working while the network was not.
+async function fetchWithRetry(url, opts = {}, attempts = 3, backoffMs = 1500) {
+  let lastErr;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      return await fetch(url, opts);
+    } catch (e) {
+      lastErr = e;
+      if (i < attempts) await new Promise((r) => setTimeout(r, backoffMs * i));
+    }
+  }
+  const err = new Error(`${url} unreachable after ${attempts} attempts: ${lastErr && lastErr.message}`);
+  err.attempts = attempts;
+  err.url = url;
+  throw err;
+}
+
 async function servedTimestamp(src) {
-  const res = await fetch(src.url, { headers: { "user-agent": "Mozilla/5.0" } });
+  const res = await fetchWithRetry(src.url, { headers: { "user-agent": "Mozilla/5.0" } });
   if (!res.ok) throw new Error(`${src.url} -> ${res.status}`);
   const body = await res.text();
   if (src.kind === "digest") {
@@ -294,7 +316,7 @@ async function servedTimestamp(src) {
 }
 
 async function gh(url, opts = {}) {
-  const res = await fetch(url, { ...opts, headers: UA });
+  const res = await fetchWithRetry(url, { ...opts, headers: UA });
   const text = await res.text();
   let body = null;
   try {
@@ -875,8 +897,19 @@ for (const r of REPOS) {
     fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: r.key, served: rec.served, staleCheck: rec.staleCheck, ageH: rec.ageH, run: rec.run, status: d.status, ...(refused ? { action: rec.action, blockedSince: rec.blockedSince } : {}) }) + "\n");
     out.push(rec);
   } catch (e) {
-    rec.action = "error";
-    rec.error = e.message;
+    // An exhausted retry is a fetch failure, not a guard error. Written to the log as its own action so
+    // that "how often does this happen" is answerable from the file rather than from whichever failures
+    // someone happened to notice: the log held dispatches and skips only, and 138 KB of it could not say.
+    if (e.attempts) {
+      rec.action = "fetch-failure";
+      rec.error = e.message;
+      rec.attempts = e.attempts;
+      rec.url = e.url;
+      fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: r.key, action: "fetch-failure", url: e.url, attempts: e.attempts, ageH: rec.ageH ?? null, error: e.message }) + "\n");
+    } else {
+      rec.action = "error";
+      rec.error = e.message;
+    }
     out.push(rec);
   }
 }
