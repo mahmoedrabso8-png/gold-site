@@ -148,5 +148,13 @@
   "repaired": false,
   "note": "Second check at 10:30 Cairo: no jobs digest on @emaratijob today, and the newest digest is still 8062 (2026-12-27T05:46Z); today's posts are gold cards 8067, 8068, 8069. The posting step is commented out on origin/main (jobs-digest.yml line 55, '#   run: node jobs-digest.mjs'), disabled by the owner on 27 Dec, so no dispatch was made and nothing was repaired. Nothing here is a defect: the digest is absent because the owner stopped the poster.",
   "status": "stopped by owner - poster step commented out on main"
+ },
+ {
+  "date": "2026-12-29",
+  "post_id": null,
+  "source": "schedule",
+  "repaired": false,
+  "note": "Second check at 10:30 Cairo: no jobs digest on @emaratijob today. The newest digest is still 8062 (2026-12-27T05:46Z); today's posts on the channel are gold price cards 8072 to 8075. The posting step is commented out on origin/main (jobs-digest.yml line 55, '#   run: node jobs-digest.mjs'), disabled by the owner on 27 Dec, so no dispatch was made and nothing was repaired. The digest is absent because the owner stopped the poster, not because of a fault.",
+  "status": "stopped by owner - poster step commented out on main"
  }
 ]
