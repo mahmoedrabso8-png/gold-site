@@ -22,6 +22,15 @@
 // says the number it quotes is before those offers, so a reader who clicks and sees the smaller
 // figure does not feel the card misled them. The quoted price itself stays the JSON-LD price.
 //
+// Which deal wins. Main, 29 Dec 2026: @uaejobsss is a Saudi prices channel — a reader there watches
+// prices for the things they buy, so a 65-inch TV and a washing machine belong on it and a game
+// controller is a good discount on something most of them were not shopping for. Highest percentage
+// alone cannot tell those apart, so the percentage is weighted by what the item is: phones, laptops,
+// tablets, TVs, large appliances and headphones at full weight, gaming and small accessories at 0.8,
+// anything unrecognised at 0.9. It is a weight, never a gate: a genuine 70% on a controller still
+// beats 20% on a fridge, while a 49% controller loses to a 41% washing machine. The card still prints
+// the store's own percentage; the weight only decides which card is made.
+//
 // The reading happens in the browser (noon refuses plain HTTP clients: Akamai answers a 59KB head with
 // no body), and the browser hands this script a JSON array of candidates. This script is the part that
 // decides and writes; the fetch is the part that cannot live in a cron.
@@ -60,6 +69,18 @@ try {
 } catch {}
 const isRepeat = (c) => history.some((h) => (h.url && h.url === String(c.url).trim()) || (h.name && h.name === String(c.name).trim().toLowerCase()));
 
+// Fit weight by category. The keywords are deliberately few and the fallback is mild: this is a
+// thumb on the scale, not a taxonomy, and an unrecognised item must still be able to win.
+const FIT = { full: 1, other: 0.9, accessory: 0.8 };
+const FULL_KIND = /\b(iphone|smartphone|phone|laptop|macbook|notebook|tablet|ipad|tv|television|qned|oled|monitor|washing machine|washer|refrigerator|fridge|freezer|dishwasher|air conditioner|split ac|microwave|oven|cooker|dryer|vacuum|water heater|headphone|headphones|earbuds|airpods|headset|speaker|soundbar)\b/i;
+const ACCESSORY_KIND = /\b(controller|dualsense|gamepad|joystick|gaming chair|charging station|cable|charger|adapter|power bank|case|cover|protector|mouse|keyboard|hub|stand|tripod|memory card|flash drive|usb flash|dock|holder|mount)\b/i;
+const fitOf = (name) => {
+  const n = String(name || '');
+  if (FULL_KIND.test(n)) return { weight: FIT.full, kind: 'full' };
+  if (ACCESSORY_KIND.test(n)) return { weight: FIT.accessory, kind: 'accessory' };
+  return { weight: FIT.other, kind: 'other' };
+};
+
 const now = Date.now();
 const reasons = { no_strike: 0, not_cheaper: 0, out_of_stock: 0, no_validity: 0, expired_validity: 0, small_discount: 0, incomplete: 0, repeat: 0 };
 const passed = [];
@@ -74,7 +95,7 @@ for (const c of list) {
   const pct = Math.round((1 - c.price / c.strike) * 100);
   if (pct < MIN_PCT) { reasons.small_discount++; continue; }
   if (isRepeat(c)) { reasons.repeat++; continue; }
-  passed.push({ ...c, pct, validMs });
+  passed.push({ ...c, pct, validMs, fit: fitOf(c.name) });
 }
 
 if (!passed.length) {
@@ -83,8 +104,9 @@ if (!passed.length) {
   process.exit(0);
 }
 
-// Best genuine discount wins. Ties go to the earlier entry, which is the order the search pages listed.
-passed.sort((a, b) => b.pct - a.pct || a.price - b.price);
+// Best genuine discount wins, weighted by what the item is. Ties go to the cheaper item, which is the
+// order the search pages listed after that.
+passed.sort((a, b) => b.pct * b.fit.weight - a.pct * a.fit.weight || a.price - b.price);
 const pick = passed[0];
 
 // A price that ends in a zero still shows two decimals: "484.4 ر.س" reads as a typo to anyone
@@ -169,6 +191,8 @@ const card = {
     price_valid_until: pick.valid,
     lowest_90_days: !!pick.lowest90,
     offers_price: pick.offersPrice > 0 ? pick.offersPrice : null,
+    fit_kind: pick.fit.kind,
+    fit_weight: pick.fit.weight,
     read_at: new Date().toISOString(),
   },
 };

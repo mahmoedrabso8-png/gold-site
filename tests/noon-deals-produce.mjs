@@ -57,5 +57,17 @@ assert.match(tenth.card.text, /244\.35 ر\.س/);
 const whole = run([{ ...base }]);
 assert.match(whole.card.text, /5,999 ر\.س/);
 
+// 7) الوزن وزن لا بوابة: ملحق ألعاب بخصم 70% يغلب جهازًا منزليًا بخصم 20%.
+const controller = { ...base, url: 'https://www.noon.com/saudi-en/test-gamepad/N70000002V/p/', name: 'Wireless Game Controller For Console - Black', price: 150, strike: 500 };
+const fridge = { ...base, url: 'https://www.noon.com/saudi-en/test-fridge/N70000003V/p/', name: 'Refrigerator 500 L No Frost Silver', price: 1600, strike: 2000 };
+const bigOnAccessory = run([controller, fridge]);
+assert.match(bigOnAccessory.card.facts.name, /Game Controller/, 'a much larger genuine discount must still be able to win');
+assert.equal(bigOnAccessory.card.facts.fit_kind, 'accessory');
+// 8) وفي الحالة العادية يرجّح الوزن: غسالة بخصم 41% تغلب ذراع تحكم بخصم 49%.
+const washer = { ...base, url: 'https://www.noon.com/saudi-en/test-washer/N70000004V/p/', name: 'Front Load Fully Automatic Washing Machine 12 kg', price: 1999, strike: 3408.45 };
+const smallOnAccessory = run([{ ...controller, price: 244.35, strike: 484.4 }, washer]);
+assert.match(smallOnAccessory.card.facts.name, /Washing Machine/, 'the household item must win when the discounts are close');
+assert.equal(smallOnAccessory.card.facts.fit_kind, 'full');
+
 rmSync(dir, { recursive: true, force: true });
-console.log('noon-deals-produce: 14 assertions passed, no card written, no send');
+console.log('noon-deals-produce: 18 assertions passed, no card written, no send');
