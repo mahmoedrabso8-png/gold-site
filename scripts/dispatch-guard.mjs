@@ -192,6 +192,23 @@ function repoDigestStamp() {
   }
 }
 
+// WHAT IS DEPLOYED (Main, 29 Dec 2026). A cached object is not a build, so deploy-stale may never be
+// inferred from the edge copy of digest.json. The one uncached statement of what is live is the page itself:
+// /en/uae/ is served must-revalidate and carries "This page was built on 29 December 2026 at 10:04" from the
+// build that produced it. If that cannot be read, the guard says so and claims nothing.
+const BUILD_LINE = /This page was built on (\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4}) at (\d{2}):(\d{2})/;
+const MONTH_NUM = { January: '01', February: '02', March: '03', April: '04', May: '05', June: '06', July: '07', August: '08', September: '09', October: '10', November: '11', December: '12' };
+async function deployedBuildStamp() {
+  try {
+    const res = await fetchWithRetry("https://jobs.maelumatii.com/en/uae/", { headers: { "user-agent": "Mozilla/5.0" } });
+    if (!res.ok) return { error: `en/uae/ -> ${res.status}` };
+    const m = (await res.text()).match(BUILD_LINE);
+    if (!m) return { error: "no build line on the page" };
+    const iso = `${m[3]}-${MONTH_NUM[m[2]]}-${m[1].padStart(2, '0')}T${m[4]}:${m[5]}:00+02:00`;
+    return { stamp: new Date(iso).toISOString() };
+  } catch (e) { return { error: e.message }; }
+}
+
 function readDeployStale() {
   try { return JSON.parse(fs.readFileSync(DEPLOY_STALE, "utf8")); } catch { return {}; }
 }
@@ -771,19 +788,29 @@ for (const r of REPOS) {
         const repoStamp = repoDigestStamp();
         rec.repoStamp = repoStamp || "unreadable";
         if (repoStamp) {
-          // Only a committed build newer than what the edge serves counts as a deployment lag; with the
-          // truth already taken from the committed stamp above this branch is a cross-check, not a dispatch.
-          const lagH = (new Date(repoStamp).getTime() - new Date(seen).getTime()) / 36e5;
+          // Measured against the DEPLOYED build, read from the page, never against the edge copy of the digest.
+          const dep = await deployedBuildStamp();
+          rec.deployed = dep.stamp || `unreadable: ${dep.error}`;
+          if (!dep.stamp) {
+            rec.deployNote = "deploy state could not be read from the site, so nothing is claimed about the deployment";
+            out.push(rec);
+            continue;
+          }
+          const lagH = (new Date(repoStamp).getTime() - new Date(dep.stamp).getTime()) / 36e5;
           rec.deployLagH = Number(lagH.toFixed(2));
           if (lagH > 0.25) {
             const prev = readDeployStale();
-            const isNew = !prev[r.key] || prev[r.key].repoStamp !== repoStamp;
-            prev[r.key] = { ts: new Date().toISOString(), repoStamp, served: rec.served, deployLagH: rec.deployLagH };
+            // Speak once per state. A condition already looked at and left alone stays quiet until the deployed
+            // stamp changes or the lag grows by more than an hour, so a known item cannot drown a new one.
+            const sig = `${dep.stamp}|${Math.floor(lagH)}`;
+            const known = prev[r.key] && prev[r.key].known && prev[r.key].sig === sig;
+            const isNew = !known;
+            prev[r.key] = { ts: new Date().toISOString(), repoStamp, deployed: dep.stamp, deployLagH: rec.deployLagH, sig, known: true, knownSince: known ? prev[r.key].knownSince : new Date().toISOString() };
             fs.writeFileSync(DEPLOY_STALE, JSON.stringify(prev, null, 1));
-            rec.action = "deploy-stale";
+            rec.action = isNew ? "deploy-stale" : "deploy-stale-known";
             rec.newlyDetected = isNew;
-            rec.note = `repo build ${repoStamp} is ${rec.deployLagH}h newer than the served ${rec.served}: the deployment is behind, not the build. No dispatch - a refresh run would rebuild the same thing and the cap pays for it.`;
-            fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: r.key, action: "deploy-stale", served: rec.served, repoStamp, deployLagH: rec.deployLagH }) + '\n');
+            rec.note = `repo build ${repoStamp} is ${rec.deployLagH}h newer than the deployed ${dep.stamp}: the deployment is behind, not the build. No dispatch - a refresh run would rebuild the same thing and the cap pays for it.`;
+            if (isNew) fs.appendFileSync(LOG, JSON.stringify({ ts: new Date().toISOString(), repo: r.key, action: "deploy-stale", deployed: dep.stamp, repoStamp, deployLagH: rec.deployLagH }) + '\n');
             out.push(rec);
             continue;
           }
