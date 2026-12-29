@@ -743,14 +743,36 @@ for (const r of REPOS) {
       ageH = Number.isFinite(sc.hours) ? sc.hours : Infinity;
       try { rec.pageStamp = await servedTimestamp(r.source); } catch (e) { rec.pageStamp = `unreadable: ${e.message}`; }
     } else {
-      const seen = await servedTimestamp(r.source);
-      rec.served = seen;
-      ageH = (Date.now() - new Date(seen).getTime()) / 36e5;
+      // WHAT THIS NUMBER READS (Main, 29 Dec 2026). The served digest is behind an edge cache with a
+      // seven-day TTL that lives in the Cloudflare dashboard, not in the repo: on 29 Dec the repo carried
+      // generated_at 06:16Z while the edge answered 03:40Z with s-maxage=604800. So for the digest the
+      // truth is the build artifact committed on origin/main, and the edge copy is a cross-check. A cache
+      // age must never drive a dispatch - it measures Cloudflare, not the build.
+      let seen;
+      try {
+        seen = await servedTimestamp(r.source);
+      } catch (e) {
+        const rs = repoDigestStamp();
+        if (!rs) throw e;
+        seen = rs;
+        rec.edgeUnreadable = e.message;
+      }
+      rec.edgeStamp = seen;
+      const committed = r.source.kind === "digest" ? repoDigestStamp() : null;
+      const truth = committed && new Date(committed) > new Date(seen) ? committed : seen;
+      if (truth !== seen) {
+        rec.edgeBehindH = Number(((new Date(truth) - new Date(seen)) / 36e5).toFixed(2));
+        rec.note = `edge copy is ${rec.edgeBehindH}h behind the committed build; age measured on the committed stamp (a cache age must not drive a dispatch)`;
+      }
+      rec.served = truth;
+      ageH = (Date.now() - new Date(truth).getTime()) / 36e5;
       // Repo fresh, domain stale: this is a publishing fault, not a build fault.
       if (ageH > r.maxAgeH) {
         const repoStamp = repoDigestStamp();
         rec.repoStamp = repoStamp || "unreadable";
         if (repoStamp) {
+          // Only a committed build newer than what the edge serves counts as a deployment lag; with the
+          // truth already taken from the committed stamp above this branch is a cross-check, not a dispatch.
           const lagH = (new Date(repoStamp).getTime() - new Date(seen).getTime()) / 36e5;
           rec.deployLagH = Number(lagH.toFixed(2));
           if (lagH > 0.25) {
