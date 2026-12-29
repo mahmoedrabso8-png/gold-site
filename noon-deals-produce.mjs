@@ -44,7 +44,7 @@
 // decides and writes; the fetch is the part that cannot live in a cron.
 //
 // Usage: node noon-deals-produce.mjs --candidates /tmp/noon-candidates.json [--slot 17:00] [--dry]
-//        [--status draft|queued] [--verify <card-id>] [--file <queue path>]
+//        [--status draft|queued] [--verify <card-id>] [--send-at-now] [--file <queue path>]
 //
 // Output: one card appended to data/ksa-deals-queue.json, or nothing with a printed reason.
 
@@ -55,6 +55,7 @@ const arg = (name, dflt) => { const i = argv.indexOf(`--${name}`); return i >= 0
 const FILE = arg('file', 'data/ksa-deals-queue.json');
 const DRY = argv.includes('--dry');
 const VERIFY = arg('verify', '');
+const SEND_AT_NOW = argv.includes('--send-at-now');
 const CAND = arg('candidates', '/tmp/noon-candidates.json');
 const SLOT = arg('slot', '17:00');
 const STATUS = arg('status', 'draft');
@@ -209,6 +210,14 @@ if (VERIFY) {
   const changed = Number(before.price) !== Number(fresh.price) || Number(before.strikethrough) !== Number(fresh.strike);
   row.text = buildCardText({ ...fresh, validMs }, pctNow, nowMs);
   row.expire_at = new Date(validMs).toISOString();
+  // Option two (Main, 29 Dec 2026): the re-read is the last thing before the send, so the row's send
+  // time becomes the moment of this read and the poster is dispatched right after it. The dispatch
+  // itself is not done here — this records that it is being requested, with the read it is based on,
+  // so a card that looks early or late can be traced to the read that produced it.
+  if (SEND_AT_NOW) {
+    row.send_at = new Date(nowMs).toISOString();
+    row.dispatch = { requested_at: new Date(nowMs).toISOString(), read_at: new Date(nowMs).toISOString(), based_on: 'verify re-read' };
+  }
   row.facts = {
     ...(row.facts || {}),
     price: fresh.price,

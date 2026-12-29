@@ -99,5 +99,17 @@ assert.equal(gone.dropped, true);
 const qDrop = JSON.parse(readFileSync(qf, 'utf8'));
 assert.equal(qDrop[0].status, 'dropped');
 
+// 12) خيار النشر الفوري: بعد إعادة القراءة يصبح وقت الإرسال لحظة القراءة، ويُسجَّل الطلب مع القراءة
+// التي بُني عليها، حتى يمكن تتبّع بطاقة تبدو مبكرة أو متأخرة.
+seed({ price: 5999, strikethrough: 24699, discount_pct: 75 });
+const f12 = join(dir, 'v12.json');
+writeFileSync(f12, JSON.stringify([base]));
+const r12 = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f12, '--verify', 'noon-deal-test', '--send-at-now', '--file', qf], { encoding: 'utf8' });
+assert.equal(r12.status, 0, r12.stderr || '');
+const q12 = JSON.parse(readFileSync(qf, 'utf8'))[0];
+const readMs = Date.parse(q12.dispatch.read_at);
+assert.ok(Math.abs(Date.parse(q12.send_at) - readMs) < 2000, 'send_at becomes the read instant');
+assert.equal(q12.dispatch.based_on, 'verify re-read');
+
 rmSync(dir, { recursive: true, force: true });
-console.log('noon-deals-produce: 26 assertions passed, no card written, no send');
+console.log('noon-deals-produce: 29 assertions passed, no card written, no send');
