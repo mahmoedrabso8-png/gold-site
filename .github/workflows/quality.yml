@@ -37,3 +37,4 @@ jobs:
           node tests/telegram-quote.mjs
           node tests/telegram-weekend.mjs
           node tests/telegram-zone-label.mjs
+          node tests/telegram-supersede.mjs

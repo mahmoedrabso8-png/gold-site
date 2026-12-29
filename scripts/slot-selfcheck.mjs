@@ -13,7 +13,7 @@
 //
 // Usage: node scripts/slot-selfcheck.mjs [--state path/to/telegram-price-state.json]
 import fs from 'node:fs';
-import { dueSlot } from '../telegram.mjs';
+import { dueSlot, slotInstant } from '../telegram.mjs';
 
 const LEAD_MIN = 12; // SLOT_LEAD_MIN in telegram.mjs
 const argi = process.argv.indexOf('--state');
@@ -70,15 +70,22 @@ for (const row of recent) {
   const reason = String(row.reason || '');
   const sup = reason.match(/superseded by (\d{1,2}:\d{2})/);
   if (row.status === 'skipped' && sup) {
-    const [h, m] = sup[1].split(':').map(Number);
+    // (1) الصف يجب أن يحمل لحظة فتحته الحقيقية. مفتاحه يقول أي يوم وأي فتحة، وطابعه الزمني يجب أن يطابق
+    // تلك اللحظة بالضبط: صف يقول 2026-12-29:02:00 ويحمل 2026-12-28T02:00:00Z يتحدث عن فتحة في يوم آخر.
+    // هذا بالضبط ما كتبه الكود القديم في 28 ديسمبر: خمس فتحات من يوم 29 بطوابع من يوم 28.
+    const keySlot = String(row.key || '').split(':').slice(1).join(':');
     const rowSlot = Date.parse(row.slot);
-    const base = new Date(rowSlot);
-    const superAt = Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate(), h, m);
-    const postedBefore = posts.some(
-      (p) => !p.status && Date.parse(p.slot) >= superAt && Date.parse(p.at) <= Date.parse(row.at)
-    );
-    if (!postedBefore) {
-      problems.push(`${row.key}: declined as "${reason}" but no card for a later slot was posted when that decision was written (${row.at})`);
+    const named = row.day && keySlot ? slotInstant(row.day, keySlot) : null;
+    if (!named || !Number.isFinite(rowSlot) || Math.abs(named.getTime() - rowSlot) > 60000) {
+      problems.push(`${row.key}: declined for slot ${keySlot || '?'} of ${row.day || '?'} but stamped ${row.slot} - the row names a moment that is not that slot`);
+      continue;
+    }
+    // (2) التجاوز يستند إلى بطاقة فتحة أحدث، فيجب أن تكون موجودة. ترتيب الكتابة لا يثبت شيئاً: المنشور
+    // يكتب صفوف التجاوز أولاً ثم ينشر البطاقة في التشغيل نفسه، فشرط «نُشرت قبل كتابة الصف» كان يفشل
+    // كل تجاوز مشروع. الشرط الصحيح أن البطاقة موجودة، لا أنها سبقت الصف.
+    const card = posts.some((p) => !p.status && p.day === row.day && Number.isFinite(Date.parse(p.slot)) && Date.parse(p.slot) >= rowSlot);
+    if (!card) {
+      problems.push(`${row.key}: declined as "${reason}" but no card exists for a later slot of ${row.day}`);
     }
   } else if (row.status === 'skipped' && /closed day:\s*(\S+)\s+already posted/.test(reason)) {
     // The closed-day rule defers to a card it names. That card has to exist and be posted, or the reason

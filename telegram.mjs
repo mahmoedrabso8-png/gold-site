@@ -76,6 +76,17 @@ function sendStamp(now) {
   };
 }
 const slotMins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+// اللحظة الحقيقية لفتحة داخل يوم دبي: 02:00Z هي السادسة صباحاً في دبي من اليوم نفسه، أما 22:00Z فهي
+// الثانية صباح اليوم التالي، ولهذا يحمل مفتاح بطاقة 22:00 تاريخ اليوم الذي يليه. أي حساب للفتحة من
+// وقت التشغيل بدل مفتاحها يعطي طابعاً زمنياً بيوم كامل في غير موضعه.
+const slotInstant = (dayKey, slot) => {
+  const [y, mo, d] = dayKey.split('-').map(Number);
+  const [h, mi] = slot.split(':').map(Number);
+  const sameDay = new Date(Date.UTC(y, mo - 1, d, h, mi));
+  return sameDay.toLocaleDateString('en-CA', { timeZone: UAE_ZONE.id }) === dayKey
+    ? sameDay
+    : new Date(Date.UTC(y, mo - 1, d - 1, h, mi));
+};
 const GAP_MS = 2 * 3600 * 1000;   // لا منشورين أقرب من ساعتين، حتى لو وصلت فتحة متأخرة بعد تشغيل يدوي
 const MAX_PRICE_AGE_MIN = 240;    // أقصى عمر مقبول لردّ مصدر السعر
 
@@ -145,11 +156,13 @@ function plan(state, now) {
     if (slotMins(s) >= cur) break;
     const key = slot.dayKey + ':' + s;
     if (posts.some(x => x.key === key)) continue;
-    superseded.push({
-      key, day: slot.dayKey,
-      slot: new Date(slot.at.getTime() - (cur - slotMins(s)) * 60000).toISOString(),
-      status: 'skipped', reason: 'superseded by ' + slot.slot,
-    });
+    // فتحة تُتجاوَز فقط بعد أن يمضي وقتها هي. بطاقة 22:00Z تنتمي إلى يوم دبي التالي، ففتحات ذلك اليوم
+    // (06:00 و10:00 و14:00 و18:00 و22:00 في دبي) كلها أمامنا لا خلفنا: في 28 ديسمبر 22:13Z سجّل الكود
+    // القديم خمساً منها «متجاوَزة» قبل أن تحدث، وبطابع زمني من يوم 28. أمسكها الفحص الذاتي، والقاعدة الآن
+    // في الكود: لا تجاوز لفتحة لم يحن وقتها، والطابع الزمني هو لحظة الفتحة نفسها.
+    const at = slotInstant(slot.dayKey, s);
+    if (at.getTime() >= now.getTime()) continue;
+    superseded.push({ key, day: slot.dayKey, slot: at.toISOString(), status: 'skipped', reason: 'superseded by ' + slot.slot });
   }
   const already = posts.find(x => x.key === slot.key && !x.status);
   if (already) return { action: 'posted-already', slot, stamp, superseded, already };
@@ -357,4 +370,4 @@ async function main() {
   console.log('posted ' + slot.key + ' as message ' + (messageId || 'unknown') + ' to ' + CHAT);
 }
 if (!process.env.TG_LIB) main().catch(e => { console.error(e.message); process.exit(1); });
-export { plan, dueSlot, sendStamp, priceAge, quoteCaption, closedDayCard, UAE_ZONE, GAP_MS, MAX_PRICE_AGE_MIN };
+export { plan, dueSlot, slotInstant, sendStamp, priceAge, quoteCaption, closedDayCard, UAE_ZONE, GAP_MS, MAX_PRICE_AGE_MIN };

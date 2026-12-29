@@ -1,0 +1,89 @@
+// فتحة متجاوَزة: متى يجوز تسجيلها، وبأي طابع زمني.
+//
+// Main, 29 Dec 2026, بعد أن أمسك الفحص الذاتي خمسة صفوف كتبها المنشور في 28 Dec 22:13Z: «بطاقة 22:00Z
+// تنتمي إلى يوم دبي التالي، فسجّل الكود القديم فتحات ذلك اليوم متجاوَزة قبل أن تحدث، وبطوابع من اليوم
+// السابق». الشرطان هنا هما الشرطان اللذان طلبهما: لا تجاوز لفتحة لم يحن وقتها، والطابع الزمني هو لحظة
+// الفتحة نفسها لا وقت التشغيل ناقص الفرق.
+//
+// The shape reproduced below is the real one, not a simplification: the 22:00Z slot whose Dubai day is
+// the next day, the five earlier slots of that day walked, and the assertion that none of them is marked
+// superseded before its own time. With the old code this file fails on the first case (five declines
+// written for 29 December at 22:13Z on 28 December); with the fix it passes.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+process.env.TG_LIB = '1';
+const { plan, dueSlot, slotInstant } = await import('../telegram.mjs');
+
+const posted = (key, slotIso, atIso, message_id = 8000) => ({ key, day: key.split(':')[0], slot: slotIso, at: atIso, message_id });
+
+// ---- 1. ليلة 28 ديسمبر: بطاقة 22:00Z، ويومها في دبي هو 29 ----
+const night = new Date('2026-12-28T22:13:16.282Z');
+const nightSlot = dueSlot(night);
+assert.equal(nightSlot.key, '2026-12-29:22:00', 'the 22:00Z slot belongs to the next Dubai day');
+const nightState = { posts: [posted('2026-12-28:18:00', '2026-12-28T18:00:00.000Z', '2026-12-28T18:14:03.000Z', 8072)] };
+const nightStep = plan(nightState, night);
+assert.equal(nightStep.action, 'post');
+assert.deepEqual(nightStep.superseded, [],
+  'no slot of 29 December may be declined at 22:13Z on 28 December: none of them has happened yet');
+
+// ولا فتحة من فتحات ذلك اليوم الخمس يُسمح لها بالظهور في أي صيغة
+for (const s of ['02:00', '06:00', '10:00', '14:00', '18:00']) {
+  assert.ok(!nightStep.superseded.some((r) => r.key === `2026-12-29:${s}`), `2026-12-29:${s} must not be superseded before its time`);
+}
+
+// ---- 2. الفتحة المتأخرة المشروعة: 10:00Z تُخدم 10:37Z، والفتحتان السابقتان مضتا فعلاً ----
+const late = new Date('2026-12-15T10:37:00Z');
+const lateSlot = dueSlot(late);
+assert.equal(lateSlot.key, '2026-12-15:10:00');
+const lateStep = plan({ posts: [] }, late);
+assert.equal(lateStep.action, 'post');
+assert.deepEqual(lateStep.superseded.map((r) => r.key), ['2026-12-15:02:00', '2026-12-15:06:00']);
+assert.deepEqual(lateStep.superseded.map((r) => r.slot), ['2026-12-15T02:00:00.000Z', '2026-12-15T06:00:00.000Z'],
+  'each declined row carries the instant of its own slot, not now minus an offset');
+
+// ---- 3. فتحة لها صف بالفعل لا تُكتب مرتين ----
+const withRow = { posts: [posted('2026-12-15:02:00', '2026-12-15T02:00:00.000Z', '2026-12-15T02:07:00.000Z')] };
+assert.deepEqual(plan(withRow, late).superseded.map((r) => r.key), ['2026-12-15:06:00']);
+
+// ---- 4. الفحص الذاتي: التجاوز المشروع يمر، والصف الذي يشير إلى يوم آخر يسقط ----
+const dir = mkdtempSync(join(tmpdir(), 'telegram-supersede-'));
+const selfcheck = fileURLToPath(new URL('../scripts/slot-selfcheck.mjs', import.meta.url));
+const nowIso = new Date().toISOString();
+const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' });
+const at = (slot) => slotInstant(day, slot).toISOString();
+const runCheck = (rows) => {
+  const file = join(dir, 'state.json');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, JSON.stringify({ posts: rows }));
+  return spawnSync(process.execPath, [selfcheck, '--state', file, '--audit'], { encoding: 'utf-8', env: { ...process.env, TG_LIB: '1' } });
+};
+
+// مشروع: فتحة 02:00 تجاوزتها 10:00، والبطاقة موجودة، والطابع الزمني هو لحظة الفتحة
+const good = runCheck([
+  { key: `${day}:02:00`, day, slot: at('02:00'), at: nowIso, status: 'skipped', reason: 'superseded by 10:00' },
+  { key: `${day}:10:00`, day, slot: at('10:00'), at: nowIso, message_id: 8100 },
+]);
+assert.equal(good.status, 0, `a legitimate supersede must pass the self-check:\n${good.stdout}${good.stderr}`);
+
+// الليلة الماضية: المفتاح يقول 29 ديسمبر والطابع الزمني من 28 ديسمبر
+const lie = runCheck([
+  { key: '2026-12-29:02:00', day: '2026-12-29', slot: '2026-12-28T02:00:00.000Z', at: nowIso, status: 'skipped', reason: 'superseded by 22:00' },
+  { key: '2026-12-29:22:00', day: '2026-12-29', slot: '2026-12-28T22:00:00.000Z', at: nowIso, message_id: 8073 },
+]);
+assert.equal(lie.status, 1, 'a row that names one slot and is stamped with another must fail the self-check');
+assert.match(lie.stderr, /DECLINE NOT PROVEN: 2026-12-29:02:00/);
+
+// تجاوز بلا بطاقة أحدث: لا إثبات
+const unproven = runCheck([
+  { key: `${day}:02:00`, day, slot: at('02:00'), at: nowIso, status: 'skipped', reason: 'superseded by 10:00' },
+]);
+assert.equal(unproven.status, 1, 'a decline with no card for a later slot must fail');
+assert.match(unproven.stderr, /no card exists for a later slot/);
+
+rmSync(dir, { recursive: true, force: true });
+console.log('telegram-supersede: 4 cases, the night of 28 Dec reproduced as it happened');
