@@ -63,12 +63,30 @@ const runCheck = (rows) => {
   return spawnSync(process.execPath, [selfcheck, '--state', file, '--audit'], { encoding: 'utf-8', env: { ...process.env, TG_LIB: '1' } });
 };
 
-// مشروع: فتحة 02:00 تجاوزتها 10:00، والبطاقة موجودة، والطابع الزمني هو لحظة الفتحة
-const good = runCheck([
-  { key: `${day}:02:00`, day, slot: at('02:00'), at: nowIso, status: 'skipped', reason: 'superseded by 10:00' },
-  { key: `${day}:10:00`, day, slot: at('10:00'), at: nowIso, message_id: 8100 },
-]);
-assert.equal(good.status, 0, `a legitimate supersede must pass the self-check:\n${good.stdout}${good.stderr}`);
+// مشروع: الفتحة السابقة تجاوزتها الفتحة التي خدمها المنشور، والبطاقة موجودة، والطابع الزمني هو لحظة الفتحة.
+// الفحص الذاتي يحكم على الفتحات المستحقة في اللحظة التي يعمل فيها، فالاختبار يبني صفوفه من نفس الدالة
+// (dueSlot) بدل يوم ثابت: الحالة التي كانت تُبنى على «اليوم» تنقلب حمراء بعد الظهر، لأن فتحات الصباح
+// تصبح مستحقة بلا صفوف. اختبار يصير أحمر على سلوك صحيح يُعلّم الجميع تجاهل الأحمر (Main, 29 Dec 2026).
+const nowMs = Date.now();
+const served = dueSlot(new Date(nowMs));
+// الفتحة السابقة تُحسب من لحظة الفتحة المخدومة لا من الساعة، وإلا صار الفارق صفرًا في الدقائق الاثنتي
+// عشرة التي تسبق كل فتحة، فتنهار الحالة إلى صف واحد بدل صف متجاوَز وصف بطاقة.
+const earlier = dueSlot(new Date(served.at.getTime() - 13 * 60000));
+assert.notEqual(earlier.key, served.key, 'the fixture needs two different slots');
+const servedHm = served.key.split(':').slice(1).join(':');
+const goodRows = [
+  { key: earlier.key, day: earlier.key.split(':')[0], slot: earlier.at.toISOString(), at: new Date(nowMs - 5 * 60000).toISOString(), status: 'skipped', reason: `superseded by ${servedHm}` },
+  { key: served.key, day: served.key.split(':')[0], slot: served.at.toISOString(), at: new Date(nowMs - 6 * 60000).toISOString(), message_id: 8100 },
+];
+// الحارس الذي يمنع عودة العطل: الفحص الذاتي يطالب بصف لكل فتحة مستحقة في لحظته، فالاختبار يتحقق من أنه
+// يغطي كل ما سيطالب به قبل أن يشغّله. بهذا يصير الاختبار مستقلاً عن ساعة اليوم بالبناء لا بالحظ.
+const demanded = [dueSlot(new Date(nowMs)), dueSlot(new Date(nowMs - 12 * 60000 - 1000))];
+for (const w of demanded) {
+  assert.ok(goodRows.some((r) => r.key === w.key && Math.abs(Date.parse(r.slot) - w.at.getTime()) < 60000),
+    `the fixture must cover ${w.key}, which the self-check will demand at this hour`);
+}
+const good = runCheck(goodRows);
+assert.equal(good.status, 0, `a legitimate supersede must pass the self-check (${earlier.key} superseded by ${served.key}):\n${good.stdout}${good.stderr}`);
 
 // الليلة الماضية: المفتاح يقول 29 ديسمبر والطابع الزمني من 28 ديسمبر
 const lie = runCheck([
