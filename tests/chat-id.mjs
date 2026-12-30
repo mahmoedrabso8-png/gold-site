@@ -11,13 +11,14 @@ assert.equal(chatId('@emaratijob'), '@emaratijob');
 assert.equal(typeof chatId('CHANNEL_ID_PLACEHOLDER'), 'string');
 assert.equal(chatId(undefined), '');
 
-// The KSA poster refuses before it touches the network when its id is unfilled.
+// The case that matters now the id is filled in code: a handle handed in by configuration must not be
+// accepted, because that is exactly how a rename breaks the poster again without anyone noticing.
 const r = spawnSync(process.execPath, ['ksa-deals.mjs'], {
   cwd: new URL('..', import.meta.url).pathname,
-  env: { ...process.env, KSA_DEALS_BOT_TOKEN: 'not-a-real-token', KSA_DEALS_CHAT: '' },
+  env: { ...process.env, KSA_DEALS_BOT_TOKEN: 'not-a-real-token', KSA_DEALS_CHAT: '@uaejobsss' },
   encoding: 'utf8',
 });
-assert.notEqual(r.status, 0, 'ksa-deals must fail when the channel id is a placeholder');
+assert.notEqual(r.status, 0, 'ksa-deals must fail when the channel id is a handle');
 assert.match((r.stderr || '') + (r.stdout || ''), /not the channel numeric id/, 'the failure must name the channel id');
 
 // With a numeric id the same run gets past the guard (it then fails on the network, which is fine).
