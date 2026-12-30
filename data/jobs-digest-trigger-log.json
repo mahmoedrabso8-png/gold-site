@@ -156,5 +156,12 @@
   "repaired": false,
   "note": "Second check at 10:30 Cairo: no jobs digest on @emaratijob today. The newest digest is still 8062 (2026-12-27T05:46Z); today's posts on the channel are gold price cards 8072 to 8075. The posting step is commented out on origin/main (jobs-digest.yml line 55, '#   run: node jobs-digest.mjs'), disabled by the owner on 27 Dec, so no dispatch was made and nothing was repaired. The digest is absent because the owner stopped the poster, not because of a fault.",
   "status": "stopped by owner - poster step commented out on main"
+ },
+ {
+  "date": "2026-12-30",
+  "post_id": null,
+  "source": "disabled-by-owner",
+  "repaired": false,
+  "note": "No digest post was made and none was dispatched: the 'Post digest to @emaratijob' step in jobs-digest.yml is commented out since 27 Dec 2026 (owner's decision, the channel is UAE gold prices only). digest.json itself is healthy - date 2026-12-30, generated 2026-12-30T03:41:24.883Z - so the build is not the reason for the silence; the posting step is. Guard pass at 08:08 Cairo found the channel carrying gold cards only (8079, 8080, 8081) and took no action."
  }
 ]
