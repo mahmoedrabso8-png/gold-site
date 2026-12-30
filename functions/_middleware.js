@@ -60,7 +60,7 @@ export async function onRequest(context) {
     .on('body', { element(el) {
       // The archived closes travel on <body>, ahead of everything that is compared with them.
       try { prev = dgjgPrev(dgjgUnpack(el.getAttribute('data-dgjg-days')), now); } catch { /* no comparison */ }
-      el.append(`<script>window.__QUOTE=${live};window.__G=${g24.toFixed(4)};</script>`, { html: true });
+      el.append(`<script>window.__QUOTE=${live};window.__G=${g24.toFixed(4)};${karats ? `window.__SHOP=${JSON.stringify(karats)};` : ''}</script>`, { html: true });
     } });
   if (karats) {
     const ratio = karats[24] / g24, shopState = ratio >= 1.015 && ratio <= 1.035 ? 'live' : 'delayed';
