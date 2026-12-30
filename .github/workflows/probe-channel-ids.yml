@@ -1,0 +1,37 @@
+name: Probe channel ids
+# Temporary (30 Dec 2026, authorised by Main): resolves the numeric id of both channels from Telegram
+# so the posters can address them by id before a rename. Prints the id, the username and, on failure,
+# the error code. Never the token, never a response body.
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: getChat both channels
+        env:
+          BOT_A: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          BOT_B: ${{ secrets.KSA_DEALS_BOT_TOKEN }}
+        run: |
+          node -e '
+          const tokens = [process.env.BOT_A, process.env.BOT_B].filter(Boolean);
+          const handles = ["@emaratijob", "@uaejobsss"];
+          (async () => {
+            for (const h of handles) {
+              let done = false, code = "";
+              for (const t of tokens) {
+                try {
+                  const r = await fetch("https://api.telegram.org/bot" + t + "/getChat", {
+                    method: "POST", headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ chat_id: h }), signal: AbortSignal.timeout(10000),
+                  });
+                  const j = await r.json();
+                  if (j.ok && j.result) { console.log("channel=" + h + " id=" + j.result.id + " username=" + (j.result.username || "")); done = true; break; }
+                  code = String(j.error_code || "");
+                } catch (e) { code = String((e && e.name) || "error"); }
+              }
+              if (!done) console.log("channel=" + h + " error=" + code);
+            }
+          })();
+          '
