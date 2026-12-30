@@ -16,7 +16,7 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: |
-          for file in *.mjs *.js site/*.mjs site/*.js tests/*.mjs functions/*.js functions/api/*.js; do node --check "$file"; done
+          for file in *.mjs *.js site/*.mjs site/*.js scripts/*.mjs tests/*.mjs functions/*.js functions/api/*.js; do node --check "$file"; done
       - name: Build without database writes
         run: node build.mjs
       - name: Check prices, links, redirects and structured data
@@ -30,6 +30,8 @@ jobs:
           node tests/edge-core.mjs
           node tests/noon-deals-produce.mjs
           node tests/ksa-deal-post-time.mjs
+          node tests/guard-decision.mjs
+          node tests/ksa-deals-reason.mjs
       - name: Test the Telegram card rules without posting
         run: |
           node tests/telegram-channel.mjs

@@ -11,14 +11,17 @@
 // repair for the scheduler. Do not read a green run here as "the problem is closed".
 //
 // Rules it obeys, all of them Main's:
-// - dispatch only. It never posts to a channel; the poster decides whether a card may post, and a
-//   poster that runs and declines is an answer, not a failure to retry (latched by card id).
+// - dispatch only. It never posts to a channel; the poster decides whether a card may post. On the KSA
+//   cards a covering run that recorded that it did not post gets ONE retry, not a loop (30 Dec 2026:
+//   a permanent per-card latch meant one wrong read cost a card for good). The gold slot keeps the
+//   poster's answer as final, because a retry there risks a second post on the gold channel.
 // - the gold card's grace is 12 minutes past the slot, the deals grace is 10 minutes past send_at.
 // - one issue, updated, never a new one per pass.
 // - a slot it can see is missed and cannot dispatch is said in that issue and fails the run, rather
 //   than staying quiet.
 import fs from 'node:fs';
 import { dueSlot } from '../telegram.mjs';
+import { decideSlot } from './guard-decision.mjs';
 
 const TOKEN = process.env.GITHUB_TOKEN;
 const REPO = process.env.GITHUB_REPOSITORY;
@@ -26,7 +29,7 @@ const API = 'https://api.github.com';
 const STATE = 'data/guard-ci-state.json';
 const ISSUE_TITLE = 'Slot guard';
 const GOLD = { workflow: 'telegram.yml', state: 'data/telegram-price-state.json', graceMs: 12 * 60e3 };
-const DEALS = { workflow: 'ksa-deals.yml', queue: 'data/ksa-deals-queue.json', graceMs: 10 * 60e3 };
+const DEALS = { workflow: 'ksa-deals.yml', queue: 'data/ksa-deals-queue.json', lastCheck: 'data/ksa-deals-last-check.json', graceMs: 10 * 60e3 };
 
 const H = {
   authorization: `Bearer ${TOKEN}`,
@@ -90,13 +93,35 @@ async function readQueue() {
   try { return JSON.parse(fs.readFileSync(DEALS.queue, 'utf8')); } catch { return null; }
 }
 
+// The poster writes what its check found (data/ksa-deals-last-check.json): when it looked, which card
+// it was about, whether it posted (with the id and message id), and the words it printed. The guard
+// reads that record instead of reading the existence of a run, which is what a green run that did
+// nothing used to look like. One read per pass.
+let lastCheckCache;
+async function readLastCheck() {
+  if (lastCheckCache !== undefined) return lastCheckCache;
+  const r = await gh(`/repos/${REPO}/contents/${DEALS.lastCheck}?ref=main`);
+  if (r.status === 200 && r.body && r.body.content) {
+    try { lastCheckCache = JSON.parse(Buffer.from(r.body.content, 'base64').toString('utf8')); return lastCheckCache; } catch {}
+  }
+  try { lastCheckCache = JSON.parse(fs.readFileSync(DEALS.lastCheck, 'utf8')); } catch { lastCheckCache = null; }
+  return lastCheckCache;
+}
+
+// One place that turns a decision into an action, so the three cards cannot drift apart again.
+async function actOn(decision, { workflow, key }) {
+  if (decision.action === 'dispatch') return dispatch(workflow, decision.why, key);
+  if (decision.action === 'attention') attention.push(decision.why);
+  else notes.push(decision.why);
+  return false;
+}
+
 // ---- gold card (telegram.yml) ------------------------------------------------
 try {
   const slot = dueSlot(now);
   const posts = (JSON.parse(fs.readFileSync(GOLD.state, 'utf8')).posts) || [];
   const row = posts.find((p) => p.key === slot.key);
   const posted = row && !row.status;
-  const minsPast = Math.round((now.getTime() - slot.at.getTime()) / 60000);
   if (posted) {
     notes.push(`gold ${slot.key}: posted${row.message_id ? ` (message ${row.message_id})` : ''}`);
   } else if (now.getTime() < slot.at.getTime() + GOLD.graceMs) {
@@ -106,11 +131,13 @@ try {
   } else {
     const runs = await runsFor(GOLD.workflow);
     if (runs) {
-      const live = runs.filter((r) => r.status === 'queued' || r.status === 'in_progress');
-      const ranSince = runs.some((r) => new Date(r.created_at).getTime() >= slot.at.getTime() - 5 * 60000);
-      if (live.length) notes.push(`gold ${slot.key}: run in flight (${live.map((r) => '#' + r.run_number).join(', ')}), leaving it`);
-      else if (ranSince) attention.push(`gold ${slot.key}: a run started since the slot and the state row carries no card - the poster ran and did not post. Not re-dispatching; the poster decides.`);
-      else await dispatch(GOLD.workflow, `slot ${slot.key} has no run and no card, ${minsPast} minutes past it`, `gold:${slot.key}`);
+      // graceMs 0 and attemptAt null: the two branches above already own those cases, so the decision
+      // here is only about whether a run actually covered the slot.
+      const d = decideSlot({
+        now, dueAt: slot.at.getTime(), graceMs: 0, runs, attemptAt: null, lastCheck: null,
+        label: `gold ${slot.key}`, retryOnDecline: false,
+      });
+      await actOn(d, { workflow: GOLD.workflow, key: `gold:${slot.key}` });
     }
   }
 } catch (e) {
@@ -138,18 +165,11 @@ try {
     if (at) { notes.push(`deals ${c.id}: already dispatched at ${at}`); continue; }
     const runs = await runsFor(DEALS.workflow);
     if (!runs) continue;
-    const live = runs.filter((r) => r.status === 'queued' || r.status === 'in_progress');
-    if (live.length) { notes.push(`deals ${c.id}: run in flight, leaving it`); continue; }
-    const ranSince = runs.some((r) => new Date(r.created_at).getTime() >= Date.parse(c.send_at) - 5 * 60000);
-    if (ranSince) {
-      if (!state.reported.includes(c.id)) {
-        attention.push(`deals ${c.id}: a run exists since the slot and the row is still queued - the poster ran and declined. Not re-dispatching.`);
-        state.reported.push(c.id);
-        stateChanged = true;
-      }
-      continue;
-    }
-    await dispatch(DEALS.workflow, `${c.id} still queued past its slot with no run behind it`, key);
+    const d = decideSlot({
+      now, dueAt: Date.parse(c.send_at), graceMs: 0, runs, attemptAt: null,
+      lastCheck: await readLastCheck(), label: `deals ${c.id}`, retryOnDecline: true,
+    });
+    await actOn(d, { workflow: DEALS.workflow, key });
   }
 } catch (e) {
   attention.push(`deals check failed: ${e.message}`);
@@ -178,11 +198,11 @@ try {
   } else {
     const runs = await runsFor(DEALS.workflow);
     if (runs) {
-      const live = runs.filter((r) => r.status === 'queued' || r.status === 'in_progress');
-      const ranSince = runs.some((r) => new Date(r.created_at).getTime() >= slotAt - 5 * 60000);
-      if (live.length) notes.push(`price ${cardId}: run in flight, leaving it`);
-      else if (ranSince) attention.push(`price ${cardId}: a run started since the slot and wrote no row for it - the poster declined the card. Not re-dispatching.`);
-      else await dispatch(DEALS.workflow, `the ${riyadhDay} price card has no row and no run behind its 13:00 Riyadh slot`, `price:${cardId}`);
+      const d = decideSlot({
+        now, dueAt: slotAt, graceMs: 0, runs, attemptAt: null,
+        lastCheck: await readLastCheck(), label: `price ${cardId}`, retryOnDecline: true,
+      });
+      await actOn(d, { workflow: DEALS.workflow, key: `price:${cardId}` });
     }
   }
 } catch (e) {
