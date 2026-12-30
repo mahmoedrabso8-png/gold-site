@@ -4,6 +4,7 @@ import { telegramFetch, chatId } from './telegram-send.mjs';
 import fs from 'node:fs';
 import { workerPostedCard } from './ksa-card-worker-check.mjs';
 import { withPostTime, postLabel } from './ksa-deal-stamp.mjs';
+import { nothingDueReason } from './ksa-deals-reason.mjs';
 const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
 // 30 Dec 2026: the channel is addressed by its numeric id. The username is gone on purpose: a rename
 // takes the old handle away from us and anyone can claim it, so a poster that still says '@uaejobsss'
@@ -13,6 +14,12 @@ const CHANNEL_ID=process.env.KSA_DEALS_CHAT||'-1002124987618';
 const CHAT=chatId(CHANNEL_ID);
 if(typeof CHAT!=='number')throw new Error('KSA_DEALS_CHAT is not the channel numeric id; refusing to post');
 const FILE='data/ksa-deals-queue.json';
+// What this run found, written down for the slot guard (30 Dec 2026). The guard used to decide from the
+// existence of a run, so a run that printed "Nothing due." 78 seconds before its card was due read as a
+// decline and the card was never asked for again. The record is the difference between "looked and it
+// was not due yet" and "looked and posted": the guard reads `posted`, never the words.
+const CHECK=process.env.KSA_DEALS_CHECK||'data/ksa-deals-last-check.json'; // env override so a test run cannot leave a record in the repo
+function say(reason,posted){console.log(reason);try{fs.writeFileSync(CHECK,JSON.stringify({checked_at:new Date().toISOString(),due:(posted&&posted.id)||null,posted:posted||null,reason},null,1)+'\n');}catch(e){console.log('check record not written:',e.message);}}
 const MIN_GAP_MIN=50, MAX_LATE_H=12, MAX_LATE_TIP_H=26;
 if(!TOKEN)throw new Error('bot token missing');
 const api=(m,b)=>telegramFetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
@@ -20,9 +27,9 @@ const me=await api('getMe');
 // A numeric id carries no name, so ask Telegram what it is: the poster must be pointing at a channel,
 // and at this one. This replaces the identity the username used to give for free.
 const chatInfo=await api('getChat',{chat_id:CHAT});
-if(!chatInfo.ok||chatInfo.result.type!=='channel'||String(chatInfo.result.id)!==String(CHAT)){console.log('Channel id does not resolve to the channel, nothing sent.',chatInfo.description||'');process.exit(0);}
+if(!chatInfo.ok||chatInfo.result.type!=='channel'||String(chatInfo.result.id)!==String(CHAT)){say('Channel id does not resolve to the channel, nothing sent.'+(chatInfo.description?' '+chatInfo.description:''));process.exit(0);}
 const mem=await api('getChatMember',{chat_id:CHAT,user_id:me.result.id});
-if(!mem.ok||mem.result.status!=='administrator'||mem.result.can_post_messages===false){console.log('Bot is not a channel admin with post rights yet, nothing sent.',mem.description||'');process.exit(0);}
+if(!mem.ok||mem.result.status!=='administrator'||mem.result.can_post_messages===false){say('Bot is not a channel admin with post rights yet, nothing sent.'+(mem.description?' '+mem.description:''));process.exit(0);}
 const q=JSON.parse(fs.readFileSync(FILE,'utf8'));
 const now=Date.now();
 // Daily Saudi price card at the 13:00 Riyadh slot. It replaces the tip that used to sit there.
@@ -37,7 +44,7 @@ const cardAlready=(q)=>q.some(x=>x.id===cardId);
 // clear "posted today"; anything else (no URL configured, timeout, error, dry run) posts here.
 const cardWorkerUrl=process.env.KSA_CARD_WORKER_STATUS_URL||'';
 const workerHasCard=await workerPostedCard(cardDay,{url:cardWorkerUrl});
-if(workerHasCard)console.log('Worker already posted the '+cardDay+' card, GitHub poster stands down.');
+if(workerHasCard)say('Worker already posted the '+cardDay+' card, GitHub poster stands down.');
 if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)&&!workerHasCard){
   // Never post a card with a missing number or source time: buildCard throws instead.
   // A failed build is logged and the run falls through to the queue, so tips still go out and
@@ -49,9 +56,9 @@ if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)&&!workerHasCard){
     if(!j.ok)throw new Error('Telegram error: '+j.description);
     q.push({id:cardId,store:'price',template:'T5',status:'sent',sent_at:new Date().toISOString(),message_id:j.result.message_id,source_at:card.sourceAt,prices:card.prices});
     fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
-    console.log('Posted price card',j.result.message_id);
+    say('Posted price card '+j.result.message_id,{id:cardId,message_id:j.result.message_id});
     process.exit(0);
-  }catch(e){console.log('Price card not posted:',e.message);}
+  }catch(e){say('Price card not posted: '+e.message);}
 }
 // Anti-flood gap for store posts and tips. It runs AFTER the gold card block on purpose: the daily
 // card owns 13:00 Riyadh, so a post in the 50 minutes before it must never stop the card going out
@@ -59,7 +66,7 @@ if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)&&!workerHasCard){
 // still holds for everything else, and because the card is the newest send once it posts, it now
 // also buys the card 50 minutes of clear air after itself.
 const last=Math.max(0,...q.filter(p=>p.sent_at).map(p=>Date.parse(p.sent_at)));
-if(last&&(now-last)/60000<MIN_GAP_MIN){console.log('Posted less than '+MIN_GAP_MIN+' minutes ago, skipping.');process.exit(0);}
+if(last&&(now-last)/60000<MIN_GAP_MIN){say('Posted less than '+MIN_GAP_MIN+' minutes ago, skipping.');process.exit(0);}
 let changed=false;
 for(const p of q){
   if(p.status!=='queued')continue;
@@ -94,6 +101,6 @@ if(due){
   // record instead of going back to the channel.
   if(due.template==='T6')due.label=postLabel(sentAt.getTime());
   changed=true;
-  console.log('Posted',due.id,'message',j.result.message_id);
-}else console.log('Nothing due.');
+  say('Posted '+due.id+' message '+j.result.message_id,{id:due.id,message_id:j.result.message_id});
+}else say(nothingDueReason(q,now));
 if(changed)fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');

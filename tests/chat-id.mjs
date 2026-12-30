@@ -24,7 +24,8 @@ assert.match((r.stderr || '') + (r.stdout || ''), /not the channel numeric id/, 
 // With a numeric id the same run gets past the guard (it then fails on the network, which is fine).
 const r2 = spawnSync(process.execPath, ['ksa-deals.mjs'], {
   cwd: new URL('..', import.meta.url).pathname,
-  env: { ...process.env, KSA_DEALS_BOT_TOKEN: 'not-a-real-token', KSA_DEALS_CHAT: '-1001234567890' },
+  // The poster writes a check record for the slot guard; a test run must not leave one in the repo.
+  env: { ...process.env, KSA_DEALS_BOT_TOKEN: 'not-a-real-token', KSA_DEALS_CHAT: '-1001234567890', KSA_DEALS_CHECK: '/tmp/ksa-deals-last-check.test.json' },
   encoding: 'utf8',
   timeout: 20000,
 });

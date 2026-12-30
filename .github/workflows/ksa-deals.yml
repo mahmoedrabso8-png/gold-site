@@ -29,11 +29,15 @@ jobs:
           # Empty until the Cloudflare Worker is live and proven: with no URL the card check is
           # skipped and this workflow posts the daily card exactly as it always did.
           KSA_CARD_WORKER_STATUS_URL: ${{ vars.KSA_CARD_WORKER_STATUS_URL }}
-      - name: Save queue state
+      - name: Save the queue and the check record
+        # The check record (data/ksa-deals-last-check.json) is what the slot guard reads to tell "looked,
+        # not due yet" from "looked, posted". Without the commit the guard sees a run and no record, which
+        # it now refuses to read as either (30 Dec 2026). It is written on every run, so this commits on
+        # every run: [skip ci] keeps it from triggering a build.
         run: |
-          if git diff --quiet data/ksa-deals-queue.json; then exit 0; fi
+          if [ -z "$(git status --porcelain data/ksa-deals-queue.json data/ksa-deals-last-check.json)" ]; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ksa-deals-queue.json
+          git add data/ksa-deals-queue.json data/ksa-deals-last-check.json
           git commit -m "KSA deals queue state [skip ci]"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push origin HEAD:main && break; sleep $((i*3)); done
