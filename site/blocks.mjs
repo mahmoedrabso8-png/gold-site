@@ -54,11 +54,16 @@ ${row('q-per', T(L, 'الغرام عليك بـ', 'Cost per gram'), retail(k, 1,
   };
 
   // Morning, afternoon and evening: the shop price changes a few times a day.
+  // The three slot columns are TODAY's and the last column is the previous day's. Without a date on the
+  // first slot column a reader takes the row as one day: on 30 Dec 2026 a 21K row reading 380.75, 380.00
+  // and 380.75 was read as 29 December's, and the 6.50 gap against that day's 386.50 headline looked like
+  // the archive had rewritten history. The date now sits on the first slot column the way it sits on the
+  // last. Numbers are untouched; this is the header only.
   const slots = L => {
     const days = ctx.hist.days || [];
     if (days.length < 2 || !ctx.shop) return '';
     const cur = days[days.length - 1], before = days[days.length - 2], v = (s, k) => s && s['k' + k] > 0 ? s['k' + k].toFixed(2) : '—';
-    return sec(T(L, 'سعر محلات دبي صباحاً وظهراً ومساءً', 'Dubai shop price: morning, afternoon, evening'), `<div class="tbl-wrap"><table class="tbl google-anno-skip" data-slot-day="${cur.day}"><thead><tr><th scope="col">${T(L, 'العيار', 'Karat')}</th><th scope="col">${T(L, 'صباحاً', 'Morning')}</th><th scope="col">${T(L, 'ظهراً', 'Afternoon')}</th><th scope="col">${T(L, 'مساءً', 'Evening')}</th><th scope="col">${shortDate(L, before.day)}</th></tr></thead><tbody>${KS.map(k => `<tr><th scope="row">${kName(L, k)}</th>${['am', 'pm', 'ev'].map(s => `<td><bdi data-slot="${s}" data-slot-k="${k}">${v(cur.slots[s], k)}</bdi></td>`).join('')}<td>${v(last(before), k)}</td></tr>`).join('')}</tbody></table></div><p class="note">${T(L, `أسعار ${shortDate(L, cur.day)} بالدرهم للغرام. كل عمود هو آخر سعر معلن قرأناه في تلك الفترة بتوقيت دبي.`, `Prices for ${shortDate(L, cur.day)}, dirhams per gram. Each column is the last published price we read in that part of the day, Dubai time.`)}</p>`);
+    return sec(T(L, 'سعر محلات دبي صباحاً وظهراً ومساءً', 'Dubai shop price: morning, afternoon, evening'), `<div class="tbl-wrap"><table class="tbl google-anno-skip" data-slot-day="${cur.day}"><thead><tr><th scope="col">${T(L, 'العيار', 'Karat')}</th><th scope="col">${shortDate(L, cur.day)}<br><small>${T(L, 'صباحاً', 'Morning')}</small></th><th scope="col">${T(L, 'ظهراً', 'Afternoon')}</th><th scope="col">${T(L, 'مساءً', 'Evening')}</th><th scope="col">${shortDate(L, before.day)}</th></tr></thead><tbody>${KS.map(k => `<tr><th scope="row">${kName(L, k)}</th>${['am', 'pm', 'ev'].map(s => `<td><bdi data-slot="${s}" data-slot-k="${k}">${v(cur.slots[s], k)}</bdi></td>`).join('')}<td>${v(last(before), k)}</td></tr>`).join('')}</tbody></table></div><p class="note">${T(L, `أسعار ${shortDate(L, cur.day)} بالدرهم للغرام. كل عمود هو آخر سعر معلن قرأناه في تلك الفترة بتوقيت دبي.`, `Prices for ${shortDate(L, cur.day)}, dirhams per gram. Each column is the last published price we read in that part of the day, Dubai time.`)}</p>`);
   };
 
   const lastDays = (L, n = 10) => {
