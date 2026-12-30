@@ -1647,7 +1647,7 @@
   "id": "noon-deal-2026-12-30",
   "store": "noon",
   "template": "T6",
-  "status": "queued",
+  "status": "sent",
   "text": "🟡 نون السعودية | 100W PD Fast Charging Power Bank 20000mAh Slim Portable External Battery…\nالسعر على صفحة نون: 545.52 ر.س بدل 909.20 ر.س — خصم 40% (نسبة نون على الصفحة)\nالبائع: Al-Amana for Metals (بيع عبر نون، وليس نون نفسها)\n🔗 https://www.noon.com/saudi-en/100w-pd-fast-charging-power-bank-20000mah-slim-portable-external-battery-for-laptops-macbook-ipad-iphone-steam-deck-rog-ally-airpods/ZECA13F42C59BC2B175CDZ/p/\n⏳ قرأناه من صفحة نون في 30 ديسمبر في 05:03 م، وصلاحيته المعلنة في بيانات الصفحة حتى 31 ديسمبر في 02:59 ص.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
   "link": "https://www.noon.com/saudi-en/100w-pd-fast-charging-power-bank-20000mah-slim-portable-external-battery-for-laptops-macbook-ipad-iphone-steam-deck-rog-ally-airpods/ZECA13F42C59BC2B175CDZ/p/",
   "send_at": "2026-12-30T14:03:38.306Z",
@@ -1674,7 +1674,10 @@
    "requested_at": "2026-12-30T14:03:38.306Z",
    "read_at": "2026-12-30T14:03:38.306Z",
    "based_on": "verify re-read"
-  }
+  },
+  "sent_at": "2026-12-30T14:04:38.689Z",
+  "message_id": 606,
+  "label": "وقت النشر: 5:04 م"
  },
  {
   "id": "tip-2026-12-30-19",
