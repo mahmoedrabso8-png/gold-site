@@ -19,7 +19,15 @@
 // it last posted. There is no endpoint that triggers a post and no alert path: the token has one
 // use, posting to the channel.
 
-const CHAT = '@emaratijob';
+// 30 Dec 2026: numeric id, not the handle. A rename takes '@emaratijob' away from us and frees it for
+// anyone to claim, and this Worker posts on Cloudflare's cron with nobody watching. Fill CHANNEL_ID
+// from Bot API getChat before the handle changes; until it is filled this Worker refuses to send.
+const CHANNEL_ID = 'CHANNEL_ID_PLACEHOLDER';
+const CHAT = /^-\d+$/.test(CHANNEL_ID) ? Number(CHANNEL_ID) : CHANNEL_ID;
+const chatOrThrow = () => {
+  if (typeof CHAT !== 'number') throw new Error('CHAT is not the channel numeric id; refusing to post');
+  return CHAT;
+};
 const DIGEST_URL = 'https://gulf-jobs.pages.dev/digest.json';
 const MAXITEMS = 40;
 const CHUNK = 3800;
@@ -207,7 +215,7 @@ function telegramSender(token) {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: CHAT, text, disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: chatOrThrow(), text, disable_web_page_preview: true }),
     });
     const j = await r.json();
     if (!j.ok) throw new Error('sendMessage: ' + JSON.stringify(j).slice(0, 200));

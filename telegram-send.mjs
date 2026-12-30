@@ -22,6 +22,12 @@ const CONNECT_CODES = new Set([
 ]);
 const AMBIGUOUS_CODES = new Set(['ECONNRESET', 'UND_ERR_SOCKET', 'UND_ERR_CLOSED', 'ERR_STREAM_PREMATURE_CLOSE']);
 
+// 30 Dec 2026: a channel is addressed by its numeric id wherever the code holds the handle itself,
+// because the username stops resolving the moment the channel is renamed and the old handle becomes
+// claimable by anyone. chatId() keeps a numeric id a NUMBER (the Bot API wants an integer there) and
+// leaves anything else untouched so a caller can still pass a handle in a test.
+export const chatId = (value) => (/^-\d+$/.test(String(value ?? '')) ? Number(value) : String(value ?? ''));
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function codeOf(e) {

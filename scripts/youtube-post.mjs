@@ -1,9 +1,13 @@
 // Daily YouTube video links post to @emaratijob. One post per Cairo date unless YT_FORCE=1.
 // Input: YT_LINES env, one per line "Label: https://youtube.com/...". Known labels are mapped to Arabic.
-import { telegramFetch } from '../telegram-send.mjs';
+import { telegramFetch, chatId } from '../telegram-send.mjs';
 import fs from 'node:fs';
 const TOKEN=process.env.TELEGRAM_BOT_TOKEN;
-const CHAT=process.env.YT_POST_CHAT||'@emaratijob';
+// 30 Dec 2026: numeric id, same reason as the other posters. Manual surface (workflow_dispatch only),
+// but a hand post after a rename would fail on the old handle, so it carries the id too.
+const CHANNEL_ID=process.env.YT_POST_CHAT||'CHANNEL_ID_PLACEHOLDER';
+const CHAT=chatId(CHANNEL_ID);
+if(typeof CHAT!=='number')throw new Error('YT_POST_CHAT is not the channel numeric id; refusing to post');
 const DRY=process.env.DRY_RUN==='1';
 if(!TOKEN&&!DRY)throw new Error('TELEGRAM_BOT_TOKEN missing');
 const api=async(m,b)=>{const r=await telegramFetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!j.ok)throw new Error(m+': '+JSON.stringify(j));return j;};

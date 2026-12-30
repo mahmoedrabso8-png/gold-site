@@ -69,24 +69,32 @@ jobs:
         if: inputs.delete_message_id != ''
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           INPUT_ID: ${{ inputs.delete_message_id }}
         run: |
           set -uo pipefail
+          # 30 Dec 2026: the channel comes from the same secret the poster uses, and a numeric id goes
+          # into the JSON as a number. The literal '@emaratijob' that used to sit here would address a
+          # handle we no longer own the moment the channel is renamed.
+          body=$(node -e 'const c=process.env.TELEGRAM_CHAT_ID||"";const id=/^-\d+$/.test(c)?Number(c):c;process.stdout.write(JSON.stringify({chat_id:id,message_id:Number(process.env.INPUT_ID)}))')
           r=$(curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/deleteMessage" \
             -H 'content-type: application/json' \
-            -d "{\"chat_id\":\"@emaratijob\",\"message_id\":${INPUT_ID}}")
+            -d "$body")
           echo "$r" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{let j={};try{j=JSON.parse(s)}catch(e){console.log('unparseable answer');process.exit(1)}console.log('deleted='+j.ok+(j.description?' description='+j.description:'')+(j.result===true?' result=true':''));if(!j.ok)process.exit(1)})"
       - name: Set the channel description
         if: inputs.set_description != ''
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           node -e '
           const fs = require("fs");
           const text = fs.readFileSync("data/telegram-channel-description.txt", "utf8").replace(/\n$/, "");
+          const c = process.env.TELEGRAM_CHAT_ID || "";
+          const chat = /^-\d+$/.test(c) ? Number(c) : c;
           fetch("https://api.telegram.org/bot" + process.env.TELEGRAM_BOT_TOKEN + "/setChatDescription", {
             method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify({ chat_id: "@emaratijob", description: text })
+            body: JSON.stringify({ chat_id: chat, description: text })
           }).then(r => r.json()).then(j => {
             console.log("ok=" + j.ok + (j.description ? " description=" + j.description : ""));
             process.exit(j.ok ? 0 : 1);

@@ -1,16 +1,26 @@
 // KSA deals channel poster (Phase 1: plain store links, no affiliate). Separate from telegram.mjs and the X workflow.
 // Sends at most one due post per run. Skips pending-link posts, expired posts, and does nothing until the bot is channel admin.
-import { telegramFetch } from './telegram-send.mjs';
+import { telegramFetch, chatId } from './telegram-send.mjs';
 import fs from 'node:fs';
 import { workerPostedCard } from './ksa-card-worker-check.mjs';
 import { withPostTime, postLabel } from './ksa-deal-stamp.mjs';
 const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
-const CHAT=process.env.KSA_DEALS_CHAT||'@uaejobsss';
+// 30 Dec 2026: the channel is addressed by its numeric id. The username is gone on purpose: a rename
+// takes the old handle away from us and anyone can claim it, so a poster that still says '@uaejobsss'
+// either fails or, worse, posts to a stranger. Fill CHANNEL_ID from Bot API getChat before the handle
+// changes; until it is filled this poster refuses to run rather than posting to a name.
+const CHANNEL_ID=process.env.KSA_DEALS_CHAT||'CHANNEL_ID_PLACEHOLDER';
+const CHAT=chatId(CHANNEL_ID);
+if(typeof CHAT!=='number')throw new Error('KSA_DEALS_CHAT is not the channel numeric id; refusing to post');
 const FILE='data/ksa-deals-queue.json';
 const MIN_GAP_MIN=50, MAX_LATE_H=12, MAX_LATE_TIP_H=26;
 if(!TOKEN)throw new Error('bot token missing');
 const api=(m,b)=>telegramFetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
 const me=await api('getMe');
+// A numeric id carries no name, so ask Telegram what it is: the poster must be pointing at a channel,
+// and at this one. This replaces the identity the username used to give for free.
+const chatInfo=await api('getChat',{chat_id:CHAT});
+if(!chatInfo.ok||chatInfo.result.type!=='channel'||String(chatInfo.result.id)!==String(CHAT)){console.log('Channel id does not resolve to the channel, nothing sent.',chatInfo.description||'');process.exit(0);}
 const mem=await api('getChatMember',{chat_id:CHAT,user_id:me.result.id});
 if(!mem.ok||mem.result.status!=='administrator'||mem.result.can_post_messages===false){console.log('Bot is not a channel admin with post rights yet, nothing sent.',mem.description||'');process.exit(0);}
 const q=JSON.parse(fs.readFileSync(FILE,'utf8'));
