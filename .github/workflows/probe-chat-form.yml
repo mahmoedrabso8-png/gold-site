@@ -1,0 +1,27 @@
+name: Probe chat form
+# Temporary (30 Dec 2026): answers whether TELEGRAM_CHAT_ID holds a username or a numeric id,
+# without printing either. Booleans only. Removed in the next commit after the one run.
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report the form of the chat secret, never the value
+        env:
+          CHAT_VALUE: ${{ secrets.TELEGRAM_CHAT_ID }}
+          KSA_CHAT_VALUE: ${{ secrets.KSA_DEALS_CHAT }}
+        run: |
+          node -e '
+          const v = process.env.CHAT_VALUE || "";
+          console.log("present=" + (v.length > 0));
+          console.log("starts_with_at=" + /^@/.test(v));
+          console.log("negative_numeric=" + /^-\d+$/.test(v));
+          console.log("all_digits=" + /^\d+$/.test(v));
+          console.log("contains_t_me=" + /t\.me/.test(v));
+          const k = process.env.KSA_CHAT_VALUE || "";
+          console.log("ksa_secret_present=" + (k.length > 0));
+          console.log("ksa_starts_with_at=" + /^@/.test(k));
+          console.log("ksa_negative_numeric=" + /^-\d+$/.test(k));
+          '
