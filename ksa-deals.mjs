@@ -9,7 +9,7 @@ const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
 // takes the old handle away from us and anyone can claim it, so a poster that still says '@uaejobsss'
 // either fails or, worse, posts to a stranger. Fill CHANNEL_ID from Bot API getChat before the handle
 // changes; until it is filled this poster refuses to run rather than posting to a name.
-const CHANNEL_ID=process.env.KSA_DEALS_CHAT||'CHANNEL_ID_PLACEHOLDER';
+const CHANNEL_ID=process.env.KSA_DEALS_CHAT||'-1002124987618';
 const CHAT=chatId(CHANNEL_ID);
 if(typeof CHAT!=='number')throw new Error('KSA_DEALS_CHAT is not the channel numeric id; refusing to post');
 const FILE='data/ksa-deals-queue.json';

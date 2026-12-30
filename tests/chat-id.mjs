@@ -30,4 +30,4 @@ const r2 = spawnSync(process.execPath, ['ksa-deals.mjs'], {
 });
 assert.doesNotMatch((r2.stderr || '') + (r2.stdout || ''), /not the channel numeric id/, 'a numeric id must pass the guard');
 
-console.log('chat id: numeric id stays a number, handle passes through, unfilled id refuses to post');
+console.log('chat id: numeric id stays a number, a handle is refused by the poster, both channels carry their id');

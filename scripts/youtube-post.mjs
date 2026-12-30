@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const TOKEN=process.env.TELEGRAM_BOT_TOKEN;
 // 30 Dec 2026: numeric id, same reason as the other posters. Manual surface (workflow_dispatch only),
 // but a hand post after a rename would fail on the old handle, so it carries the id too.
-const CHANNEL_ID=process.env.YT_POST_CHAT||'CHANNEL_ID_PLACEHOLDER';
+const CHANNEL_ID=process.env.YT_POST_CHAT||'-1001242211364';
 const CHAT=chatId(CHANNEL_ID);
 if(typeof CHAT!=='number')throw new Error('YT_POST_CHAT is not the channel numeric id; refusing to post');
 const DRY=process.env.DRY_RUN==='1';

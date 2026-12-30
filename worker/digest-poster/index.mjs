@@ -22,7 +22,7 @@
 // 30 Dec 2026: numeric id, not the handle. A rename takes '@emaratijob' away from us and frees it for
 // anyone to claim, and this Worker posts on Cloudflare's cron with nobody watching. Fill CHANNEL_ID
 // from Bot API getChat before the handle changes; until it is filled this Worker refuses to send.
-const CHANNEL_ID = 'CHANNEL_ID_PLACEHOLDER';
+const CHANNEL_ID = '-1001242211364';
 const CHAT = /^-\d+$/.test(CHANNEL_ID) ? Number(CHANNEL_ID) : CHANNEL_ID;
 const chatOrThrow = () => {
   if (typeof CHAT !== 'number') throw new Error('CHAT is not the channel numeric id; refusing to post');
