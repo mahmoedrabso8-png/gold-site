@@ -91,7 +91,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { tallyDay, formatLines } from "./slot-tally.mjs";
-import { earlyWindowAction, EARLY_LEAD_MIN } from "./early-window.mjs";
+import { earlyWindowAction, EARLY_LEAD_MIN, CAP_NEAR_MARGIN } from "./early-window.mjs";
+import { syncWarning, repoCopyFor } from "./guard-sync.mjs";
+import { fileURLToPath } from "node:url";
 
 const DRY = process.argv.includes("--dry");
 const STATE_DIR = "/home/sandbox/.state";
@@ -774,6 +776,15 @@ async function ksaPricePass() {
   }
 }
 
+// Top of every pass (Main, 31 Dec 2026): say plainly when the file that is running is not the file
+// that is committed. Silent when they match. Never a refusal - the pass does its work either way.
+{
+  const ownPath = fileURLToPath(import.meta.url);
+  const repoCopy = repoCopyFor(ownPath);
+  const warn = repoCopy ? syncWarning(ownPath, repoCopy) : null;
+  if (warn) console.log(warn);
+}
+
 const out = [];
 // --gold-only exists to cover one card slot, not to be a second unadvertised dispatcher for jobs, mobiles and
 // uaejobs whose dispatches would land in the cap count as if the thirty-minute pass had made them (Main, 29 Dec).
@@ -874,10 +885,17 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
     const inLead = leadMin > 0 && staleSkip === null && Number.isFinite(ageH) && ageH >= r.maxAgeH - leadMin / 60;
     let heldEarly = null;
     if (inLead && ageH <= r.maxAgeH) heldEarly = await lockHeld(r);
+    const mineRecent = state.dispatches.filter((d) => d.repo === r.key && new Date(d.ts).getTime() >= Date.now() - 12 * 36e5).length;
+    const nearCap = mineRecent >= CAP_PER_12H - CAP_NEAR_MARGIN;
     if (staleSkip === true || (staleSkip === null && ageH <= r.maxAgeH)) {
-      const decision = earlyWindowAction({ ageH, maxAgeH: r.maxAgeH, leadMin, staleSkip, held: heldEarly });
+      const decision = earlyWindowAction({ ageH, maxAgeH: r.maxAgeH, leadMin, staleSkip, held: heldEarly, nearCap });
       if (decision !== "dispatch-early") {
-        if (decision === "held-early") {
+        if (decision === "skip-near-cap") {
+          rec.action = "skip-near-cap";
+          rec.capUsed = mineRecent;
+          rec.note = `inside the ${leadMin}-minute lead but ${mineRecent} of ${CAP_PER_12H} dispatches are spent in 12h: the early window is closed so the last dispatch is kept for a stale digest`;
+          logRow({ ts: new Date().toISOString(), repo: r.key, action: "skip-near-cap", capUsed: mineRecent, ageH: rec.ageH });
+        } else if (decision === "held-early") {
           rec.action = "held";
           rec.held = heldEarly;
           rec.early = true;

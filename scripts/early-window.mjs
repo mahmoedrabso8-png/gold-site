@@ -17,7 +17,12 @@
 // being reachable at all (Main's test rule, 29 Dec).
 export const EARLY_LEAD_MIN = { jobs: 30 };
 
-export function earlyWindowAction({ ageH, maxAgeH, leadMin, staleSkip, held }) {
+// Cap-aware fallback (Main, 31 Dec 2026): the early window makes dispatches more frequent, so with
+// the 12h cap nearly spent the guard stops reaching for it. The last dispatch in the cap is then
+// spent on a genuinely stale digest instead of an early one.
+export const CAP_NEAR_MARGIN = 1;
+
+export function earlyWindowAction({ ageH, maxAgeH, leadMin, staleSkip, held, nearCap }) {
   const heldCount = Array.isArray(held) ? held.length : Number(held) || 0;
   // A surface the stale-check owns (mobiles) never early-dispatches: its rule is the 6h line.
   if (staleSkip === true) return "skip-fresh";
@@ -26,5 +31,6 @@ export function earlyWindowAction({ ageH, maxAgeH, leadMin, staleSkip, held }) {
   if (!leadMin) return "skip-fresh";
   const inLead = Number.isFinite(ageH) && ageH >= maxAgeH - leadMin / 60;
   if (!inLead) return "skip-fresh";
+  if (nearCap) return "skip-near-cap";
   return heldCount ? "held-early" : "dispatch-early";
 }
