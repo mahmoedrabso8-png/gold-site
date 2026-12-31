@@ -281,6 +281,12 @@ const state = (() => {
     return { dispatches: [] };
   }
 })();
+// Main, 31 Dec 2026: the cap counters live in scratch, so a rebuilt environment starts from zero.
+// That is a behaviour change, not a fault, and it must read as one in the log rather than as a spike
+// of dispatches nobody can explain. The line prints on the passes before the file exists again.
+if (!fs.existsSync(STATE)) {
+  console.log(`ATTENTION: cap state missing - ${STATE} does not exist, so the 12h dispatch counters start from zero and a spike in dispatches after a rebuild is expected, not a bug`);
+}
 
 // The mobiles decision is the workflow's own, and the workflow's own is now scripts/stale-check.mjs:
 // the OLDEST published store decides, and a store we tried and failed to refresh counts from its
