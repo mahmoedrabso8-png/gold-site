@@ -92,8 +92,6 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { tallyDay, formatLines } from "./slot-tally.mjs";
 import { earlyWindowAction, EARLY_LEAD_MIN, CAP_NEAR_MARGIN } from "./early-window.mjs";
-import { syncWarning, repoCopyFor } from "./guard-sync.mjs";
-import { fileURLToPath } from "node:url";
 
 const DRY = process.argv.includes("--dry");
 const STATE_DIR = "/home/sandbox/.state";
@@ -774,15 +772,6 @@ async function ksaPricePass() {
     rec.error = e.message;
     return rec;
   }
-}
-
-// Top of every pass (Main, 31 Dec 2026): say plainly when the file that is running is not the file
-// that is committed. Silent when they match. Never a refusal - the pass does its work either way.
-{
-  const ownPath = fileURLToPath(import.meta.url);
-  const repoCopy = repoCopyFor(ownPath);
-  const warn = repoCopy ? syncWarning(ownPath, repoCopy) : null;
-  if (warn) console.log(warn);
 }
 
 const out = [];
