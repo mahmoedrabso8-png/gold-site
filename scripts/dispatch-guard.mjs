@@ -92,6 +92,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { tallyDay, formatLines } from "./slot-tally.mjs";
 import { earlyWindowAction, EARLY_LEAD_MIN, CAP_NEAR_MARGIN } from "./early-window.mjs";
+import { authAlarmStep } from "./auth-alarm.mjs";
 
 const DRY = process.argv.includes("--dry");
 const STATE_DIR = "/home/sandbox/.state";
@@ -990,18 +991,36 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
       rec.blockedSince = (() => {
         try { return JSON.parse(fs.readFileSync(BLOCKED, "utf8"))[r.key] || null; } catch { return null; }
       })();
+      // One alarm, then silence for twelve hours, then one line when it clears (Main, 31 Dec 2026).
       const blocked = (() => { try { return JSON.parse(fs.readFileSync(BLOCKED, "utf8")); } catch { return {}; } })();
-      if (!rec.blockedSince) {
-        rec.blockedSince = new Date().toISOString();
-        blocked[r.key] = rec.blockedSince;
-        fs.writeFileSync(BLOCKED, JSON.stringify(blocked, null, 1));
+      const prev = blocked[r.key] || {};
+      const step = authAlarmStep({
+        now: Date.now(),
+        blockedSince: prev.since || rec.blockedSince || null,
+        lastAlarmedAt: prev.lastAlarmedAt || null,
+        refused: true,
+      });
+      rec.blockedSince = step.blockedSince;
+      rec.authAlarm = step.action;
+      if (step.action === "alarm") {
+        blocked[r.key] = { since: step.blockedSince, lastAlarmedAt: step.lastAlarmedAt };
         console.log(
-          `dispatch blocked: ${r.key} could not be dispatched (HTTP ${d.status}, credential) since ${rec.blockedSince}; the site is stale at ${rec.ageH}h and nothing here can fix it. This line will not repeat.`
+          `ALARM: dispatch-blocked-auth ${r.key} - the dispatch API refused with HTTP ${d.status}, the surface is stale at ${rec.ageH}h, and nothing in this pass can fix it. Blocked since ${step.blockedSince}; this alarm repeats at most every 12 hours and prints one line when the credential works again.`
         );
+      } else {
+        blocked[r.key] = { since: step.blockedSince, lastAlarmedAt: step.lastAlarmedAt };
       }
+      fs.writeFileSync(BLOCKED, JSON.stringify(blocked, null, 1));
     } else {
       const blocked = (() => { try { return JSON.parse(fs.readFileSync(BLOCKED, "utf8")); } catch { return {}; } })();
-      if (blocked[r.key]) { delete blocked[r.key]; fs.writeFileSync(BLOCKED, JSON.stringify(blocked, null, 1)); }
+      const prev = blocked[r.key];
+      const step = authAlarmStep({ now: Date.now(), blockedSince: prev?.since || null, lastAlarmedAt: prev?.lastAlarmedAt || null, refused: false });
+      if (step.action === "clear") {
+        delete blocked[r.key];
+        fs.writeFileSync(BLOCKED, JSON.stringify(blocked, null, 1));
+        console.log(`AUTH CLEARED: ${r.key} dispatched again after being blocked since ${prev.since}; the credential works and this line prints once.`);
+        rec.authCleared = true;
+      }
     }
     // The cap count travels with the record so a pass report says "cap N of 8" without re-deriving it.
     rec.capUsed = state.dispatches.filter((x) => x.repo === r.key && Date.now() - new Date(x.ts).getTime() < 12 * 36e5).length;
