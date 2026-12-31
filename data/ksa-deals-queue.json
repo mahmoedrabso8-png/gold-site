@@ -1724,7 +1724,7 @@
   "id": "noon-deal-2026-12-31",
   "store": "noon",
   "template": "T6",
-  "status": "queued",
+  "status": "sent",
   "text": "🟡 نون السعودية | 65 Inch NANO AI 4K Smart TV, WebOS, 60 Hz, Model Year 2026, 2 Years…\nالسعر على صفحة نون: 1,899 ر.س بدل 4,299 ر.س — خصم 55% (نسبة نون على الصفحة)\nالبائع: eXtra (بيع عبر نون، وليس نون نفسها)\n🔗 https://www.noon.com/saudi-en/65-inch-nano-ai-4k-smart-tv-webos-60-hz-model-year-2026-2-years-warranty-65nu830b6la-black/N72918667V/p/\n⏳ قرأناه من صفحة نون في 31 ديسمبر في 05:05 م، وصلاحيته المعلنة في بيانات الصفحة حتى 1 يناير في 02:59 ص.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
   "link": "https://www.noon.com/saudi-en/65-inch-nano-ai-4k-smart-tv-webos-60-hz-model-year-2026-2-years-warranty-65nu830b6la-black/N72918667V/p/",
   "send_at": "2026-12-31T14:05:31.760Z",
@@ -1752,7 +1752,10 @@
    "requested_at": "2026-12-31T14:05:31.760Z",
    "read_at": "2026-12-31T14:05:31.760Z",
    "based_on": "verify re-read"
-  }
+  },
+  "sent_at": "2026-12-31T14:06:00.959Z",
+  "message_id": 610,
+  "label": "وقت النشر: 5:06 م"
  },
  {
   "id": "tip-2026-12-31-19",
