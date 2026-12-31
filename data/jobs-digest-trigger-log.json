@@ -163,5 +163,12 @@
   "source": "disabled-by-owner",
   "repaired": false,
   "note": "No digest post was made and none was dispatched: the 'Post digest to @emaratijob' step in jobs-digest.yml is commented out since 27 Dec 2026 (owner's decision, the channel is UAE gold prices only). digest.json itself is healthy - date 2026-12-30, generated 2026-12-30T03:41:24.883Z - so the build is not the reason for the silence; the posting step is. Guard pass at 08:08 Cairo found the channel carrying gold cards only (8079, 8080, 8081) and took no action."
+ },
+ {
+  "date": "2026-12-31",
+  "post_id": null,
+  "source": "disabled-by-owner",
+  "repaired": false,
+  "note": "No digest post was made and none was dispatched: the 'Post digest to @emaratijob' step in jobs-digest.yml is still commented out by the owner (27 Dec 08:13Z). jobs.maelumatii.com/digest.json itself was fresh at 05:39:04Z (Cairo date 31 Dec) from the refresh run #476, so the data behind the digest is current even though nothing was posted."
  }
 ]
