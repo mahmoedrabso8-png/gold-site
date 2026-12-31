@@ -91,6 +91,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { tallyDay, formatLines } from "./slot-tally.mjs";
+import { earlyWindowAction, EARLY_LEAD_MIN } from "./early-window.mjs";
 
 const DRY = process.argv.includes("--dry");
 const STATE_DIR = "/home/sandbox/.state";
@@ -251,6 +252,26 @@ function clearAlert(key) {
 // dispatches in a row were cancelled as "previously pending", the digest sat stale and the cap
 // filled for nothing. So the lock is read before every dispatch, and a held pass dispatches nothing.
 const SHARED_LOCK_WORKFLOWS = { jobs: ["refresh.yml", "world.yml"] };
+
+// One place for the lock read, so the early-window decision and the dispatch path cannot disagree
+// about what "busy" means.
+async function lockHeld(r) {
+  const peers = SHARED_LOCK_WORKFLOWS[r.key] || [];
+  const held = [];
+  for (const wf of peers) {
+    try {
+      const rr = await gh(`https://api.github.com/repos/${r.repo}/actions/workflows/${wf}/runs?per_page=10`);
+      for (const x of rr.body?.workflow_runs || []) {
+        if (["in_progress", "queued", "pending", "waiting", "requested"].includes(x.status)) {
+          held.push(`${wf} #${x.run_number}:${x.status}`);
+        }
+      }
+    } catch (e) {
+      held.push(`${wf}: unreadable (${e.message})`);
+    }
+  }
+  return held;
+}
 
 fs.mkdirSync(STATE_DIR, { recursive: true });
 const state = (() => {
@@ -845,11 +866,32 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
       }
     }
     rec.ageH = Number.isFinite(ageH) ? Number(ageH.toFixed(2)) : null;
+    // Early window (Main, 31 Dec 2026): for a repo whose dispatch shares a concurrency group, a pass
+    // inside the lead before the threshold with the group free dispatches now. Waiting for the
+    // threshold can lose the whole free window - on 30 Dec the digest crossed 2h at 08:34:32 while a
+    // 53-minute world-index run held the group from 08:33:52, and the digest sat 2h59m.
+    const leadMin = EARLY_LEAD_MIN[r.key] || 0;
+    const inLead = leadMin > 0 && staleSkip === null && Number.isFinite(ageH) && ageH >= r.maxAgeH - leadMin / 60;
+    let heldEarly = null;
+    if (inLead && ageH <= r.maxAgeH) heldEarly = await lockHeld(r);
     if (staleSkip === true || (staleSkip === null && ageH <= r.maxAgeH)) {
-      rec.action = "skip-fresh";
-      clearAlert(r.key);
-      out.push(rec);
-      continue;
+      const decision = earlyWindowAction({ ageH, maxAgeH: r.maxAgeH, leadMin, staleSkip, held: heldEarly });
+      if (decision !== "dispatch-early") {
+        if (decision === "held-early") {
+          rec.action = "held";
+          rec.held = heldEarly;
+          rec.early = true;
+          rec.note = `inside the ${leadMin}-minute lead with the concurrency group busy: dispatching would be a pending run the next arrival replaces, so this pass waits`;
+          logRow({ ts: new Date().toISOString(), repo: r.key, action: "held", held: heldEarly, ageH: rec.ageH, early: true });
+        } else {
+          rec.action = "skip-fresh";
+          clearAlert(r.key);
+        }
+        out.push(rec);
+        continue;
+      }
+      rec.early = true;
+      rec.earlyLeadMin = leadMin;
     }
     const runs = await gh(`https://api.github.com/repos/${r.repo}/actions/workflows/${r.workflow}/runs?per_page=30`);
     const live = (runs.body?.workflow_runs || []).filter((x) => x.status === "queued" || x.status === "in_progress");
@@ -868,19 +910,7 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
     // state, means a dispatch would queue behind it and be cancelled by the next arrival.
     const lockPeers = SHARED_LOCK_WORKFLOWS[r.key] || [];
     if (lockPeers.length) {
-      const held = [];
-      for (const wf of lockPeers) {
-        try {
-          const rr = await gh(`https://api.github.com/repos/${r.repo}/actions/workflows/${wf}/runs?per_page=10`);
-          for (const x of rr.body?.workflow_runs || []) {
-            if (["in_progress", "queued", "pending", "waiting", "requested"].includes(x.status)) {
-              held.push(`${wf} #${x.run_number}:${x.status}`);
-            }
-          }
-        } catch (e) {
-          held.push(`${wf}: unreadable (${e.message})`);
-        }
-      }
+      const held = heldEarly || (await lockHeld(r));
       if (held.length) {
         rec.action = "held";
         rec.held = held;
