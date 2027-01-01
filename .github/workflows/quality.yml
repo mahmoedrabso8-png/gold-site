@@ -32,6 +32,9 @@ jobs:
           node tests/ksa-deal-post-time.mjs
           node tests/guard-decision.mjs
           node tests/ksa-deals-reason.mjs
+      - name: Test the guard alarms without acting
+        run: |
+          node scripts/test-quality-alarm.mjs
       - name: Test the Telegram card rules without posting
         run: |
           node tests/telegram-channel.mjs

@@ -93,6 +93,7 @@ import { execFileSync } from "node:child_process";
 import { tallyDay, formatLines } from "./slot-tally.mjs";
 import { earlyWindowAction, EARLY_LEAD_MIN, CAP_NEAR_MARGIN } from "./early-window.mjs";
 import { authAlarmStep } from "./auth-alarm.mjs";
+import { qualityVerdict } from "./quality-alarm.mjs";
 
 const DRY = process.argv.includes("--dry");
 const STATE_DIR = "/home/sandbox/.state";
@@ -1282,6 +1283,32 @@ if (tallyDayKey < TALLY_FROM) {
     out.push({ check: "slot-tally", day: tallyDayKey, action: "error", error: e.message });
   }
 }
+// ---------------------------------------------------------------------------------------------
+// SITE QUALITY ALARM (Main, 1 Jan 2027). On 1 January the Site quality checks suite went red at
+// 22:07Z on a real defect and stayed red for a day while the deploy on the same commit went green,
+// because nothing depends on the suite. A red check beside a green deploy with nothing reading it is
+// not a check. This reads the newest completed run of that workflow on every pass and prints one line
+// when it failed, stays quiet for twelve hours, and prints one line when it clears.
+//
+// An alarm, not a gate: a test defect must not block a site deploy, which is the opposite failure
+// from the one this guards against. The decision lives in quality-alarm.mjs so its test can drive it
+// with a stub run list, and this block only does the reading.
+const QUALITY = { repo: "mahmoedrabso8-png/gold-site", workflow: "quality.yml" };
+const QUALITY_STATE = path.join(STATE_DIR, "quality-alarm.json");
+try {
+  const qs = (() => { try { return JSON.parse(fs.readFileSync(QUALITY_STATE, "utf8")); } catch { return {}; } })();
+  const qr = await gh(`https://api.github.com/repos/${QUALITY.repo}/actions/workflows/${QUALITY.workflow}/runs?per_page=10`);
+  if (qr.status !== 200) throw new Error(`runs list returned HTTP ${qr.status}`);
+  const verdict = qualityVerdict({ now: Date.now(), runs: qr.body?.workflow_runs || [], state: qs });
+  if (verdict.line) console.log(verdict.line);
+  out.push({ check: "siteQuality", action: verdict.action, run: verdict.run, failingSince: verdict.state.failingSince, ...(DRY ? { dry: true } : {}) });
+  if (!DRY) fs.writeFileSync(QUALITY_STATE, JSON.stringify(verdict.state, null, 1));
+} catch (e) {
+  // A guard that cannot read the suite says so; it does not go quiet and it does not clear anything.
+  out.push({ check: "siteQuality", action: "error", error: e.message });
+  console.log(`ATTENTION: site-quality-unreadable - could not read the Site quality checks runs (${e.message}), so this pass cannot say whether the suite is green`);
+}
+
 state.dispatches = state.dispatches.filter((d) => Date.now() - new Date(d.ts).getTime() < 7 * 24 * 36e5);
 fs.writeFileSync(STATE, JSON.stringify(state, null, 1));
 logPasses(out);
@@ -1298,5 +1325,5 @@ if (dealsBroken.length) {
     `DEALS ALARM: ${dealsBroken.map((r) => `${r.action} ${JSON.stringify(r.broken || r.promiseBroken || r.error || r.dispatchStatus || "")}`).join("; ")} -- message Main now, a card was promised and not sent`
   );
 }
-const acted = out.filter((r) => (r.check === "ksaPrice" && ["dispatched", "dispatch-failed", "poster-declined", "error"].includes(r.action)) || (r.check === "goldCard" && ["dispatched", "dispatched-no-run", "dispatch-blocked-auth", "cap", "error"].includes(r.action)) || r.action === "dispatched" || r.action === "dispatched-no-run" || r.action === "cap" || r.action === "cap-stop" || r.action === "promise-broken" || (r.action === "deploy-stale" && r.newlyDetected) || (r.check === "deals" && (r.action === "dispatch-failed" || r.action === "error")));
+const acted = out.filter((r) => (r.check === "ksaPrice" && ["dispatched", "dispatch-failed", "poster-declined", "error"].includes(r.action)) || (r.check === "goldCard" && ["dispatched", "dispatched-no-run", "dispatch-blocked-auth", "cap", "error"].includes(r.action)) || r.action === "dispatched" || r.action === "dispatched-no-run" || r.action === "cap" || r.action === "cap-stop" || r.action === "promise-broken" || (r.action === "deploy-stale" && r.newlyDetected) || (r.check === "deals" && (r.action === "dispatch-failed" || r.action === "error")) || (r.check === "siteQuality" && (r.action === "alarm" || r.action === "clear" || r.action === "error")));
 console.log(acted.length ? `ATTENTION: ${acted.map((r) => r.repo + ":" + r.action).join(", ")}` : "nothing to report");
