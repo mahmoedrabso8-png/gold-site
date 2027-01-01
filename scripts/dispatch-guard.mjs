@@ -1388,4 +1388,16 @@ if (dealsBroken.length) {
   );
 }
 const acted = out.filter((r) => (r.check === "ksaPrice" && ["dispatched", "dispatch-failed", "poster-declined", "error"].includes(r.action)) || (r.check === "goldCard" && ["dispatched", "dispatched-no-run", "dispatch-blocked-auth", "cap", "error"].includes(r.action)) || r.action === "dispatched" || r.action === "dispatched-no-run" || r.action === "cap" || r.action === "cap-stop" || r.action === "promise-broken" || (r.action === "deploy-stale" && r.newlyDetected) || (r.check === "deals" && (r.action === "dispatch-failed" || r.action === "error")) || (r.check === "siteQuality" && (r.action === "alarm" || r.action === "clear" || r.action === "error")));
-console.log(acted.length ? `ATTENTION: ${acted.map((r) => r.repo + ":" + r.action).join(", ")}` : "nothing to report");
+// Main، 1 يناير 2027: الأربعاء الماضي أرسل الحارس أربع مرات وبدا مشغولًا بينما digest.json المُخدَّم كان
+// مجمَّدًا سبع ساعات. كان يتحقق من أن تشغيلًا حدث، لا أن القارئ وصلته بايتات طازجة. السطر يحمل الآن
+// ما يُخدَّم فعلًا وعمره، ويُعلن عطل تقديم حين يتجاوز 2.6 ساعة (أسوأ حالة موثقة) أو حين تتأخر نسخة الحافة
+// عن النسخة الملتزَم بها.
+const served = acted.map((r) => {
+  const bits = [r.repo + ":" + r.action];
+  if (r.served) bits.push("served " + r.served + (Number.isFinite(r.ageH) ? " (" + r.ageH + "h)" : ""));
+  if (Number.isFinite(r.edgeBehindH) && r.edgeBehindH > 0) bits.push("edge " + r.edgeBehindH + "h behind the committed build");
+  return bits.join(" ");
+});
+const servingFaults = acted.filter((r) => (Number.isFinite(r.ageH) && r.ageH > 2.6) || (Number.isFinite(r.edgeBehindH) && r.edgeBehindH > 0.25));
+console.log(acted.length ? `ATTENTION: ${served.join(", ")}` : "nothing to report");
+if (servingFaults.length) console.log(`SERVING FAULT: ${servingFaults.map((r) => r.repo + " reader got " + (r.served || "unknown") + (Number.isFinite(r.ageH) ? " (" + r.ageH + "h old)" : "") + (Number.isFinite(r.edgeBehindH) ? ", edge " + r.edgeBehindH + "h behind the committed build" : "")).join("; ")} - a dispatch is not a delivery`);
