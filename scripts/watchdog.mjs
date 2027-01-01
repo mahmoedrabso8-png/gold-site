@@ -52,7 +52,45 @@ async function heartbeat() {
   return { at, checks: d.checks || [] };
 }
 
-const now = Date.now();
+// THE CHANNEL, NOT THE DISPATCHER (Main, 1 Jan 2027). A poster can fire, succeed and post nothing;
+// only the channel can say a card exists. Once a day, after the last slot's grace has passed, this
+// asks the channel itself whether every slot due today is actually there, by message id and time.
+// It runs on every pass after that hour and alarms only once the day is over, so a starved cron
+// delays the answer instead of skipping it.
+const GOLD_SLOTS = ['02:00', '06:00', '10:00', '14:00', '18:00', '22:00']; // telegram.mjs SLOTS
+const GOLD_MARK = 'أسعار الذهب';
+async function goldChannel(nowMs) {
+  const nowD = new Date(nowMs);
+  const lastSlotMin = (() => { const [h, m] = GOLD_SLOTS[GOLD_SLOTS.length - 1].split(':').map(Number); return h * 60 + m; })();
+  const nowMin = nowD.getUTCHours() * 60 + nowD.getUTCMinutes();
+  if (nowMin < lastSlotMin + 90) return { skipped: `before ${GOLD_SLOTS[GOLD_SLOTS.length - 1]}Z + 90m` };
+  const html = await get('https://t.me/s/emaratijob');
+  const chunks = html.split('data-post="emaratijob/').slice(1);
+  const msgs = [];
+  for (const c of chunks) {
+    const id = (c.match(/^(\d+)/) || [])[1];
+    const t = (c.match(/<time[^>]*datetime="([^"]+)"/) || [])[1];
+    if (!id || !t) continue;
+    msgs.push({ id, at: new Date(t), gold: c.includes(GOLD_MARK) });
+  }
+  if (!msgs.length) throw new Error('the channel preview carried no messages');
+  const oldest = new Date(Math.min(...msgs.map((m) => m.at.getTime())));
+  const today = nowD.toISOString().slice(0, 10);
+  const missing = [];
+  const found = [];
+  for (const slot of GOLD_SLOTS) {
+    const [h, m] = slot.split(':').map(Number);
+    const slotAt = new Date(`${today}T${slot}:00.000Z`);
+    // Only judge slots the preview can still see: an early slot that scrolled off is not a miss.
+    if (slotAt.getTime() < oldest.getTime() - 15 * 60000) continue;
+    if (slotAt.getTime() + 90 * 60000 > nowMs) continue;
+    const hit = msgs.find((x) => x.gold && Math.abs(x.at.getTime() - slotAt.getTime()) <= 90 * 60000);
+    if (hit) found.push(`${slot}=${hit.id}`); else missing.push(slot);
+  }
+  return { found, missing, oldest: oldest.toISOString(), visible: msgs.length };
+}
+
+const now = process.env.WATCHDOG_NOW ? Date.parse(process.env.WATCHDOG_NOW) : Date.now();
 const failures = [];
 const lines = [];
 
@@ -82,6 +120,16 @@ if (hb && hb.at) {
   }
 } else if (hb && hb.missing) {
   failures.push('no heartbeat file with a last_pass on the heartbeat branch - the guard has never recorded a pass, or the branch was deleted');
+}
+
+let gold = null;
+try { gold = await goldChannel(now); } catch (e) { failures.push(`gold channel unreadable: ${e.message}`); }
+if (gold && !gold.skipped) {
+  if (gold.missing.length) {
+    failures.push(`gold channel is missing ${gold.missing.length} of today's slots (${gold.missing.join(', ')}) - found ${gold.found.join(', ') || 'none'} in a preview reaching back to ${gold.oldest}`);
+  } else if (gold.found.length) {
+    lines.push(`gold channel holds every slot it can see (${gold.found.join(', ')})`);
+  }
 }
 
 console.log(`watchdog: ${lines.join(' | ') || 'nothing readable'}`);
