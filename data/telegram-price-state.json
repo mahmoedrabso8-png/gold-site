@@ -1,14 +1,6 @@
 {
  "posts": [
   {
-   "key": "2026-12-11:16:03",
-   "day": "2026-12-11",
-   "slot": "2026-12-11T16:03:00.000Z",
-   "at": "2026-12-11T20:33:08.000Z",
-   "message_id": null,
-   "note": "run 48870779677 scheduled and late; a hand dispatch at 20:47:53Z (run 48872550844) posted a second card the same slot because there was no guard yet"
-  },
-  {
    "key": "2026-12-12:04:03",
    "day": "2026-12-12",
    "slot": "2026-12-12T04:03:00.000Z",
@@ -1010,6 +1002,20 @@
    "visibility": {
     "status": "confirmed",
     "checked_at": "2027-01-01T09:56:20.255Z"
+   }
+  },
+  {
+   "key": "2027-01-01:14:00",
+   "day": "2027-01-01",
+   "slot": "2027-01-01T14:00:00.000Z",
+   "at": "2027-01-01T14:15:09.000Z",
+   "message_id": 8095,
+   "label": "وقت النشر: 6:15 م",
+   "quote_at": "2026-12-31T22:00:00.081Z",
+   "quote_label": "سعر مرجعي سابق، ليس مباشراً",
+   "visibility": {
+    "status": "confirmed",
+    "checked_at": "2027-01-01T14:15:09.828Z"
    }
   }
  ],
