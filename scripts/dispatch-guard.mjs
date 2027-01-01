@@ -221,7 +221,10 @@ const REPOS = [
     key: "jobs",
     repo: "mahmoedrabso8-png/gulf-jobs",
     workflow: 433520173,
-    maxAgeH: 2,
+    // Main, 1 Jan 2027 20:39: the served stamp is the deploy, and it is what readers get. 90 minutes,
+    // not 2 hours: a refresh lands 10-15 minutes after its fire and GitHub's own scheduling can be 20
+    // minutes late, so anything tighter dispatches on ordinary lateness.
+    maxAgeH: 1.5,
     source: { url: "https://jobs.maelumatii.com/digest.json", kind: "digest" },
   },
   // RETIRED 24 Dec 2026 (Main, 04:33): uaejobs.maelumatii.com now 301s every path to
@@ -883,15 +886,19 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
         seen = rs;
         rec.edgeUnreadable = e.message;
       }
+      // Main, 1 Jan 2027 20:39, replacing the cache premise: there is no edge cache holding this. The
+      // refresh workflow IS the deploy, and the stamp the domain serves is the build readers got. On
+      // 1 Jan the committed build read 18:31 while the domain served 17:33 for 65 minutes with no run
+      // in flight, and a guard measuring the committed build stayed green through it.
       rec.edgeStamp = seen;
       const committed = r.source.kind === "digest" ? repoDigestStamp() : null;
-      const truth = committed && new Date(committed) > new Date(seen) ? committed : seen;
-      if (truth !== seen) {
-        rec.edgeBehindH = Number(((new Date(truth) - new Date(seen)) / 36e5).toFixed(2));
-        rec.note = `edge copy is ${rec.edgeBehindH}h behind the committed build; age measured on the committed stamp (a cache age must not drive a dispatch)`;
+      rec.repoStamp = committed || "unreadable";
+      if (committed && new Date(committed) > new Date(seen)) {
+        rec.edgeBehindH = Number(((new Date(committed) - new Date(seen)) / 36e5).toFixed(2));
       }
-      rec.served = truth;
-      ageH = (Date.now() - new Date(truth).getTime()) / 36e5;
+      rec.served = seen;
+      rec.note = "the served stamp IS the deploy: age measured on the served digest (90-minute threshold, 20-minute grace when a refresh run has already started)";
+      ageH = (Date.now() - new Date(seen).getTime()) / 36e5;
       // Repo fresh, domain stale: this is a publishing fault, not a build fault.
       if (ageH > r.maxAgeH) {
         const repoStamp = repoDigestStamp();
@@ -900,12 +907,18 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
           // Measured against the DEPLOYED build, read from the page, never against the edge copy of the digest.
           const dep = await deployedBuildStamp();
           rec.deployed = dep.stamp || `unreadable: ${dep.error}`;
-          if (!dep.stamp) {
+          if (!dep.stamp && r.source.kind !== "digest") {
             rec.deployNote = "deploy state could not be read from the site, so nothing is claimed about the deployment";
             out.push(rec);
             continue;
           }
+          // For the digest check this analysis no longer decides anything: a served stamp older than the
+          // threshold is a dispatch, not a note. It stays for the buildrun checks that still use it.
           const lagH = (new Date(repoStamp).getTime() - new Date(dep.stamp).getTime()) / 36e5;
+          if (r.source.kind === "digest") {
+            rec.deployLagH = Number(lagH.toFixed(2));
+            rec.deployed = dep.stamp || "unreadable";
+          } else {
           rec.deployLagH = Number(lagH.toFixed(2));
           if (lagH > 0.25) {
             const prev = readDeployStale();
@@ -922,6 +935,7 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
             if (isNew) logRow({ ts: new Date().toISOString(), repo: r.key, action: "deploy-stale", deployed: dep.stamp, repoStamp, deployLagH: rec.deployLagH });
             out.push(rec);
             continue;
+          }
           }
         }
       } else {
@@ -976,6 +990,22 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
       rec.live = live.map((x) => `#${x.run_number}:${x.status}`);
       out.push(rec);
       continue;
+    }
+    // Main, 1 Jan 2027 20:39: a run that started inside the last 20 minutes has not had time to reach
+    // the served stamp - a refresh lands 10-15 minutes after its fire. The live check above covers only
+    // a run still running; this covers the one that just finished and has not been served yet. Without
+    // it the guard dispatches on every pass while the first build is still travelling.
+    {
+      const newest = (runs.body?.workflow_runs || [])[0];
+      const sinceStartMin = newest ? (Date.now() - new Date(newest.created_at).getTime()) / 6e4 : Infinity;
+      if (sinceStartMin < 20) {
+        rec.action = "skip-grace";
+        rec.lastRun = `#${newest.run_number}:${newest.status} started ${sinceStartMin.toFixed(1)}m ago`;
+        rec.note = "a refresh run started inside the 20-minute grace and has not reached the served stamp yet";
+        logRow({ ts: new Date().toISOString(), repo: r.key, action: "skip-grace", sinceStartMin: Number(sinceStartMin.toFixed(1)) });
+        out.push(rec);
+        continue;
+      }
     }
     // The lock check: any run of a workflow that shares this concurrency group, in any not-finished
     // state, means a dispatch would queue behind it and be cancelled by the next arrival.
