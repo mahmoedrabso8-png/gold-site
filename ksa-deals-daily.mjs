@@ -17,6 +17,7 @@
 // Usage: node ksa-deals-daily.mjs [--dry]
 
 import fs from 'node:fs';
+import { pin } from './ksa-deal-refusal.mjs';
 
 const FILE = 'data/ksa-deals-queue.json';
 const DRY = process.argv.includes('--dry');
@@ -74,7 +75,9 @@ SLOTS.forEach((time, i) => {
   const slotMs = Date.parse(`${day}T${time}:00${RIYADH}`);
   if (q.some((p) => p.status === 'queued' && Math.abs(Date.parse(p.send_at) - slotMs) < 40 * 60000)) return;
   const body = library[(q.length + i) % library.length];
-  added.push({
+  // Pin the words here, at the moment the row is queued (Main, 1 Jan 2027). The poster refuses the row
+  // if the text it is about to send does not hash to this.
+  added.push(pin({
     id,
     store: 'tip',
     template: 'T4',
@@ -84,7 +87,7 @@ SLOTS.forEach((time, i) => {
     expire_at: expire,
     status: 'queued',
     produced_by: 'ksa-deals-daily',
-  });
+  }));
 });
 
 if (!added.length) {

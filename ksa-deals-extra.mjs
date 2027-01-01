@@ -1,5 +1,6 @@
 // One-off: appends extra verified posts (spec: ksa-deals-extra-verified-items) to data/ksa-deals-queue.json, spread over free hourly slots. Idempotent by id.
 import fs from 'node:fs';
+import { pin } from './ksa-deal-refusal.mjs';
 const F='data/ksa-deals-queue.json',q=JSON.parse(fs.readFileSync(F,'utf8'));
 const NOTE='ℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.',TERMS='📌 تطبق الشروط والأحكام.';
 const AZ='https://www.amazon.sa/whitefriday',NO='https://www.noon.com/saudi-ar/yellow-friday-sale-offers/',TR='https://www.trendyol.sa/';
@@ -35,7 +36,7 @@ for(let d=25;d<=30;d++)for(let h=10;h<=23;h++){const s=`2026-11-${d}T${String(h)
 const order=[];const a=add.filter(p=>p.store==='amazon'),o=add.filter(p=>p.store!=='amazon');
 while(a.length||o.length){if(a.length)order.push(a.shift());if(a.length)order.push(a.shift());if(o.length)order.push(o.shift());}
 const step=slots.length/order.length;
-order.forEach((p,i)=>{const s=slots[Math.floor(i*step)];q.push({...p,send_at:s,expire_at:'2026-11-30T23:59:00+03:00',status:'queued'});});
+order.forEach((p,i)=>{const s=slots[Math.floor(i*step)];q.push(pin({...p,send_at:s,expire_at:'2026-11-30T23:59:00+03:00',status:'queued'}));});
 q.sort((x,y)=>Date.parse(x.send_at)-Date.parse(y.send_at));
 fs.writeFileSync(F,JSON.stringify(q,null,1)+'\n');
 console.log(order.length,'added; free slots',slots.length);

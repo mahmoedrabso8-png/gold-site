@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { workerPostedCard } from './ksa-card-worker-check.mjs';
 import { withPostTime, postLabel } from './ksa-deal-stamp.mjs';
 import { nothingDueReason } from './ksa-deals-reason.mjs';
+import { sendDue } from './ksa-deal-send.mjs';
 const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
 // 30 Dec 2026: the channel is addressed by its numeric id. The username is gone on purpose: a rename
 // takes the old handle away from us and anyone can claim it, so a poster that still says '@uaejobsss'
@@ -92,15 +93,26 @@ if(due){
   // A deal card is built hours before it is sent, so the producer cannot stamp the post time and the
   // card used to show only its reading time - a reader could take a two-and-a-half-hour-old price as
   // current (Main, 28 Dec 2026). The stamp goes last, after the price and the validity.
-  const sentAt=new Date();
-  const text=due.template==='T6'?withPostTime(affiliate(due.text),sentAt.getTime()):affiliate(due.text);
-  const j=await api('sendMessage',{chat_id:CHAT,text,disable_web_page_preview:false});
-  if(!j.ok)throw new Error('Telegram error: '+j.description);
-  due.status='sent';due.sent_at=sentAt.toISOString();due.message_id=j.result.message_id;
-  // The row carries the same label the gold rows carry, so reconciliation reads the send time from the
-  // record instead of going back to the channel.
-  if(due.template==='T6')due.label=postLabel(sentAt.getTime());
-  changed=true;
-  say('Posted '+due.id+' message '+j.result.message_id,{id:due.id,message_id:j.result.message_id});
+  //
+  // Main, 1 Jan 2027: the refusal lives HERE, in the sending path. The row's words were pinned when it
+  // was queued; they are hashed again a line before the call, and a row whose words changed, or a row
+  // that carries no pin at all, is not sent. It is reported with all three values and taken out of the
+  // queue so it cannot quietly post on a later run.
+  const r=await sendDue({due,api,chat:CHAT,affiliate,withPostTime});
+  if(r.refused){
+    due.status='refused';due.refused_at=new Date().toISOString();
+    due.refused_reason=r.reason;due.refused_stored=r.stored;due.refused_recomputed=r.recomputed;
+    changed=true;
+    const line='REFUSED '+r.id+': '+r.reason+' | stored '+(r.stored||'(none)')+' | recomputed '+r.recomputed;
+    console.log(line);
+    say(line);
+  }else{
+    due.status='sent';due.sent_at=r.sentAt.toISOString();due.message_id=r.message_id;
+    // The row carries the same label the gold rows carry, so reconciliation reads the send time from the
+    // record instead of going back to the channel.
+    if(due.template==='T6')due.label=postLabel(r.sentAt.getTime());
+    changed=true;
+    say('Posted '+due.id+' message '+r.message_id,{id:due.id,message_id:r.message_id});
+  }
 }else say(nothingDueReason(q,now));
 if(changed)fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
