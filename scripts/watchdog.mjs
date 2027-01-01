@@ -44,17 +44,8 @@ async function mobilesStamp() {
 
 async function heartbeat() {
   // A file on the heartbeat branch of gold-site, written by the guard on every pass. Read from raw
-  // with no token: the point of the heartbeat is that an outside process can see it. Raw lags a few
-  // seconds behind a new branch, so one retry rather than a red run for a file that is there.
-  const url = 'https://raw.githubusercontent.com/mahmoedrabso8-png/gold-site/heartbeat/heartbeat.json';
-  let d;
-  try {
-    d = await get(url, { json: true });
-  } catch (e) {
-    if (!/HTTP 404/.test(e.message)) throw e;
-    await new Promise((r) => setTimeout(r, 5000));
-    d = await get(url, { json: true });
-  }
+  // with no token: the point of the heartbeat is that an outside process can see it.
+  const d = await get('https://raw.githubusercontent.com/mahmoedrabso8-png/gold-site/heartbeat/heartbeat.json', { json: true });
   if (!d.last_pass) return { missing: true };
   const at = new Date(d.last_pass);
   if (Number.isNaN(at.getTime())) return { missing: true };
