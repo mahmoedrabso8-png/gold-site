@@ -1,6 +1,9 @@
 {
- "checked_at": "2026-12-31T22:07:47.641Z",
- "due": null,
- "posted": null,
- "reason": "Nothing due: no queued items."
+ "checked_at": "2027-01-01T08:16:42.035Z",
+ "due": "tip-2027-01-01-11",
+ "posted": {
+  "id": "tip-2027-01-01-11",
+  "message_id": 612
+ },
+ "reason": "Posted tip-2027-01-01-11 message 612"
 }
