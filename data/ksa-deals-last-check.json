@@ -1,9 +1,9 @@
 {
- "checked_at": "2027-01-01T08:16:42.035Z",
- "due": "tip-2027-01-01-11",
+ "checked_at": "2027-01-01T10:14:01.755Z",
+ "due": "price-2027-01-01",
  "posted": {
-  "id": "tip-2027-01-01-11",
-  "message_id": 612
+  "id": "price-2027-01-01",
+  "message_id": 613
  },
- "reason": "Posted tip-2027-01-01-11 message 612"
+ "reason": "Posted price card 613"
 }
