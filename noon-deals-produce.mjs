@@ -248,7 +248,16 @@ if (VERIFY) {
 const MIN_VALID_H = 3;
 const todayRiyadh = new Date(clockMs()).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
 const slotMs = Date.parse(`${todayRiyadh}T${SLOT}:00${RIYADH}`);
-let sendMs = slotMs > now ? slotMs : now + 10 * 60000;
+const slotPassed = !(slotMs > now);
+let sendMs = slotPassed ? now + 10 * 60000 : slotMs;
+// Main, 1 Jan 2027: the passed-slot path stays as it is - the harm is one early card and one blocked
+// slot - but it must be visible rather than inferred from a gap in the queue. One line when it is
+// taken, naming whether it crosses into the next Riyadh day, because that is the part that moves the
+// card's key and the day the same-day guard will then see as taken.
+if (slotPassed) {
+  const rolledDay = new Date(sendMs).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+  console.log(`slot ${SLOT} Riyadh has already passed (${new Date(slotMs).toISOString()}); this card goes at the next poster run, ${new Date(sendMs).toISOString()}${rolledDay !== todayRiyadh ? ` - which crosses into ${rolledDay}, so the card is keyed to that day` : ''}`);
+}
 if (pick.validMs - sendMs < MIN_VALID_H * 3600e3) {
   console.log(JSON.stringify({ produced: 0, read: list.length, rejected: reasons, reason: `the store's validity ends ${new Date(pick.validMs).toISOString()}, under ${MIN_VALID_H}h after the send time` }, null, 1));
   console.log('No card: too little of the store\'s own validity left to post a price that will not outlive its offer.');
