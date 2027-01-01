@@ -24,10 +24,10 @@ const base = {
   seller: 'noon',
 };
 const parse = (s) => JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));
-const run = (cands, now = NOW) => {
+const run = (cands, now = NOW, extra = []) => {
   const f = join(dir, 'c.json');
   writeFileSync(f, JSON.stringify(cands));
-  const r = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f, '--dry', '--slot', '17:00', '--now', now], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f, '--dry', '--slot', '17:00', '--now', now, ...extra], { encoding: 'utf8' });
   assert.equal(r.status, 0, 'the producer must exit clean: ' + (r.stderr || ''));
   return parse(r.stdout);
 };
@@ -134,5 +134,18 @@ assert.equal(beforeMidnight.card.id, 'noon-deal-2026-12-16', 'and the card is ke
 assert.equal(plain.card.send_at, '2026-12-15T14:00:00.000Z');
 assert.equal(plain.card.id, 'noon-deal-2026-12-15');
 
+// 16) أرضية السعر. مضخة ماء بـ14 ر.س بخصم 72% كانت تغلب تابلتًا بـ1,099 ر.س بخصم 45%، فالقاعدة
+// (Main، 23 ديسمبر 2026) أن ما دون 150 ر.س يُرفض قبل الترتيب. الفحص لا يقول «الأرضية موجودة» بل يثبت
+// أنها هي التي أخرجت المضخة: بالتشغيل نفسه وبلا أرضية تفوز المضخة، فحين تفوز الأرضية يعني أن الرقم
+// هو السبب لا ترتيب آخر.
+const pump = { ...base, url: 'https://www.noon.com/saudi-en/test-pump/N70000005V/p/', name: 'Water Pump 1.5 HP Automatic', price: 14, strike: 50 };
+const tablet = { ...base, url: 'https://www.noon.com/saudi-en/test-tablet/N70000006V/p/', name: 'Tablet 10.1 inch 128 GB WiFi', price: 1099, strike: 1999 };
+const floored = run([pump, tablet]);
+assert.equal(floored.rejected.below_floor, 1, 'the cheap item is rejected by the floor, and counted');
+assert.match(floored.card.facts.name, /Tablet/, 'the card is the item above the floor');
+assert.ok(floored.card.facts.price >= 150, 'nothing below the floor can reach the queue');
+const noFloor = run([pump, tablet], NOW, ['--min-price', '0']);
+assert.match(noFloor.card.facts.name, /Water Pump/, 'with the floor off the pump wins, so the floor is what excluded it');
+
 rmSync(dir, { recursive: true, force: true });
-console.log('noon-deals-produce: 36 assertions passed, no card written, no send');
+console.log('noon-deals-produce: 40 assertions passed, no card written, no send');

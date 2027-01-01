@@ -60,6 +60,13 @@ const CAND = arg('candidates', '/tmp/noon-candidates.json');
 const SLOT = arg('slot', '17:00');
 const STATUS = arg('status', 'draft');
 const MIN_PCT = Number(arg('min-pct', '10'));   // below this a "discount" is noise, not a deal
+// Candidate floor, set by Main on 23 December 2026 after a 14-riyal water pump at 71% outranked a
+// 1,099-riyal tablet at 45%: a big percentage off a trivial item is not a deal, whatever the number
+// says. Candidates below this are rejected before ranking, so the percentage still decides among the
+// rest. It lives here, in code, because a floor an agent has to remember is a floor that disappears on
+// the morning it matters - which is what happened between 23 December and 1 January, when this rule
+// existed only in one uncommitted working copy. Do not move it back into a checklist.
+const MIN_PRICE = Number(arg('min-price', '150'));
 const RIYADH = '+03:00';
 
 // Test-only clock. Main, 1 Jan 2027: a test whose colour depends on the wall clock is a bug class, so
@@ -98,10 +105,11 @@ const fitOf = (name) => {
 };
 
 const now = clockMs();
-const reasons = { no_strike: 0, not_cheaper: 0, out_of_stock: 0, no_validity: 0, expired_validity: 0, small_discount: 0, incomplete: 0, repeat: 0 };
+const reasons = { below_floor: 0, no_strike: 0, not_cheaper: 0, out_of_stock: 0, no_validity: 0, expired_validity: 0, small_discount: 0, incomplete: 0, repeat: 0 };
 const passed = [];
 for (const c of list) {
   if (!c || !c.url || !c.name || !(c.price > 0)) { reasons.incomplete++; continue; }
+  if (Number(c.price) < MIN_PRICE) { reasons.below_floor++; continue; }
   if (!(c.strike > 0)) { reasons.no_strike++; continue; }
   if (!(c.price < c.strike)) { reasons.not_cheaper++; continue; }
   if (c.avail && !/InStock/i.test(String(c.avail))) { reasons.out_of_stock++; continue; }
