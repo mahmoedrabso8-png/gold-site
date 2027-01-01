@@ -1,10 +1,10 @@
 {
- "last_pass": "2027-01-01T16:08:10.713Z",
+ "last_pass": "2027-01-01T16:10:55.592Z",
  "checks": [
   "mobiles:skip-fresh",
   "jobs:skip-fresh",
   "goldCard:skip-posted",
-  "deals:skip-grace",
+  "deals:dispatched",
   "ksaPrice:skip-posted",
   "siteQuality:none"
  ],
