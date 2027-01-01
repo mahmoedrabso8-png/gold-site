@@ -170,5 +170,12 @@
   "source": "disabled-by-owner",
   "repaired": false,
   "note": "No digest post was made and none was dispatched: the 'Post digest to @emaratijob' step in jobs-digest.yml is still commented out by the owner (27 Dec 08:13Z). jobs.maelumatii.com/digest.json itself was fresh at 05:39:04Z (Cairo date 31 Dec) from the refresh run #476, so the data behind the digest is current even though nothing was posted."
+ },
+ {
+  "date": "2027-01-01",
+  "post_id": null,
+  "source": "disabled-by-owner",
+  "repaired": false,
+  "note": "Second check at 10:45 Cairo: no jobs digest on @emaratijob today, and none expected. The posting step in jobs-digest.yml is still commented out (owner, 27 Dec 08:13Z) because the channel is UAE gold prices only; today's posts are gold cards 8092 (02:12Z) and 8093 (06:12Z). digest.json itself is current, so the silence is the owner's decision, not a fault. No dispatch, no repair."
  }
 ]
