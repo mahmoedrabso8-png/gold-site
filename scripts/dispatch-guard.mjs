@@ -170,6 +170,19 @@ async function writeHeartbeat(records) {
     const url = `https://api.github.com/repos/${HEARTBEAT_REPO}/contents/${HEARTBEAT_PATH}`;
     const cur = await gh(`${url}?ref=${HEARTBEAT_BRANCH}`, { headers: UA });
     const sha = cur.status === 200 && cur.body && cur.body.sha ? cur.body.sha : null;
+    if (!sha) {
+      // The contents API writes a file on a branch that already exists; it cannot create one. Make
+      // the branch off main once, then the rewrite below keeps it to a single commit.
+      const head = await gh(`https://api.github.com/repos/${HEARTBEAT_REPO}/git/ref/heads/main`, { headers: UA });
+      const base = head.status === 200 && head.body && head.body.object ? head.body.object.sha : null;
+      if (base) {
+        const made = await gh(`https://api.github.com/repos/${HEARTBEAT_REPO}/git/refs`, {
+          method: "POST", headers: UA,
+          body: JSON.stringify({ ref: `refs/heads/${HEARTBEAT_BRANCH}`, sha: base }),
+        });
+        if (made.status >= 300 && made.status !== 422) console.log(`heartbeat branch create failed: HTTP ${made.status} ${JSON.stringify(made.body).slice(0, 140)}`);
+      }
+    }
     const content = Buffer.from(JSON.stringify({
       last_pass: new Date().toISOString(),
       checks: records.map((x) => `${x.check || x.repo}:${x.action || "-"}`),
