@@ -19,7 +19,11 @@ const LEAD_MIN = 12; // SLOT_LEAD_MIN in telegram.mjs
 const argi = process.argv.indexOf('--state');
 const STATE = argi > -1 ? process.argv[argi + 1] : 'data/telegram-price-state.json';
 
-const now = new Date();
+// --now exists for the test only: the bug this check had could only be reproduced after 22:00Z, when
+// the served slot is keyed to the next Dubai day, so a fixture built from the real clock is red for two
+// hours a night and green all day. Nothing in the workflows passes it.
+const nowArg = process.argv.indexOf('--now');
+const now = nowArg > -1 ? new Date(process.argv[nowArg + 1]) : new Date();
 const slots = [dueSlot(now), dueSlot(new Date(now.getTime() - LEAD_MIN * 60000 - 1000))];
 const seen = new Set();
 const wanted = slots.filter((s) => (seen.has(s.key) ? false : seen.add(s.key)));
@@ -83,9 +87,13 @@ for (const row of recent) {
     // (2) التجاوز يستند إلى بطاقة فتحة أحدث، فيجب أن تكون موجودة. ترتيب الكتابة لا يثبت شيئاً: المنشور
     // يكتب صفوف التجاوز أولاً ثم ينشر البطاقة في التشغيل نفسه، فشرط «نُشرت قبل كتابة الصف» كان يفشل
     // كل تجاوز مشروع. الشرط الصحيح أن البطاقة موجودة، لا أنها سبقت الصف.
-    const card = posts.some((p) => !p.status && p.day === row.day && Number.isFinite(Date.parse(p.slot)) && Date.parse(p.slot) >= rowSlot);
+    // (3) البطاقة التي تجاوزت الفتحة تُطلب بلحظتها لا بيومها. مفتاح الصف يقول أي يوم دبي يخصه، وفتحة
+    // 22:00Z تخص يوم دبي التالي - فشرط «نفس اليوم» كان يمنع الفحص من رؤية بطاقة صحيحة أبدًا في تلك
+    // الليلة (1 Jan 2027، التشغيل 53045994282: صف 2026-12-31:18:00 متجاوَز بالبطاقة 2027-01-01:22:00).
+    // الشرط الصحيح: بطاقة منشورة لفتحة لحظتها بعد لحظة الصف المتجاوَز، أيًا كان اليوم الذي كُتب في مفتاحها.
+    const card = posts.some((p) => !p.status && Number.isFinite(Date.parse(p.slot)) && Date.parse(p.slot) > rowSlot);
     if (!card) {
-      problems.push(`${row.key}: declined as "${reason}" but no card exists for a later slot of ${row.day}`);
+      problems.push(`${row.key}: declined as "${reason}" but no card exists for a later slot than ${row.slot}`);
     }
   } else if (row.status === 'skipped' && /closed day:\s*(\S+)\s+already posted/.test(reason)) {
     // The closed-day rule defers to a card it names. That card has to exist and be posted, or the reason

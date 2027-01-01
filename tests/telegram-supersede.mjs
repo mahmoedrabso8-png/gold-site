@@ -103,5 +103,26 @@ const unproven = runCheck([
 assert.equal(unproven.status, 1, 'a decline with no card for a later slot must fail');
 assert.match(unproven.stderr, /no card exists for a later slot/);
 
+// ---- 5. الليلة التي كشفها التشغيل 53045994282 (1 Jan 2027): فتحة 18:00Z من 31 ديسمبر تجاوزتها بطاقة
+// 22:00Z التي مفتاحها يوم دبي التالي. هذا الاختبار يثبّت الساعة، لأن العطل لا يظهر إلا بعد 22:00Z وكان
+// يمر أخضر بقية اليوم. الفحص القديم كان يطلب البطاقة في نفس اليوم فيسقط التجاوز المشروع.
+const nightRun = (rows) => {
+  const file = join(dir, 'night.json');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, JSON.stringify({ posts: rows }));
+  return spawnSync(process.execPath, [selfcheck, '--state', file, '--audit', '--now', '2026-12-31T22:07:00.000Z'], { encoding: 'utf-8', env: { ...process.env, TG_LIB: '1' } });
+};
+const nightRows = [
+  { key: '2026-12-31:18:00', day: '2026-12-31', slot: '2026-12-31T18:00:00.000Z', at: '2026-12-31T22:07:31.000Z', status: 'skipped', reason: 'superseded by 22:00' },
+  { key: '2027-01-01:22:00', day: '2027-01-01', slot: '2026-12-31T22:00:00.000Z', at: '2026-12-31T22:13:56.000Z', message_id: 8091 },
+];
+const nightOk = nightRun(nightRows);
+assert.equal(nightOk.status, 0, `a supersede by a card keyed to the next Dubai day must pass:\n${nightOk.stdout}${nightOk.stderr}`);
+
+// ونفس الصف بلا تلك البطاقة يجب أن يبقى أحمر: الإثبات في الاتجاهين.
+const nightBare = nightRun([nightRows[0]]);
+assert.equal(nightBare.status, 1, 'a decline with no later card anywhere must still fail');
+assert.match(nightBare.stderr, /no card exists for a later slot than/);
+
 rmSync(dir, { recursive: true, force: true });
-console.log('telegram-supersede: 4 cases, the night of 28 Dec reproduced as it happened');
+console.log('telegram-supersede: 6 cases, the nights of 28 and 31 Dec reproduced as they happened');
