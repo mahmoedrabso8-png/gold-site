@@ -1,0 +1,37 @@
+name: watchdog
+
+# Watches the promise, not the process (Main, 1 Jan 2027). The guard that keeps
+# jobs.maelumatii.com and mobiles.maelumatii.com fresh runs from agent wakes, not from a
+# workflow, so until now nothing watched it: a guard that had died and a guard with nothing
+# to do looked identical. This runs on GitHub's cron in a different process from the guard,
+# so the two fail by different mechanisms and each can catch the other.
+#
+# It alarms on the AGE of the site stamps and of the guard's heartbeat, never on its own
+# schedule: if this cron is starved and runs once in ninety minutes, detection is slower
+# rather than disabled. A red run names what is stale and by how much in one line.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: maelumatii-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Site stamps and guard heartbeat
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/watchdog.mjs

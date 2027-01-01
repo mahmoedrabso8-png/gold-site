@@ -152,6 +152,40 @@ function logPasses(records) {
     console.log(`pass log write failed: ${e.message}`);
   }
 }
+// Heartbeat: a one-file branch in gold-site, rewritten on every pass. Nothing watched the guard
+// before this (Main, 1 Jan 2027): a guard that had died and a guard with nothing to do looked
+// identical. The watchdog workflow in this repo reads "last_pass" and alarms when it is older than
+// twice the pass interval, and its message says whether the site stamps are fresh, because
+// "site fresh, heartbeat old" means the heartbeat write broke, not that the guard died.
+//
+// It is a branch and not an issue because the push token carries contents:write and nothing else -
+// an issue PATCH answers 403 "Resource not accessible by personal access token". The branch is not
+// main, so it deploys nothing, and it is rewritten in place rather than appended, so it does not
+// grow a history of 48 commits a day.
+const HEARTBEAT_REPO = "mahmoedrabso8-png/gold-site";
+const HEARTBEAT_BRANCH = "heartbeat";
+const HEARTBEAT_PATH = "heartbeat.json";
+async function writeHeartbeat(records) {
+  try {
+    const url = `https://api.github.com/repos/${HEARTBEAT_REPO}/contents/${HEARTBEAT_PATH}`;
+    const cur = await gh(`${url}?ref=${HEARTBEAT_BRANCH}`, { headers: UA });
+    const sha = cur.status === 200 && cur.body && cur.body.sha ? cur.body.sha : null;
+    const content = Buffer.from(JSON.stringify({
+      last_pass: new Date().toISOString(),
+      checks: records.map((x) => `${x.check || x.repo}:${x.action || "-"}`),
+      note: "Written by the guard on every pass. A watchdog workflow reads last_pass and alarms when it stops moving. Do not edit.",
+    }, null, 1) + "\n").toString("base64");
+    const put = await gh(url, {
+      method: "PUT", headers: UA,
+      body: JSON.stringify({ message: `heartbeat ${new Date().toISOString()}`, content, branch: HEARTBEAT_BRANCH, ...(sha ? { sha } : {}) }),
+    });
+    if (put.status >= 300) console.log(`heartbeat write failed: HTTP ${put.status} ${JSON.stringify(put.body).slice(0, 160)}`);
+  } catch (e) {
+    // A heartbeat that cannot be written must not stop the pass - it must be visible in the log.
+    console.log(`heartbeat write failed: ${e.message}`);
+  }
+}
+
 const TOKEN = fs.readFileSync("/home/sandbox/.vault/github-repo-push-token-a29db9/password", "utf8").trim();
 const UA = { "user-agent": "instinct-dispatch-guard/1.0", authorization: `Bearer ${TOKEN}`, accept: "application/vnd.github+json" };
 
@@ -1223,6 +1257,7 @@ if (GOLD_ONLY) {
   }
   fs.writeFileSync(STATE, JSON.stringify(state, null, 1));
   logPasses([goldCard]);
+  await writeHeartbeat([goldCard]);
   console.log(JSON.stringify([goldCard], null, 1));
   const late = goldCard.slotAt ? Math.round((Date.now() - new Date(goldCard.slotAt).getTime()) / 60000) : null;
   if (goldCard.feedRefused) {
@@ -1316,6 +1351,7 @@ try {
 state.dispatches = state.dispatches.filter((d) => Date.now() - new Date(d.ts).getTime() < 7 * 24 * 36e5);
 fs.writeFileSync(STATE, JSON.stringify(state, null, 1));
 logPasses(out);
+await writeHeartbeat(out);
 console.log(JSON.stringify(out, null, 1));
 const capped = out.filter((r) => r.action === "cap" || r.action === "cap-stop");
 if (capped.length) {
