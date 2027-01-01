@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import crypto from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -147,5 +148,19 @@ assert.ok(floored.card.facts.price >= 150, 'nothing below the floor can reach th
 const noFloor = run([pump, tablet], NOW, ['--min-price', '0']);
 assert.match(noFloor.card.facts.name, /Water Pump/, 'with the floor off the pump wins, so the floor is what excluded it');
 
+// 17) هوية البطاقة التي تُعتمد: معرّف الصف وبصمة نصّه. في 1 يناير انفصلت نسختان - نص في رسالة
+// الاعتماد وصف في القائمة - بفارق دقيقتين في سطر وقت القراءة، ولم يربط بينهما شيء. البصمة تجعل
+// «نفس الأرقام» فحصًا لا حجة: الاعتماد يسمّي البصمة، والناشر يجب أن يرفض الإرسال إن تغيّر النص.
+const sha = (t) => crypto.createHash('sha256').update(String(t), 'utf8').digest('hex').slice(0, 16);
+const hashed = run([base]);
+assert.equal(hashed.card.text_sha256, sha(hashed.card.text), 'the row carries the hash of exactly the text it holds');
+assert.notEqual(sha(hashed.card.text + ' '), hashed.card.text_sha256, 'one changed character breaks the hash');
+// وإعادة القراءة قبل النشر تعيد حساب البصمة على النص الجديد، لا على القديم.
+seed({ price: 5999, strikethrough: 24699, discount_pct: 75 });
+const rehash = verify([{ ...base, price: 5499 }]);
+const qHash = JSON.parse(readFileSync(qf, 'utf8'))[0];
+assert.equal(qHash.text_sha256, sha(qHash.text), 'the re-read restates the hash with the text');
+assert.notEqual(qHash.text_sha256, sha(rehash.text.replace('5,499', '5,999')), 'the hash follows the rebuilt text');
+
 rmSync(dir, { recursive: true, force: true });
-console.log('noon-deals-produce: 40 assertions passed, no card written, no send');
+console.log('noon-deals-produce: 44 assertions passed, no card written, no send');

@@ -49,6 +49,7 @@
 // Output: one card appended to data/ksa-deals-queue.json, or nothing with a printed reason.
 
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 
 const argv = process.argv.slice(2);
 const arg = (name, dflt) => { const i = argv.indexOf(`--${name}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
@@ -168,6 +169,13 @@ const fmtRiyadh = (ms, withTime) => new Intl.DateTimeFormat('ar-EG', withTime
 // Main, 29 Dec 2026: a card read at 12:16 and posted at 17:21 is five hours old, and a reader who acts
 // on it may find the price gone. The re-read must restate every number rather than append to the old
 // ones, which means the text is a function of one read, not of two.
+// The identity Main approves (1 Jan 2026): the row id plus a short hash of the exact text. Two
+// artefacts - a message quoting the card and a row in the queue - drifted apart on 1 Jan by a
+// two-minute read-time line, and nothing tied them together. A hash makes 'same numbers' a check
+// instead of an argument: the approval names the hash, and the poster must refuse to send when the
+// text no longer hashes to it. sha() is exported so the poster and the tests hash the same way.
+export const sha = (t) => crypto.createHash('sha256').update(String(t), 'utf8').digest('hex').slice(0, 16);
+
 const buildCardText = (pick, pct, readMs) => {
   const validText = fmtRiyadh(pick.validMs, true);
   const readText = fmtRiyadh(readMs, true);
@@ -223,6 +231,7 @@ if (VERIFY) {
   };
   const changed = Number(before.price) !== Number(fresh.price) || Number(before.strikethrough) !== Number(fresh.strike);
   row.text = buildCardText({ ...fresh, validMs }, pctNow, nowMs);
+  row.text_sha256 = sha(row.text);
   row.expire_at = new Date(validMs).toISOString();
   // Option two (Main, 29 Dec 2026): the re-read is the last thing before the send, so the row's send
   // time becomes the moment of this read and the poster is dispatched right after it. The dispatch
@@ -281,6 +290,7 @@ const card = {
   template: 'T6',
   status: STATUS,
   text,
+  text_sha256: sha(text),
   link: pick.url,
   send_at: sendAt,
   expire_at: expireAt,
