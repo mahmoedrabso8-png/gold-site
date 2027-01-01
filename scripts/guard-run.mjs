@@ -1,5 +1,12 @@
 #!/usr/bin/env node
-// guard-run.mjs - the one entry point the wakes call (Main, 31 Dec 2026).
+// guard-run.mjs - the launcher for an interactive or ad-hoc pass.
+//
+// THE WAKES NO LONGER RUN THIS FILE (Main, 1 Jan 2027). They run /home/sandbox/guard/run.mjs, which
+// lives outside every repository, refreshes a dedicated tree at /home/sandbox/guard/tree from
+// origin/main before each pass, and then runs this launcher from there. The reason is in that file:
+// while the wakes pointed here, the guard judged with whatever branch the interactive working tree had
+// checked out, and on 1 Jan it ran a review branch for eleven minutes. This file stays as the thing the
+// stable launcher calls, and for running a pass by hand when you know which tree you are in.
 //
 // Until today the wakes ran a by-hand copy of dispatch-guard.mjs sitting beside them, so a fix that
 // was committed to the repo was not the fix that ran, and only a sync line stood between the two
