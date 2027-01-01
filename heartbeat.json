@@ -1,11 +1,11 @@
 {
- "last_pass": "2027-01-01T20:37:43.981Z",
+ "last_pass": "2027-01-01T21:08:00.261Z",
  "checks": [
   "mobiles:skip-fresh",
-  "jobs:skip-fresh",
+  "jobs:dispatched",
   "goldCard:skip-posted",
   "deals:skip-idle",
-  "ksaPrice:skip-posted",
+  "ksaPrice:skip-grace",
   "siteQuality:none"
  ],
  "note": "Written by the guard on every pass. A watchdog workflow reads last_pass and alarms when it stops moving. Do not edit."
