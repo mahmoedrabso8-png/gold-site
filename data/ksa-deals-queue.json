@@ -1806,12 +1806,14 @@
   "text": "💡 المصنعية\nاسأل عن المصنعية بند لوحده: لكل غرام ولا مبلغ مقطوع للقطعة؟ معرفة الفرق تخليك تقارن بين محلين على أساس واضح.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
   "send_at": "2027-01-01T19:00:00+03:00",
   "expire_at": "2027-01-02T23:59:00+03:00",
-  "status": "queued",
+  "status": "sent",
   "produced_by": "ksa-deals-daily",
   "text_sha256": "63327a2461001466",
   "pinned_late": true,
   "pinned_at": "2027-01-01T14:38:50.169Z",
-  "pinned_note": "Pinned after queueing, not at queue time (Main, 1 Jan 2027): the row was queued before the pin existed. The text is the approved tip as queued and has not been edited since."
+  "pinned_note": "Pinned after queueing, not at queue time (Main, 1 Jan 2027): the row was queued before the pin existed. The text is the approved tip as queued and has not been edited since.",
+  "sent_at": "2027-01-01T16:11:26.503Z",
+  "message_id": 615
  },
  {
   "id": "noon-deal-2027-01-01",
