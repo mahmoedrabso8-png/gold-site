@@ -62,6 +62,12 @@ const STATUS = arg('status', 'draft');
 const MIN_PCT = Number(arg('min-pct', '10'));   // below this a "discount" is noise, not a deal
 const RIYADH = '+03:00';
 
+// Test-only clock. Main, 1 Jan 2027: a test whose colour depends on the wall clock is a bug class, so
+// the code under test takes the instant instead of reading one. Absent --now, nothing changes: every
+// call below falls back to Date.now(). The flag exists so a fixture can pin a Dubai day boundary.
+const NOW_MS = (() => { const v = arg('now', ''); const ms = Date.parse(v); return Number.isFinite(ms) ? ms : null; })();
+const clockMs = () => (NOW_MS === null ? Date.now() : NOW_MS);
+
 const cands = JSON.parse(fs.readFileSync(CAND, 'utf8'));
 const list = Array.isArray(cands) ? cands : cands.candidates || [];
 
@@ -74,7 +80,7 @@ let history = [];
 try {
   history = JSON.parse(fs.readFileSync(FILE, 'utf8'))
     .filter((x) => x.store === 'noon' && x.template === 'T6')
-    .filter((x) => Date.parse(x.send_at) > Date.now() - REPEAT_DAYS * 864e5)
+    .filter((x) => Date.parse(x.send_at) > clockMs() - REPEAT_DAYS * 864e5)
     .map((x) => ({ url: String(x.link || '').trim(), name: String((x.facts && x.facts.name) || '').trim().toLowerCase() }));
 } catch {}
 const isRepeat = (c) => history.some((h) => (h.url && h.url === String(c.url).trim()) || (h.name && h.name === String(c.name).trim().toLowerCase()));
@@ -91,7 +97,7 @@ const fitOf = (name) => {
   return { weight: FIT.other, kind: 'other' };
 };
 
-const now = Date.now();
+const now = clockMs();
 const reasons = { no_strike: 0, not_cheaper: 0, out_of_stock: 0, no_validity: 0, expired_validity: 0, small_discount: 0, incomplete: 0, repeat: 0 };
 const passed = [];
 for (const c of list) {
@@ -184,7 +190,7 @@ if (VERIFY) {
   const row = q.find((x) => x.id === VERIFY);
   if (!row) out({ verified: false, reason: `no row ${VERIFY}` });
   const fresh = list.find((c) => String(c.url || '').trim() === String(row.link || '').trim());
-  const nowMs = Date.now();
+  const nowMs = clockMs();
   const drop = (why) => {
     row.status = 'dropped';
     row.drop_reason = why;
@@ -240,7 +246,7 @@ if (VERIFY) {
 // offer. And if what is left of the store's own validity is under MIN_VALID_H, there is no card at
 // all: a price that dies an hour after it posts is worse than a quiet day.
 const MIN_VALID_H = 3;
-const todayRiyadh = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+const todayRiyadh = new Date(clockMs()).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
 const slotMs = Date.parse(`${todayRiyadh}T${SLOT}:00${RIYADH}`);
 let sendMs = slotMs > now ? slotMs : now + 10 * 60000;
 if (pick.validMs - sendMs < MIN_VALID_H * 3600e3) {
@@ -275,7 +281,7 @@ const card = {
     offers_price: pick.offersPrice > 0 ? pick.offersPrice : null,
     fit_kind: pick.fit.kind,
     fit_weight: pick.fit.weight,
-    read_at: new Date().toISOString(),
+    read_at: new Date(clockMs()).toISOString(),
   },
 };
 

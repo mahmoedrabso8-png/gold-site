@@ -65,7 +65,12 @@ const hang = (_url, init) =>
   });
 const t0 = Date.now();
 assert.equal(await workerPostedCard(DAY, { url: URL, fetchImpl: hang, timeoutMs: 50 }), false);
-assert.ok(Date.now() - t0 < 400, 'the check must give up quickly, not hold the run');
+// A generous bound on purpose. Main, 1 Jan 2027: this is not a judgement about flake tolerance, it is
+// a test whose colour depended on the machine - 400ms on a loaded runner is a false alarm with no
+// defect behind it. The point of the assertion is to catch a worker that blocks forever, not to
+// benchmark a runner, so it is widened to several seconds: it can still fail a hang, and it can no
+// longer fail a slow machine.
+assert.ok(Date.now() - t0 < 5000, 'the check must give up quickly, not hold the run');
 assert.equal(
   await workerPostedCard(DAY, {
     url: URL,

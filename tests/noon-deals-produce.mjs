@@ -7,7 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const dir = mkdtempSync(join(tmpdir(), 'noon-produce-'));
-const valid = new Date(Date.now() + 24 * 3600e3).toISOString();
+// Pinned instants, not the wall clock. Main, 1 Jan 2027: a deals producer is exactly where a
+// day-boundary bug lives, and a fixture built from the real clock exercises a different branch
+// depending on the hour it runs - it reports green over the branch it never reached. NOW is 09:00
+// Riyadh on 15 December, so the 17:00 slot is still ahead and the store's validity runs to that
+// Riyadh day's end.
+const NOW = '2026-12-15T09:00:00+03:00';
+const valid = '2026-12-15T23:59:00+03:00';
 const base = {
   url: 'https://www.noon.com/saudi-en/test-tv/N70000001V/p/',
   name: 'Test TV 100 Inch QNED86 MiniLED',
@@ -18,10 +24,10 @@ const base = {
   seller: 'noon',
 };
 const parse = (s) => JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));
-const run = (cands) => {
+const run = (cands, now = NOW) => {
   const f = join(dir, 'c.json');
   writeFileSync(f, JSON.stringify(cands));
-  const r = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f, '--dry', '--slot', '17:00'], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f, '--dry', '--slot', '17:00', '--now', now], { encoding: 'utf8' });
   assert.equal(r.status, 0, 'the producer must exit clean: ' + (r.stderr || ''));
   return parse(r.stdout);
 };
@@ -73,12 +79,12 @@ assert.equal(smallOnAccessory.card.facts.fit_kind, 'full');
 // اختفى العرض أو انتهت صلاحيته حُذف الصف بدل نشر شيء لم يعد صحيحًا.
 const qf = join(dir, 'queue.json');
 const seed = (facts) => {
-  writeFileSync(qf, JSON.stringify([{ id: 'noon-deal-test', store: 'noon', template: 'T6', status: 'queued', text: 'old text', link: base.url, send_at: new Date().toISOString(), expire_at: valid, facts }], null, 1) + '\n');
+  writeFileSync(qf, JSON.stringify([{ id: 'noon-deal-test', store: 'noon', template: 'T6', status: 'queued', text: 'old text', link: base.url, send_at: NOW, expire_at: valid, facts }], null, 1) + '\n');
 };
 const verify = (cands, id = 'noon-deal-test') => {
   const f = join(dir, 'v.json');
   writeFileSync(f, JSON.stringify(cands));
-  const r = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f, '--verify', id, '--file', qf], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f, '--verify', id, '--file', qf, '--now', NOW], { encoding: 'utf8' });
   assert.equal(r.status, 0, 'verify must exit clean: ' + (r.stderr || ''));
   return parse(r.stdout);
 };
@@ -104,12 +110,29 @@ assert.equal(qDrop[0].status, 'dropped');
 seed({ price: 5999, strikethrough: 24699, discount_pct: 75 });
 const f12 = join(dir, 'v12.json');
 writeFileSync(f12, JSON.stringify([base]));
-const r12 = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f12, '--verify', 'noon-deal-test', '--send-at-now', '--file', qf], { encoding: 'utf8' });
+const r12 = spawnSync(process.execPath, ['noon-deals-produce.mjs', '--candidates', f12, '--verify', 'noon-deal-test', '--send-at-now', '--file', qf, '--now', NOW], { encoding: 'utf8' });
 assert.equal(r12.status, 0, r12.stderr || '');
 const q12 = JSON.parse(readFileSync(qf, 'utf8'))[0];
 const readMs = Date.parse(q12.dispatch.read_at);
 assert.ok(Math.abs(Date.parse(q12.send_at) - readMs) < 2000, 'send_at becomes the read instant');
 assert.equal(q12.dispatch.based_on, 'verify re-read');
 
+// 13-15) حدّ اليوم. التشغيل بعد منتصف الليل بتوقيت الرياض يخصّ اليوم الجديد، والتشغيل قبل منتصف الليل
+// بثلاث عشرة دقيقة وقد فات slot اليوم يرسل البطاقة عند أول تشغيل بعد الآن، أي في اليوم التالي - وهذا
+// هو السلوك المكتوب في المنتج نفسه ("never held for tomorrow"), لا شيء اخترعناه هنا. الغرض من الحالتين
+// أن يكون الحدّ مقروءًا في أي ساعة يعمل فيها هذا الملف، بدل أن يعتمد على ساعة الحائط.
+const nextValid = '2026-12-16T23:59:00+03:00';
+const justAfterMidnight = run([{ ...base, valid: nextValid }], '2026-12-16T00:05:00+03:00');
+assert.equal(justAfterMidnight.produced, 1);
+assert.equal(justAfterMidnight.card.send_at, '2026-12-16T14:00:00.000Z', '00:05 Riyadh takes the new day\'s 17:00 slot');
+assert.equal(justAfterMidnight.card.id, 'noon-deal-2026-12-16');
+const beforeMidnight = run([{ ...base, valid: nextValid }], '2026-12-15T23:50:00+03:00');
+assert.equal(beforeMidnight.produced, 1);
+assert.equal(beforeMidnight.card.send_at, '2026-12-15T21:00:00.000Z', 'the passed slot sends ten minutes from now, which is midnight in Riyadh');
+assert.equal(beforeMidnight.card.id, 'noon-deal-2026-12-16', 'and the card is keyed to the day it will actually be posted');
+// واليوم المثبّت نفسه يعطي مفتاح اليوم المثبّت، لا مفتاح يوم التشغيل.
+assert.equal(plain.card.send_at, '2026-12-15T14:00:00.000Z');
+assert.equal(plain.card.id, 'noon-deal-2026-12-15');
+
 rmSync(dir, { recursive: true, force: true });
-console.log('noon-deals-produce: 29 assertions passed, no card written, no send');
+console.log('noon-deals-produce: 36 assertions passed, no card written, no send');
