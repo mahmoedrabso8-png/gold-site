@@ -16,7 +16,6 @@ on:
 
 permissions:
   contents: read
-  issues: read
 
 concurrency:
   group: maelumatii-watchdog
@@ -32,6 +31,4 @@ jobs:
         with:
           node-version: '20'
       - name: Site stamps and guard heartbeat
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/watchdog.mjs
