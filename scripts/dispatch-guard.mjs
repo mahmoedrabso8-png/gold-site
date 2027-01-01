@@ -1088,7 +1088,11 @@ async function goldCardPass() {
     if (now.getTime() < slotAt.getTime() + GOLD_GRACE_MS) {
       rec.action = "skip-grace";
       rec.graceUntil = new Date(slotAt.getTime() + GOLD_GRACE_MS).toISOString();
-      logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key });
+      // Which side of the slot this pass fell on. Negative means the pass ran before the slot, which is
+      // "too early to judge", not "the card is missing inside its grace" - a distinction the row could
+      // not express, and one I read the wrong way on 1 Jan 2027.
+      rec.minsAfterSlot = Math.round((now.getTime() - slotAt.getTime()) / 60000);
+      logRow({ ts: new Date().toISOString(), repo: GOLD_CARD.key, action: rec.action, slot: key, minsAfterSlot: rec.minsAfterSlot });
       return rec;
     }
     // A refused row is the poster saying the price feed itself was too old to publish. It is invisible

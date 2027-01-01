@@ -32,6 +32,7 @@
 // State: /home/sandbox/.state/gold-guard.json   Log: /home/sandbox/.state/gold-guard.log
 
 import fs from "node:fs";
+import { readStateJson } from "./state-read.mjs";
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import path from "node:path";
@@ -291,9 +292,9 @@ async function verifyWorkflows() {
 // The queue both deals checks read. Top-level array in the file today, but tolerate the wrapped
 // shapes a rewrite would use.
 async function readDealsQueue() {
-  const res = await fetch(DEALS_QUEUE_URL, { headers: { "user-agent": UA_BROWSER } });
-  if (!res.ok) throw new Error(`queue HTTP ${res.status}`);
-  const q = await res.json();
+  // Through the cache-busted reader: this file lives on a CDN with a five-minute window, and a stale
+  // queue is a wrong verdict about whether a card went out (Main, 1 Jan 2027).
+  const q = await readStateJson(fetch, DEALS_QUEUE_URL);
   return Array.isArray(q) ? q : (q.items || q.queue || []);
 }
 
@@ -713,9 +714,9 @@ async function main() {
       // The poster keys the row by the Dubai date of the slot, so a 22:00Z slot is the next day there.
       slotKey = `${slot.toLocaleDateString("en-CA", { timeZone: "Asia/Dubai" })}:${slot.toISOString().slice(11, 16)}`;
       try {
-        const res = await fetch(PRICE_STATE_URL, { headers: { "user-agent": UA_BROWSER } });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const body = await res.json();
+        // Cache-busted: raw.githubusercontent.com serves a five-minute-old copy otherwise, and this read
+        // decides whether a backstop dispatch is needed at all.
+        const body = await readStateJson(fetch, PRICE_STATE_URL);
         statePosts = body.posts || [];
         // Only a row with no status is a card (telegram.mjs plan). A "skipped / superseded" row is
         // a decision, not a send, and reading it as one is what hid the missing 02:00Z card.

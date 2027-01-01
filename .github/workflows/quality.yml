@@ -35,6 +35,9 @@ jobs:
       - name: Test the guard alarms without acting
         run: |
           node scripts/test-quality-alarm.mjs
+      - name: Test the cache-busted state read
+        run: |
+          node tests/state-read.mjs
       - name: Test the Telegram card rules without posting
         run: |
           node tests/telegram-channel.mjs
