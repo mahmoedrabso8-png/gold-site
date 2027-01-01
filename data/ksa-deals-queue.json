@@ -1808,5 +1808,32 @@
   "expire_at": "2027-01-02T23:59:00+03:00",
   "status": "queued",
   "produced_by": "ksa-deals-daily"
+ },
+ {
+  "id": "noon-deal-2027-01-01",
+  "store": "noon",
+  "template": "T6",
+  "status": "queued",
+  "text": "🟡 نون السعودية | DEEBOT N30 Pro Omni Robot Vacuum and Mop, 10000Pa Suction, TruEdge…\nالسعر على صفحة نون: 1,499 ر.س بدل 3,999 ر.س — خصم 62% (نسبة نون على الصفحة)\n🔗 https://www.noon.com/saudi-en/deebot-n30-pro-omni-robot-vacuum-and-mop-10000pa-suction-truedge-adaptive-edge-mopping-zerotangle-2-0-technology-hot-air-drying-self-emptying-auto-lift-mopping-3-5-l-1650-w-ydlx11-1-black-3-5-l-1650-w-ydlx11-1-black/N70176465V/p/\n⏳ قرأناه من صفحة نون في 1 يناير في 12:17 م، وصلاحيته المعلنة في بيانات الصفحة حتى 2 يناير في 02:59 ص.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "link": "https://www.noon.com/saudi-en/deebot-n30-pro-omni-robot-vacuum-and-mop-10000pa-suction-truedge-adaptive-edge-mopping-zerotangle-2-0-technology-hot-air-drying-self-emptying-auto-lift-mopping-3-5-l-1650-w-ydlx11-1-black-3-5-l-1650-w-ydlx11-1-black/N70176465V/p/",
+  "send_at": "2027-01-01T14:00:00.000Z",
+  "expire_at": "2027-01-01T23:59:59.999Z",
+  "produced_by": "noon-deals-produce",
+  "facts": {
+   "source": "noon product page schema.org Product JSON-LD",
+   "price": 1499,
+   "strikethrough": 3999,
+   "discount_pct": 62,
+   "name": "DEEBOT N30 Pro Omni Robot Vacuum and Mop, 10000Pa Suction, TruEdge Adaptive Edge Mopping, ZeroTangle 2.0 Technology, Hot Air-Drying, Self-Emptying, A…",
+   "seller": "noon",
+   "availability": "https://schema.org/InStock",
+   "price_valid_until": "2027-01-01T23:59:59.999Z",
+   "lowest_90_days": false,
+   "offers_price": null,
+   "fit_kind": "full",
+   "fit_weight": 1,
+   "read_at": "2027-01-01T09:17:41.040Z"
+  },
+  "approved_at": "2027-01-01T09:17:41.000Z"
  }
 ]
