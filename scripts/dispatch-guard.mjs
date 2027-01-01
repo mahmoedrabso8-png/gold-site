@@ -860,6 +860,15 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
       ageH = Number.isFinite(sc.hours) ? sc.hours : Infinity;
       try { rec.pageStamp = await servedTimestamp(r.source); } catch (e) { rec.pageStamp = `unreadable: ${e.message}`; }
     } else {
+      // MEASURED 1 Jan 2027, next to the note below because it is the same rule seen from the other
+      // side: on the custom domain /digest.json answers 200 and /digest.json with ANY query string
+      // answers 404 (tried ?x=1 and ?t=12345; /sitemap-jobs-1.xml?x=1 and /robots.txt?x=1 both answer
+      // 200, so it is this file, not query strings in general). Nothing in docs/_redirects mentions
+      // digest, so the cause is a rule in the Cloudflare dashboard that is not written down anywhere in
+      // the repo. Consequence for whoever re-enables the poster: gold-site/jobs-digest.mjs fetches
+      // https://gulf-jobs.pages.dev/digest.json?t=<ts>, pages.dev 301s that to the custom domain, and the
+      // cache-buster then lands on the 404. The poster would fail with "digest fetch 404", not with a
+      // stale digest. Fix the dashboard rule before re-enabling it; do not "fix" the poster.
       // WHAT THIS NUMBER READS (Main, 29 Dec 2026). The served digest is behind an edge cache with a
       // seven-day TTL that lives in the Cloudflare dashboard, not in the repo: on 29 Dec the repo carried
       // generated_at 06:16Z while the edge answered 03:40Z with s-maxage=604800. So for the digest the
