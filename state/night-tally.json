@@ -1,0 +1,124 @@
+{
+ "window": "2026-12-31 23:00 -> 2027-01-01 07:00 Cairo",
+ "entries": [
+  {
+   "window": "2026-12-31 23:00 -> 2027-01-01 07:00 Cairo",
+   "repo": "gold-site",
+   "run": "commit b557d97",
+   "reason": "www sitemap snapshot: 147 urls, added https://www.maelumatii.com/history/2026-12-31/",
+   "time": "2027-01-01T00:07Z"
+  },
+  {
+   "window": "2026-12-31 23:00 -> 2027-01-01 07:00 Cairo",
+   "repo": "gold-site",
+   "run": "#278 (53046758119)",
+   "reason": "gold card slot 2027-01-01:22:00 dispatched at +14m (00:13 Cairo pass)",
+   "time": "2026-12-31T22:13Z"
+  },
+  {
+   "window": "2026-12-31 23:00 -> 2027-01-01 07:00 Cairo",
+   "repo": "jobs",
+   "run": "#485 (53052243854)",
+   "reason": "jobs digest 2.39h stale, dispatched past the 2h line",
+   "time": "2026-12-31T22:59Z"
+  },
+  {
+   "window": "2026-12-31 23:00 -> 2027-01-01 07:00 Cairo",
+   "repo": "gold-site",
+   "run": "#283 (53074209386)",
+   "reason": "gold card slot 2027-01-01T02:00Z dispatched at +13m",
+   "time": "2027-01-01T02:11Z"
+  },
+  {
+   "window": "2026-12-31 23:00 -> 2027-01-01 07:00 Cairo",
+   "repo": "jobs",
+   "run": "#487 (53076292329)",
+   "reason": "jobs digest 1.77h, early window dispatch",
+   "time": "2027-01-01T02:31Z"
+  },
+  {
+   "window": "2026-12-31 23:00 -> 2027-01-01 07:00 Cairo",
+   "repo": "gulf-jobs",
+   "run": "#44 (53076983834)",
+   "reason": "world-index: 01:41Z slot passed with no run since (last #43 2026-12-31T08:32:51Z, 18.1h); corpus 5,338; first_seen 31 Dec 144 (new16 1, max_batch 42), 30 Dec 157 (new16 4)",
+   "time": "2027-01-01T02:37Z"
+  },
+  {
+   "window": "2026-12-31 23:00 -> 2027-01-01 07:00 Cairo",
+   "repo": "gold-site",
+   "run": "#30 (53089767609)",
+   "reason": "dealsProducer: no card queued for 2027-01-01 and past 06:00 Riyadh",
+   "time": "2027-01-01T04:40Z"
+  },
+  {
+   "window": "2027-01-01 23:00-07:00 Cairo",
+   "repo": "gulf-jobs",
+   "run": "#513 (53199859438)",
+   "reason": "jobs digest 1.08h old, inside the 30-minute early window before the 1.5h threshold; scheduler has not fired since 17:24:56Z",
+   "time": "2027-01-01T21:07:53Z"
+  },
+  {
+   "window": "2027-01-01 23:00-07:00 Cairo",
+   "repo": "gold-site",
+   "run": "Telegram post 53207797525",
+   "reason": "gold card slot 2027-01-02:22:00Z had no run; guard dispatched at minsAfterSlot=15",
+   "time": "2027-01-01T22:14:42Z"
+  },
+  {
+   "window": "2027-01-01 23:00-07:00 Cairo",
+   "repo": "gulf-jobs",
+   "run": "#514 (53210584791)",
+   "reason": "jobs digest 1.36h old, inside the 30-minute early window; no scheduled fire since 17:24:56Z",
+   "time": "2027-01-01T22:38:28Z"
+  },
+  {
+   "window": "2027-01-01 23:00-07:00 Cairo",
+   "repo": "gulf-jobs",
+   "run": "schedule 53217402857",
+   "reason": "a scheduled fire DID arrive at 23:37:44Z (first since 17:24:56Z, ~2h20m late for its :17 slot) and produced the 23:45:39Z stamp; the scheduler is erratic, not stopped",
+   "time": "2027-01-01T23:37:44Z"
+  },
+  {
+   "window": "2027-01-01 23:00-07:00 Cairo",
+   "repo": "gulf-jobs",
+   "run": "#516 (53227481950)",
+   "reason": "jobs digest 1.39h old, inside the early window; scheduler quiet since its late 23:37 fire",
+   "time": "2027-01-02T01:09:24Z"
+  },
+  {
+   "window": "2027-01-01 23:00-07:00 Cairo",
+   "repo": "gold-site",
+   "run": "Telegram post (02:00Z slot)",
+   "reason": "gold card slot 2027-01-02:02:00Z had no run; guard dispatched at minsAfterSlot=14",
+   "time": "2027-01-02T02:13:00Z"
+  },
+  {
+   "window": "2027-01-01 23:00-07:00 Cairo",
+   "repo": "gulf-jobs",
+   "run": "#517 (53237082406)",
+   "reason": "jobs digest 1.38h old, inside the early window",
+   "time": "2027-01-02T02:39:55Z"
+  },
+  {
+   "window": "2027-01-01 23:00-07:00 Cairo",
+   "repo": "maelumatii-mobiles",
+   "run": "#420 (53237069056)",
+   "reason": "oldest store jumia 6.4h, past the 6h line - the safety net under the dropped 3-hourly cron",
+   "time": "2027-01-02T02:39:55Z"
+  },
+  {
+   "window": "2027-01-01 23:00-07:00 Cairo",
+   "repo": "gulf-jobs",
+   "run": "world-index #46 (53237115614)",
+   "reason": "daily world-index slot 2027-01-02T01:41Z passed with no run since 2027-01-01T08:52:56Z",
+   "time": "2027-01-02T02:40:06Z"
+  },
+  {
+   "window": "2027-01-01 23:00-07:00 Cairo",
+   "repo": "gold-site",
+   "run": "KSA deals daily producer #32 (53249781840)",
+   "reason": "no card queued for 2027-01-02 and past 06:00 Riyadh - the on-slot wake missed it, the guard backstopped",
+   "time": "2027-01-02T04:43:48Z"
+  }
+ ]
+}
