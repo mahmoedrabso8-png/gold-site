@@ -94,7 +94,7 @@ import { tallyDay, formatLines } from "./slot-tally.mjs";
 import { earlyWindowAction, EARLY_LEAD_MIN, CAP_NEAR_MARGIN } from "./early-window.mjs";
 import { authAlarmStep } from "./auth-alarm.mjs";
 import { qualityVerdict } from "./quality-alarm.mjs";
-import { writeSlotLedger } from "./slot-ledger.mjs";
+import { ledgerStart, ledgerFinish } from "./slot-ledger.mjs";
 
 const DRY = process.argv.includes("--dry");
 const STATE_DIR = "/home/sandbox/.state";
@@ -841,13 +841,13 @@ async function ksaPricePass() {
 
 const out = [];
 
-// Deals slot ledger, written before this pass can dispatch anything, so a run this pass creates cannot be
-// mistaken for the primary path working. Never decides anything; see scripts/slot-ledger.mjs.
+// Deals slot ledger, phase one: this pass saw these slots and is running. Written before the pass can
+// dispatch anything, so a run this pass creates cannot be mistaken for the primary path working. The verdict
+// is written at the end of the pass, when the pass actually knows what happened. See scripts/slot-ledger.mjs.
 try {
-  const lr = await gh(`https://api.github.com/repos/${DEALS.repo}/actions/workflows/${DEALS.workflow}/runs?per_page=20`);
-  const rows = writeSlotLedger(lr.body?.workflow_runs || []);
-  if (rows.length) out.push({ check: "slotLedger", rows });
-} catch (e) { out.push({ check: "slotLedger", error: e.message }); }
+  const started = ledgerStart();
+  if (started.length) out.push({ check: "slotLedger", phase: "start", rows: started });
+} catch (e) { out.push({ check: "slotLedger", phase: "start", error: e.message }); }
 // --gold-only exists to cover one card slot, not to be a second unadvertised dispatcher for jobs, mobiles and
 // uaejobs whose dispatches would land in the cap count as if the thirty-minute pass had made them (Main, 29 Dec).
 const GOLD_ONLY = process.argv.includes("--gold-only");
@@ -1416,6 +1416,13 @@ try {
 }
 
 state.dispatches = state.dispatches.filter((d) => Date.now() - new Date(d.ts).getTime() < 7 * 24 * 36e5);
+// Ledger phase two: the verdicts this pass earned, written after every check has run.
+try {
+  const lr = await gh(`https://api.github.com/repos/${DEALS.repo}/actions/workflows/${DEALS.workflow}/runs?per_page=20`);
+  const judged = ledgerFinish(lr.body?.workflow_runs || []);
+  if (judged.length) out.push({ check: "slotLedger", phase: "verdict", rows: judged });
+} catch (e) { out.push({ check: "slotLedger", phase: "verdict", error: e.message }); }
+
 fs.writeFileSync(STATE, JSON.stringify(state, null, 1));
 logPasses(out);
 await writeHeartbeat(out);

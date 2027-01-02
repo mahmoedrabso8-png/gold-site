@@ -36,7 +36,7 @@ import { readStateJson } from "./state-read.mjs";
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import path from "node:path";
-import { writeSlotLedger } from "./slot-ledger.mjs";
+import { ledgerStart, ledgerFinish } from "./slot-ledger.mjs";
 
 const DRY = process.argv.includes("--dry");
 // The poster's own clock decides whether a due card is already being handled. Overridable so the
@@ -592,10 +592,9 @@ async function main() {
 
   // Written before any dispatch in this pass, so a run this pass creates cannot be mistaken for the primary.
   try {
-    const lr = await gh(`/repos/${GOLD}/actions/workflows/${WORKFLOWS.deals.id}/runs?per_page=20`);
-    const ledger = writeSlotLedger((lr.body && lr.body.workflow_runs) || []);
-    if (ledger.length) out.slotLedger = ledger;
-  } catch (e) { console.log(`ATTENTION: slot-ledger-failed - ${e.message}`); }
+    const started = ledgerStart();
+    if (started.length) out.slotLedgerStart = started;
+  } catch (e) { console.log(`ATTENTION: slot-ledger-start-failed - ${e.message}`); }
 
   // 0. Guard liveness. First check in the pass, on purpose: the freshness guard is the mechanism
   // that dispatches the two gold builds, so if it has stopped, every other line in this pass is
@@ -1041,6 +1040,14 @@ saveState(state);
   const disagree = out.checks.filter((c) => c.status === "disagreement");
   if (disagree.length) console.log(`ATTENTION: disagreement (${disagree.map((c) => c.check).join(", ")}) - two surfaces disagree, nothing dispatched on a guess`);
   if (busy.length) console.log(`NOTE: skipped, run already in flight (${busy.map((a) => a.workflow).join(", ")})`);
+
+  // Ledger phase two: the verdicts this pass earned, after every check has run.
+  try {
+    const lr = await gh(`/repos/${GOLD}/actions/workflows/${WORKFLOWS.deals.id}/runs?per_page=20`);
+    const judged = ledgerFinish((lr.body && lr.body.workflow_runs) || []);
+    if (judged.length) out.slotLedgerVerdicts = judged;
+  } catch (e) { console.log(`ATTENTION: slot-ledger-verdict-failed - ${e.message}`); }
+
   if (DRY && sent.length) console.log("DRY RUN: would dispatch, nothing sent");
   else if (sent.length) {
     // A dispatch that comes back 401 is not a dispatch. Saying "dispatched" for it is how a dead
