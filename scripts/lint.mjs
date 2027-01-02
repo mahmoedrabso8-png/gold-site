@@ -10,6 +10,7 @@
 // of a count rather than a line number is that it survives a file being edited above the finding, and
 // still fails if the same mistake is made twice in the same file.
 import fs from "node:fs";
+import path from "node:path";
 import { ESLint } from "eslint";
 
 const baselinePath = new URL("../lint-baseline.json", import.meta.url).pathname;
@@ -25,11 +26,18 @@ const results = await eslint.lintFiles([
 ]);
 
 const norm = (t) => String(t || "").replace(/\.$/, "").trim();
+// Key on the path RELATIVE TO THE CHECKOUT ROOT, not on a substring of the absolute path. On the runner
+// the file is /home/runner/work/gold-site/gold-site/telegram.mjs, so splitting on "/gold-site/" produced
+// "gold-site/telegram.mjs" while the baseline said "telegram.mjs": every baselined finding read as NEW,
+// never matched, and the gate failed on known findings while printing "remove it from the baseline" about
+// an entry it had not matched. The gate was right about the finding and wrong about the accounting, and
+// the accounting is the part people trust (Main, 2 Jan 2027).
+const rel = (p) => path.relative(process.cwd(), p).split(path.sep).join("/");
 const key = (m) => `${m.file}|${m.ruleId}|${norm(m.message)}`;
 const counts = new Map();
 for (const r of results) {
   for (const m of r.messages) {
-    const k = key({ file: r.filePath.split("/gold-site/").pop(), ruleId: m.ruleId, message: m.message });
+    const k = key({ file: rel(r.filePath), ruleId: m.ruleId, message: m.message });
     counts.set(k, (counts.get(k) || 0) + 1);
   }
 }
