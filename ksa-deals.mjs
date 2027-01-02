@@ -22,11 +22,13 @@ const FILE='data/ksa-deals-queue.json';
 // decline and the card was never asked for again. The record is the difference between "looked and it
 // was not due yet" and "looked and posted": the guard reads `posted`, never the words.
 const CHECK=process.env.KSA_DEALS_CHECK||'data/ksa-deals-last-check.json'; // env override so a test run cannot leave a record in the repo
-// Declines are kept for the rest of the run: the price card's refusal used to be printed and then
-// overwritten by this run's closing line, so a slot with no card read as a slot with nothing to post
-// (Main, 2 Jan 2027). The shape lives in ksa-deals-check.mjs so a test can hold it.
-const declines=[];
-function say(reason,posted){console.log(reason);try{fs.writeFileSync(CHECK,JSON.stringify(checkRecord({checkedAt:new Date().toISOString(),due:(posted&&posted.id)||null,posted:posted||null,declines,reason}),null,1)+'\n');}catch(e){console.log('check record not written:',e.message);}}
+// Lead path (Main, 2 Jan 2027): when the lead pass dispatched this run for a named card, post that card
+// and nothing else. If it is not queued at the slot second, post nothing and say so - posting the next
+// due card instead would put a card in the channel that the slot did not ask for.
+const LEAD_CARD=process.env.KSA_LEAD_CARD||'';
+const LEAD_SLOT=process.env.KSA_SLOT_SECOND||'';
+const LEAD_PRICE=LEAD_CARD.startsWith('price:');
+function say(reason,posted){console.log(reason);try{fs.writeFileSync(CHECK,JSON.stringify({checked_at:new Date().toISOString(),due:(posted&&posted.id)||null,posted:posted||null,reason,lead:LEAD_CARD?{card:LEAD_CARD,slot:LEAD_SLOT||null,read_at:new Date().toISOString()}:null},null,1)+'\n');}catch(e){console.log('check record not written:',e.message);}}
 const MIN_GAP_MIN=50, MAX_LATE_H=12, MAX_LATE_TIP_H=26;
 if(!TOKEN)throw new Error('bot token missing');
 const api=(m,b)=>telegramFetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
@@ -120,7 +122,9 @@ for(const p of q){
 // neither queued nor already finished now says so with its status, and a status this poster does not
 // recognise fails the run, because "nothing to post" and "something to post that I am not posting"
 // must not look the same from outside.
-const due=q.filter(p=>p.status==='queued'&&p.text&&(p.link||p.template==='T4')&&Date.parse(p.send_at)<=now).sort((a,b)=>Date.parse(a.send_at)-Date.parse(b.send_at))[0];
+const duePool=LEAD_CARD&&!LEAD_PRICE?q.filter(p=>p.id===LEAD_CARD):q;
+const due=duePool.filter(p=>p.status==='queued'&&p.text&&(p.link||p.template==='T4')&&Date.parse(p.send_at)<=now).sort((a,b)=>Date.parse(a.send_at)-Date.parse(b.send_at))[0];
+if(!due&&LEAD_CARD&&!LEAD_PRICE)console.log('LEAD CARD '+LEAD_CARD+' is not queued at the slot second; nothing posted from a lead run.');
 // Affiliate: Amazon.sa links get the Associates tag plus a disclosure line. Other stores stay plain until real affiliate links exist.
 const AZ_TAG=process.env.AMAZON_SA_TAG||'zezo0b8-21';
 const DISCLOSE='\n🔔 روابط أفلييت';

@@ -750,6 +750,156 @@ async function dealsPass() {
   }
 }
 
+// ---- Lead pass: dispatch each slot ahead of it, hold inside the workflow -----
+// Main, 2 Jan 2027. Today the deals pass dispatched at, or after, the slot: the 19:00 Riyadh card went out
+// 7m58s late because nothing was aimed at the slot and this pass happened to arrive and find it. The one
+// punctual card of the day was the noon one, written at 13:59:48 and dispatched at 13:58:59 - dispatched
+// BEFORE its slot. So the lead pass is that shape, generalised: wake a little before each slot, dispatch,
+// and let the workflow hold to the slot second and re-read there.
+//
+// Slots are constants, not rows. Price rows are written by the poster itself at the moment it posts, so a
+// dispatcher that looked for due rows could never see the 10:00Z slot (Main, 2 Jan, from growth's read of
+// the queue). The queue's job here is identity and idempotence for the rows that do exist before their
+// slot - the two tips and the noon card - and nothing at all for the price card, which has no hash before
+// it posts. The latch therefore keys on (card id, text_sha256) where a row exists and on (slot, day) for
+// the price slot; that asymmetry is deliberate and visible, not an oversight.
+//
+// The window is [now, now+18min] and it is one-sided on purpose: a row whose slot has just passed is NOT
+// due here. If both lead fires land late, this pass declines the card and the slot-anchored pass serves it
+// from behind (SLOT_PRIMARY, grace 0). Do not widen the window to cover that case - a second dispatch
+// inside a held run is the one thing this design must not produce.
+const LEAD_SLOTS = ["08:00", "10:00", "14:00", "16:00"]; // UTC, = 11:00, 13:00, 17:00, 19:00 Riyadh
+// 20, not 18, because the first fire is aimed at slot-18: the window edge and the fire time would be the
+// same number, and "now" is read a second or two before the scheduled instant, so an 18-minute window
+// would read too-early on its own first shot every time (Main, 2 Jan 2027). The two minutes are margin
+// between the edge and the aim, nothing else.
+const LEAD_WINDOW_MIN = 20;
+// 17:00 Riyadh (14:00Z) is EXCLUDED ON PURPOSE AND TEMPORARILY: growth's noon one-shot still dispatches
+// that slot, and a held run owns ksa-deals.yml from dispatch to post, so two dispatchers on one slot is
+// how a card goes missing. Remove "14:00" from this set - and nothing else - the day Main retires growth's
+// noon one-shot. If you are reading this in a month and 14:00 is still here, that retirement is the
+// question to ask, not whether the constant is wrong.
+const LEAD_OFF = new Set(["14:00"]);
+const LEAD_STATE_KEY = "lead";
+
+export function leadDecision({ slot, slotMs, now, rows, runs, latch, off }) {
+  const key = slot === "10:00" ? `price:${new Date(slotMs).toISOString().slice(0, 10)}:10:00Z` : null;
+  if (off) return { action: "lead-slot-held-other", note: `${slot}Z is dispatched by growth's noon one-shot until Main retires it` };
+  if (slotMs < now) return { action: "lead-slot-passed", note: `slot ${slot}Z passed ${Math.round((now - slotMs) / 1000)}s ago: the slot pass serves it from behind` };
+  if (slotMs - now > LEAD_WINDOW_MIN * 60000) return { action: "lead-too-early", note: `${Math.round((slotMs - now) / 60000)} min of lead, outside the ${LEAD_WINDOW_MIN}-minute window` };
+  let row = null;
+  let k = key;
+  if (!k) {
+    row = (rows || []).find((x) => Number.isFinite(Date.parse(x.send_at)) && Date.parse(x.send_at) === slotMs) || null;
+    if (!row) return { action: "lead-no-row", note: `no row carries send_at ${new Date(slotMs).toISOString()}: nothing to identify, so nothing is dispatched` };
+    if (row.status !== "queued") return { action: "lead-not-queued", row: row.id, note: `${row.id} is ${row.status}, not queued` };
+    if (!row.text_sha256) return { action: "lead-unapproved", row: row.id, note: `${row.id} is queued with no text_sha256, which is not an approval` };
+    k = `${row.id}:${row.text_sha256}`;
+  }
+  const seen = (latch || {})[k];
+  if (seen && seen.failed) return { action: "lead-input-failed", key: k, row: row && row.id, note: `a run against this same input failed (#${seen.failed.run} at ${seen.failed.at}); not dispatching it again until the input changes` };
+  if (seen) return { action: "lead-already", key: k, row: row && row.id, note: `already dispatched for this input at ${seen.at}` };
+  const live = (runs || []).filter((x) => x.status === "queued" || x.status === "in_progress");
+  if (live.length) return { action: "lead-busy", key: k, row: row && row.id, note: `poster busy: ${live.map((x) => "#" + x.run_number + ":" + x.status).join(", ")}` };
+  const covered = (runs || []).find((x) => new Date(x.created_at).getTime() >= slotMs - 30 * 60000);
+  if (covered) return { action: "lead-covered", key: k, row: row && row.id, note: `#${covered.run_number} was created at ${covered.created_at}, already inside this slot's lead` };
+  return { action: "lead-dispatch", key: k, row: row && row.id, slot };
+}
+
+async function leadPass() {
+  const rec = { check: "leadPass", repo: DEALS.repo, workflow: DEALS.workflow, slots: [] };
+  const now = Date.now();
+  const day = new Date(now).toISOString().slice(0, 10);
+  // LEAD_DRY_ALL is the pre-flight Main asked for (2 Jan 2027): evaluate every slot and print the four
+  // verdicts without dispatching, so a wrong verdict is found hours before the slot rather than at it.
+  const forced = DRY && process.env.LEAD_DRY_ALL === "1";
+  const all = LEAD_SLOTS.map((slot) => {
+    let ms = Date.parse(`${day}T${slot}:00Z`);
+    if (ms < now) ms += 86400000;
+    return { slot, slotMs: ms };
+  });
+  const open = forced ? all : all.filter((x) => x.slotMs - now <= LEAD_WINDOW_MIN * 60000 && x.slotMs >= now - 60000);
+  if (!open.length) {
+    rec.action = "lead-idle";
+    rec.note = "no slot inside the lead window";
+    return rec;
+  }
+  const dst = (() => { try { return JSON.parse(fs.readFileSync(DEALS_STATE, "utf8")); } catch { return {}; } })();
+  const latch = dst[LEAD_STATE_KEY] || {};
+  let queue = null;
+  let runs = null;
+  const verdicts = [];
+  for (const { slot, slotMs } of open) {
+    const off = LEAD_OFF.has(slot);
+    let rows = [];
+    if (!off && slot !== "10:00" && !queue) {
+      try {
+        const qr = await gh(`https://api.github.com/repos/${DEALS.repo}/contents/${DEALS.file}?ref=main`);
+        if (qr.status === 200) queue = JSON.parse(Buffer.from(qr.body.content, "base64").toString("utf8"));
+      } catch {}
+      if (!queue) queue = readQueueViaGit();
+      if (!queue) {
+        verdicts.push({ slot, action: "lead-unreadable-queue", note: "the queue could not be read, so this pass will not guess" });
+        continue;
+      }
+      rows = queue;
+    }
+    if (!runs) {
+      try {
+        const rr = await gh(`https://api.github.com/repos/${DEALS.repo}/actions/workflows/${DEALS.workflow}/runs?per_page=10`);
+        runs = rr.body?.workflow_runs || [];
+      } catch {
+        runs = null;
+      }
+      if (!runs) {
+        verdicts.push({ slot, action: "lead-unreadable-runs", note: "the run list could not be read, so this pass will not guess" });
+        continue;
+      }
+      // The failed-input latch, applied to the run list rather than to a separate record: a run created
+      // after a lead dispatch that concluded failure is the same input failing again. A new served stamp
+      // or a new row hash changes the key, and the block clears itself.
+      for (const [k, v] of Object.entries(latch)) {
+        if (v.failed || !v.at) continue;
+        const f = runs.find((r) => new Date(r.created_at).getTime() >= Date.parse(v.at) - 60000 && r.conclusion === "failure");
+        if (f) latch[k] = { ...v, failed: { run: f.run_number, at: f.created_at } };
+      }
+    }
+    // Forced pre-flight: evaluate as the pass would twelve minutes before the slot, so the identity
+    // branches are exercised against the real queue instead of the clock answering "too early".
+    const simNow = forced ? slotMs - 12 * 60000 : Date.now();
+    const d = leadDecision({ slot, slotMs, now: simNow, rows, runs, latch, off });
+    const line = { slot, slotMs: new Date(slotMs).toISOString(), ...(forced ? { simulated_now: new Date(simNow).toISOString() } : {}), ...d };
+    if (d.action === "lead-dispatch") {
+      if (DRY) {
+        line.action = "lead-would-dispatch";
+      } else {
+        const body = { ref: "main", inputs: { card: d.row || d.key, slot_second: new Date(slotMs).toISOString() } };
+        const res = await gh(`https://api.github.com/repos/${DEALS.repo}/actions/workflows/${DEALS.workflow}/dispatches`, {
+          method: "POST",
+          headers: { ...UA, "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        line.dispatchStatus = res.status;
+        if (res.status === 204) {
+          latch[d.key] = { at: new Date().toISOString(), run: "", slot, status: 204 };
+          logRow({ ts: new Date().toISOString(), repo: "lead", action: "lead-dispatched", slot, key: d.key, run: d.row || "" });
+        } else {
+          line.action = "lead-dispatch-failed";
+          logRow({ ts: new Date().toISOString(), repo: "lead", action: "lead-dispatch-failed", slot, key: d.key, status: res.status });
+        }
+      }
+    } else {
+      logRow({ ts: new Date().toISOString(), repo: "lead", action: d.action, slot, key: d.key || null, note: d.note });
+    }
+    verdicts.push(line);
+  }
+  if (!DRY) fs.writeFileSync(DEALS_STATE, JSON.stringify({ ...dst, [LEAD_STATE_KEY]: latch }, null, 1));
+  rec.slots = verdicts;
+  rec.wouldDispatch = verdicts.filter((v) => v.action === "lead-would-dispatch").map((v) => v.slot);
+  rec.action = verdicts.some((v) => v.action === "lead-dispatched") ? "dispatched" : "checked";
+  return rec;
+}
+
 // ---- KSA price card (13:00 Riyadh, posted by ksa-deals.mjs) ------------------
 // The third card type on this channel, and the third coverage gap found by a card going missing
 // rather than by looking (Main, 28 Dec). The price card has no queue row until it posts, so the deals
@@ -1358,6 +1508,7 @@ if (GOLD_ONLY) {
 }
 const deals = await dealsPass();
 out.push(deals);
+if (process.env.LEAD_PASS === "1" || DRY) { const lead = await leadPass(); out.push(lead); }
 const ksaPrice = await ksaPricePass();
 out.push(ksaPrice);
 

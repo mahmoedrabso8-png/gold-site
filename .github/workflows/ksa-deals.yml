@@ -8,6 +8,15 @@ on:
     # (50 دقيقة) فلا تنشر التشغيلات الزائدة شيئًا، وحارس الإرسال يغطي ما بعد الفتحة.
     - cron: '7,37 8,10,14,16 * * *'
   workflow_dispatch:
+    # Set by the lead pass (scripts/dispatch-guard.mjs). Empty on a hand dispatch or a cron run, and the
+    # workflow then behaves exactly as it always has: no hold, no extra pull, no card filter.
+    inputs:
+      card:
+        description: 'card id the lead pass is dispatching for (price:<day>:10:00Z for the price slot)'
+        required: false
+      slot_second:
+        description: 'ISO instant this card is due; the run holds to it before re-reading the queue'
+        required: false
 permissions:
   contents: write
 concurrency:
@@ -21,6 +30,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # Lead path only. The checkout above is at dispatch time, so on its own it is a read taken before
+      # the slot; these two steps put the read at the slot second instead.
+      - name: Hold to the slot second
+        if: inputs.slot_second != ''
+        env:
+          SLOT_SECOND: ${{ inputs.slot_second }}
+        run: node scripts/hold-to-slot.mjs
+      - name: Re-read the queue at the slot second
+        if: inputs.slot_second != ''
+        run: git pull --rebase origin main
       - name: Post next due deal
         run: node ksa-deals.mjs
         env:
@@ -29,6 +48,10 @@ jobs:
           # Empty until the Cloudflare Worker is live and proven: with no URL the card check is
           # skipped and this workflow posts the daily card exactly as it always did.
           KSA_CARD_WORKER_STATUS_URL: ${{ vars.KSA_CARD_WORKER_STATUS_URL }}
+          # Empty unless the lead pass dispatched this run. The poster then posts only that card, and
+          # posts nothing rather than something else if that card is not queued.
+          KSA_LEAD_CARD: ${{ inputs.card }}
+          KSA_SLOT_SECOND: ${{ inputs.slot_second }}
       - name: Save the queue and the check record
         # The check record (data/ksa-deals-last-check.json) is what the slot guard reads to tell "looked,
         # not due yet" from "looked, posted". Without the commit the guard sees a run and no record, which
