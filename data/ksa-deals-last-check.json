@@ -1,6 +1,9 @@
 {
- "checked_at": "2027-01-02T15:16:43.066Z",
- "due": null,
- "posted": null,
- "reason": "Nothing due yet: next tip-2027-01-02-19 at 2027-01-02T16:00:00.000Z."
+ "checked_at": "2027-01-02T16:07:59.004Z",
+ "due": "tip-2027-01-02-19",
+ "posted": {
+  "id": "tip-2027-01-02-19",
+  "message_id": 619
+ },
+ "reason": "Posted tip-2027-01-02-19 message 619"
 }
