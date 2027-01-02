@@ -1,7 +1,6 @@
 {
- "last_pass": "2027-01-02T08:23:09.359Z",
+ "last_pass": "2027-01-02T08:35:09.985Z",
  "checks": [
-  "slotLedger:-",
   "mobiles:skip-fresh",
   "jobs:skip-fresh",
   "goldCard:skip-closed-day",
