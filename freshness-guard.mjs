@@ -24,8 +24,18 @@ export const CLOSED_THRESHOLD_MIN = 12 * 60; // closed market: the last close is
 export const GUARD_INTERVAL_MIN = 10;        // this workflow's own cron
 export const GUARD_SKIP_MIN = 25;            // two and a half missed passes
 
-// None since 23 December 2026: uaegoldprices and saudigoldprices redirect to www. Add a host here, and a schedule
-// in freshness-guard.yml, to watch a standalone site again.
+// EMPTY ON PURPOSE, AND NOT ABANDONED (Main, 2 Jan 2027: keep it with its reason rather than delete it,
+// because the day a standalone host comes back is the day this gets rebuilt from memory).
+//
+// Why it is empty: since 23 December 2026 uaegoldprices.maelumatii.com and saudigoldprices.maelumatii.com
+// 301 every path to www.maelumatii.com, so there is no build of their own to watch and no stamp to read.
+// The gold pages that do exist are built by deploy.yml and checked by the gold guard's `deploy` check,
+// which reads the same kind of served build stamp.
+//
+// What puts a target back: a host that serves its own prices again rather than redirecting - a subdomain
+// with its own build workflow and its own build stamp in a meta tag. When that happens, add the host
+// here AND give freshness-guard.yml a schedule, because the workflow is workflow_dispatch-only while
+// this list is empty and a manual-only workflow is not a guard.
 export const TARGETS = [];
 
 // uaegold writes an ISO stamp (2026-12-20T12:48Z), saudigold a compact one (20261220T124742Z).

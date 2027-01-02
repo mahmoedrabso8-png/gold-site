@@ -15,7 +15,10 @@ name: Freshness guard
 # and the page would peak near an hour. Ten minutes holds the page near 30, which is the cadence the
 # build crons were declared to keep.
 
-# Off since 23 December 2026: both hosts redirect to www, so there is no build to watch. By hand only.
+# MANUAL ONLY WHILE TARGETS IS EMPTY, and that is not a broken schedule. Since 23 December 2026 both
+# standalone hosts 301 to www, so there is nothing to watch; freshness-guard.mjs carries the reason and
+# the condition that would repopulate its list. If a target is ever added there, give this file a cron in
+# the same commit: a guard on a manual trigger is a tool, not a guard.
 
 on:
   workflow_dispatch:
