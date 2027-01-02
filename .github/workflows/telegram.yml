@@ -112,16 +112,26 @@ jobs:
         run: |
           git config user.name "telegram-bot"
           git config user.email "actions@users.noreply.github.com"
-          # The check record is what the slot guard reads to tell a decline by design (closed day,
-          # deferred) from a lost card. Writing it without committing it leaves the guard exactly as
-          # blind as before (Main, 2 Jan 2027): run #311 wrote it in the runner and it never reached main.
-          git add data/telegram-price-state.json data/gold-last-check.json
+          # Commit the directory, not a list of files (Main, 2 Jan 2027). A named list silently drops
+          # the next file the code starts writing: the run stays green, the record exists in the runner,
+          # and it dies with the runner - which is what happened to the check record on run #311. If
+          # something in data/ must not be committed, exclude it here by name with its reason, so the
+          # failure mode is "someone has to add a name" rather than "nobody noticed".
+          git add data/
           if git diff --cached --quiet; then
             echo "no record change"
           else
             git commit -q -m "chore: telegram price post state [skip ci]"
             git pull --rebase --autostash -q origin main
             git push -q
+          fi
+          # A dirty tree after the commit means this run wrote something that will not survive it. That
+          # condition was invisible on 2 Jan, so it fails the run now, with the file names.
+          dirty=$(git status --porcelain)
+          if [ -n "$dirty" ]; then
+            echo "::error::this run wrote files that will not survive it:"
+            echo "$dirty"
+            exit 1
           fi
       # The guard that protects a slot has to run inside the workflow that posts it (Main, 28 Dec 2026).
       # guard.yml was built as a second dispatcher on a 15-minute cron and its cron has never fired in this
