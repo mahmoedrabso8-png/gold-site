@@ -1799,23 +1799,6 @@
   "message_id": 612
  },
  {
-  "id": "tip-2027-01-01-19",
-  "store": "tip",
-  "template": "T4",
-  "link": null,
-  "text": "💡 المصنعية\nاسأل عن المصنعية بند لوحده: لكل غرام ولا مبلغ مقطوع للقطعة؟ معرفة الفرق تخليك تقارن بين محلين على أساس واضح.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
-  "send_at": "2027-01-01T19:00:00+03:00",
-  "expire_at": "2027-01-02T23:59:00+03:00",
-  "status": "sent",
-  "produced_by": "ksa-deals-daily",
-  "text_sha256": "63327a2461001466",
-  "pinned_late": true,
-  "pinned_at": "2027-01-01T14:38:50.169Z",
-  "pinned_note": "Pinned after queueing, not at queue time (Main, 1 Jan 2027): the row was queued before the pin existed. The text is the approved tip as queued and has not been edited since.",
-  "sent_at": "2027-01-01T16:11:26.503Z",
-  "message_id": 615
- },
- {
   "id": "noon-deal-2027-01-01",
   "store": "noon",
   "template": "T6",
@@ -1846,6 +1829,23 @@
   "label": "وقت النشر: 5:07 م"
  },
  {
+  "id": "tip-2027-01-01-19",
+  "store": "tip",
+  "template": "T4",
+  "link": null,
+  "text": "💡 المصنعية\nاسأل عن المصنعية بند لوحده: لكل غرام ولا مبلغ مقطوع للقطعة؟ معرفة الفرق تخليك تقارن بين محلين على أساس واضح.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "send_at": "2027-01-01T19:00:00+03:00",
+  "expire_at": "2027-01-02T23:59:00+03:00",
+  "status": "sent",
+  "produced_by": "ksa-deals-daily",
+  "text_sha256": "63327a2461001466",
+  "pinned_late": true,
+  "pinned_at": "2027-01-01T14:38:50.169Z",
+  "pinned_note": "Pinned after queueing, not at queue time (Main, 1 Jan 2027): the row was queued before the pin existed. The text is the approved tip as queued and has not been edited since.",
+  "sent_at": "2027-01-01T16:11:26.503Z",
+  "message_id": 615
+ },
+ {
   "id": "price-2027-01-01",
   "store": "price",
   "template": "T5",
@@ -1859,5 +1859,29 @@
    "22": 395.18,
    "24": 431.11
   }
+ },
+ {
+  "id": "tip-2027-01-02-11",
+  "store": "tip",
+  "template": "T4",
+  "link": null,
+  "text": "💡 الاستبدال\nاعرف سياسة الاستبدال أو الاسترجاع قبل الشراء: المدة، وهل بتحتاج الفاتورة، وهل فيه خصم على القيمة عند الاستبدال.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "send_at": "2027-01-02T11:00:00+03:00",
+  "expire_at": "2027-01-03T23:59:00+03:00",
+  "status": "queued",
+  "produced_by": "ksa-deals-daily",
+  "text_sha256": "3befcab6811a7676"
+ },
+ {
+  "id": "tip-2027-01-02-19",
+  "store": "tip",
+  "template": "T4",
+  "link": null,
+  "text": "💡 التغليف\nلو هتشتري سبيكة، اطلب العلبة والشهادة معاها. بيسهلوا البيع بعدين وبيقللوا الأسئلة على القطعة.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
+  "send_at": "2027-01-02T19:00:00+03:00",
+  "expire_at": "2027-01-03T23:59:00+03:00",
+  "status": "queued",
+  "produced_by": "ksa-deals-daily",
+  "text_sha256": "c217b394005c0edb"
  }
 ]
