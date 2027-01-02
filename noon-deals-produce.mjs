@@ -120,7 +120,7 @@ for (const c of list) {
   const pct = Math.round((1 - c.price / c.strike) * 100);
   if (pct < MIN_PCT) { reasons.small_discount++; continue; }
   if (isRepeat(c)) { reasons.repeat++; continue; }
-  passed.push({ ...c, pct, validMs, fit: fitOf(c.name) });
+  passed.push({ ...c, listPrice: !!(c.listPrice || c.list_price), pct, validMs, fit: fitOf(c.name) });
 }
 
 if (!VERIFY && !passed.length) {
@@ -131,7 +131,10 @@ if (!VERIFY && !passed.length) {
 
 // Best genuine discount wins, weighted by what the item is. Ties go to the cheaper item, which is the
 // order the search pages listed after that.
-if (!VERIFY) passed.sort((a, b) => b.pct * b.fit.weight - a.pct * a.fit.weight || a.price - b.price);
+// Main, 2 Jan 2027: a candidate whose only "before" is a list price ranks below one where the price
+// actually fell, even at a smaller percentage. The reader who checks must not find that our figure was
+// arithmetic against a number nobody charges.
+if (!VERIFY) passed.sort((a, b) => (a.listPrice ? 1 : 0) - (b.listPrice ? 1 : 0) || b.pct * b.fit.weight - a.pct * a.fit.weight || a.price - b.price);
 const pick = VERIFY ? null : passed[0];
 
 // A price that ends in a zero still shows two decimals: "484.4 ر.س" reads as a typo to anyone
@@ -182,7 +185,16 @@ const buildCardText = (pick, pct, readMs) => {
   const lines = [];
   lines.push(`🟡 نون السعودية | ${cardName(pick.name)}`);
   const offersNote = pick.offersPrice > 0 && pick.offersPrice < pick.price ? ' (قبل عروض الخصم)' : '';
-  lines.push(`السعر على صفحة نون: ${money(pick.price)} ر.س${offersNote} بدل ${money(pick.strike)} ر.س — خصم ${pct}% (نسبة نون على الصفحة)`);
+  if (pick.listPrice) {
+    // Main, 2 Jan 2027: when the struck-through number is the maker's list price - the same number
+    // another marketplace or the vendor itself shows as a list price - the card names it as a list
+    // price and does not present the percentage as a saving. A reader who checks finds the same
+    // "before" everywhere, so calling it a price that fell would be arithmetic dressed as news.
+    lines.push(`السعر على صفحة نون: ${money(pick.price)} ر.س${offersNote}`);
+    lines.push(`سعر القائمة: ${money(pick.strike)} ر.س — خصم ${pct}% من القائمة، مش من آخر سعر بيع`);
+  } else {
+    lines.push(`السعر على صفحة نون: ${money(pick.price)} ر.س${offersNote} بدل ${money(pick.strike)} ر.س — خصم ${pct}% (نسبة نون على الصفحة)`);
+  }
   if (pick.lowest90) lines.push('📉 أقل سعر في 90 يوم (شارة نون على الصفحة)');
   if (pick.seller && !/^نون$|^noon$/i.test(String(pick.seller).trim())) {
     lines.push(`البائع: ${String(pick.seller).trim()} (بيع عبر نون، وليس نون نفسها)`);
@@ -305,6 +317,7 @@ const card = {
     availability: pick.avail || null,
     price_valid_until: pick.valid,
     lowest_90_days: !!pick.lowest90,
+    list_price: !!pick.listPrice,
     offers_price: pick.offersPrice > 0 ? pick.offersPrice : null,
     fit_kind: pick.fit.kind,
     fit_weight: pick.fit.weight,
