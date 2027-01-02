@@ -65,7 +65,11 @@ jobs:
         run: |
           git config user.name "dgjg-archive-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/dgjg-history.json
+          # data/dgjg-last.json is the reading the build falls back to when the live source fails, and
+          # it is written on every successful fetch. It was never staged, so it sat on main at 28 Dec
+          # while every newer reading died with the runner - the fallback was five days old and nothing
+          # said so (Main, 2 Jan 2027: a commit step that names files drops the next one anyone adds).
+          git add data/dgjg-history.json data/dgjg-last.json
           if git diff --cached --quiet; then echo "no new DGJG reading"; exit 0; fi
           cp data/dgjg-history.json /tmp/dgjg-ours.json
           git commit -q -m "chore: dgjg price archive [skip ci]"
@@ -98,7 +102,7 @@ jobs:
               # message about App permissions that named neither the file's origin nor this line (run
               # 53147585307). A mixed reset makes the commit's diff exactly the one data file.
               git reset -q FETCH_HEAD
-              git add data/dgjg-history.json
+              git add data/dgjg-history.json data/dgjg-last.json
               git commit -q -m "chore: dgjg price archive [skip ci]"
             fi
             # This step never pushes a workflow change. The token has contents: write but not
