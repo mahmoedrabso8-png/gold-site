@@ -30,3 +30,5 @@
 {"slot":"2027-01-02T16:17:00.000Z","kind":"jobs","workflow":"refresh","phase":"verdict","pass_at":"2027-01-02T17:14:51.118Z","verdict":"run-late","run":"#528","run_id":53327078255,"event":"workflow_dispatch","created_at":"2027-01-02T16:47:30Z","seconds_after_slot":1830}
 {"slot":"2027-01-02T17:17:00.000Z","kind":"jobs","workflow":"refresh","phase":"start","pass_at":"2027-01-02T18:11:42.770Z"}
 {"slot":"2027-01-02T17:17:00.000Z","kind":"jobs","workflow":"refresh","phase":"verdict","pass_at":"2027-01-02T18:15:06.676Z","verdict":"no-run-by-30min"}
+{"slot":"2027-01-02T18:17:00.000Z","kind":"jobs","workflow":"refresh","phase":"start","pass_at":"2027-01-02T19:45:37.028Z"}
+{"slot":"2027-01-02T18:17:00.000Z","kind":"jobs","workflow":"refresh","phase":"verdict","pass_at":"2027-01-02T19:45:48.433Z","verdict":"run-within-10min","run":"#529","run_id":53337654470,"event":"workflow_dispatch","created_at":"2027-01-02T18:14:58Z","seconds_after_slot":-122}
