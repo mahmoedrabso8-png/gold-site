@@ -28,6 +28,12 @@ const FILES = [
   "deals-guard.json",
   "slot-landing-times.md",
 ];
+// Records as well as instruments (Main, 2 Jan 2027): a GSC snapshot re-read tomorrow is not the same
+// record, because the report's window and data date move. Today's read is the only copy of today.
+const GLOBS = [/^gsc-.*\.(json|md)$/, /^.*report.*\.md$/, /^saudi-gold-pages-retired.*\.md$/, /^slot-landing-times\.md$/];
+for (const name of fs.readdirSync(STATE_DIR)) {
+  if (!FILES.includes(name) && GLOBS.some((re) => re.test(name))) FILES.push(name);
+}
 
 function git(args, opts = {}) {
   return execFileSync("git", args, { cwd: CLONE, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 120000, ...opts });

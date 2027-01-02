@@ -22,6 +22,11 @@ const lagMs = Number(arg('delay')) * 1000;
 const runCreated = arg('run-created');
 const cardAt = arg('card-at');
 const row = {
+  // Every row is identifiable and carries its provenance (state/README.md): a correction names the row it
+  // replaces, and a row reconstructed afterwards is marked rather than passed off as measured.
+  id: 't-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+  source: arg('source') || 'measured',
+  ...(arg('supersedes') ? { supersedes: arg('supersedes') } : {}),
   slot: arg('slot'),
   scheduled: arg('scheduled'),
   wake_arrival: new Date(scheduledMs + lagMs).toISOString(),
