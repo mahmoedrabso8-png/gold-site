@@ -6,7 +6,8 @@ import { workerPostedCard } from './ksa-card-worker-check.mjs';
 import { withPostTime, postLabel } from './ksa-deal-stamp.mjs';
 import { nothingDueReason } from './ksa-deals-reason.mjs';
 import { sendDue } from './ksa-deal-send.mjs';
-import { priceRow } from './ksa-price-row.mjs';
+import { priceRow, PRICE_SLOT } from './ksa-price-row.mjs';
+import { checkRecord } from './ksa-deals-check.mjs';
 const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
 // 30 Dec 2026: the channel is addressed by its numeric id. The username is gone on purpose: a rename
 // takes the old handle away from us and anyone can claim it, so a poster that still says '@uaejobsss'
@@ -21,7 +22,11 @@ const FILE='data/ksa-deals-queue.json';
 // decline and the card was never asked for again. The record is the difference between "looked and it
 // was not due yet" and "looked and posted": the guard reads `posted`, never the words.
 const CHECK=process.env.KSA_DEALS_CHECK||'data/ksa-deals-last-check.json'; // env override so a test run cannot leave a record in the repo
-function say(reason,posted){console.log(reason);try{fs.writeFileSync(CHECK,JSON.stringify({checked_at:new Date().toISOString(),due:(posted&&posted.id)||null,posted:posted||null,reason},null,1)+'\n');}catch(e){console.log('check record not written:',e.message);}}
+// Declines are kept for the rest of the run: the price card's refusal used to be printed and then
+// overwritten by this run's closing line, so a slot with no card read as a slot with nothing to post
+// (Main, 2 Jan 2027). The shape lives in ksa-deals-check.mjs so a test can hold it.
+const declines=[];
+function say(reason,posted){console.log(reason);try{fs.writeFileSync(CHECK,JSON.stringify(checkRecord({checkedAt:new Date().toISOString(),due:(posted&&posted.id)||null,posted:posted||null,declines,reason}),null,1)+'\n');}catch(e){console.log('check record not written:',e.message);}}
 const MIN_GAP_MIN=50, MAX_LATE_H=12, MAX_LATE_TIP_H=26;
 if(!TOKEN)throw new Error('bot token missing');
 const api=(m,b)=>telegramFetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());
@@ -85,7 +90,7 @@ if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)&&!workerHasCard){
     say('Posted price card '+j.result.message_id,{id:cardId,message_id:j.result.message_id});
     reportNotPosted();
     process.exit(process.exitCode||0);
-  }catch(e){say('Price card not posted: '+e.message);}
+  }catch(e){declines.push({slot:cardDay+'T'+PRICE_SLOT,reason:e.message});say('Price card not posted: '+e.message);}
 }
 // Anti-flood gap for store posts and tips. It runs AFTER the gold card block on purpose: the daily
 // card owns 13:00 Riyadh, so a post in the 50 minutes before it must never stop the card going out

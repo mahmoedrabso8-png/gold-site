@@ -33,6 +33,7 @@ jobs:
           node tests/guard-decision.mjs
           node tests/ksa-deals-reason.mjs
           node tests/ksa-price-row.mjs
+          node tests/ksa-deals-check.mjs
       - name: Test the guard alarms without acting
         run: |
           node scripts/test-quality-alarm.mjs
