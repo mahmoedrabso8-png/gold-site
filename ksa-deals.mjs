@@ -33,6 +33,28 @@ const mem=await api('getChatMember',{chat_id:CHAT,user_id:me.result.id});
 if(!mem.ok||mem.result.status!=='administrator'||mem.result.can_post_messages===false){say('Bot is not a channel admin with post rights yet, nothing sent.'+(mem.description?' '+mem.description:''));process.exit(0);}
 const q=JSON.parse(fs.readFileSync(FILE,'utf8'));
 const now=Date.now();
+
+// Main, 2 Jan 2027: a due row that is not queued is a card nobody is posting, and it used to be
+// skipped in silence - the run printed "nothing due" and the channel simply stayed quiet, so the only
+// way to find out was for a person to notice a missing card. Every due row that is neither queued nor
+// finished is now named with its status, and a status this poster does not recognise fails the run.
+// Reported AFTER the send, never before it: a row we do not understand must not hold back a card we do.
+const FINISHED=new Set(['sent','expired','missed','refused','dropped','canceled','skipped']);
+const KNOWN_STATUS=new Set(['queued','sent','expired','missed','refused','dropped','canceled','skipped']);
+const notPostedDue=()=>q.filter(p=>{
+  if(!p.text||!(p.link||p.template==='T4'))return false;
+  const at=Date.parse(p.send_at);
+  return Number.isFinite(at)&&at<=now&&p.status!=='queued'&&!FINISHED.has(p.status);
+});
+const reportNotPosted=()=>{
+  const rows=notPostedDue();
+  for(const p of rows)console.log('NOT POSTED '+p.id+': status '+JSON.stringify(p.status)+' at send_at '+p.send_at+' - due and not queued, so nothing was sent for it');
+  const unknown=rows.filter(p=>!KNOWN_STATUS.has(p.status));
+  if(unknown.length){
+    console.log('##[error] '+unknown.length+' due row(s) carry a status this poster does not know: '+unknown.map(p=>p.id+'='+JSON.stringify(p.status)).join(', ')+' - nothing was sent for them, and this run fails so the status gets looked at instead of passing as a quiet day');
+    process.exitCode=1;
+  }
+};
 // Daily Saudi price card at the 13:00 Riyadh slot. It replaces the tip that used to sit there.
 // The card is recorded in the same queue file so the workflow's existing commit step persists it,
 // and it is skipped if a number or the source time is missing rather than posting a wrong price.
@@ -58,7 +80,8 @@ if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)&&!workerHasCard){
     q.push({id:cardId,store:'price',template:'T5',status:'sent',sent_at:new Date().toISOString(),message_id:j.result.message_id,source_at:card.sourceAt,prices:card.prices});
     fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
     say('Posted price card '+j.result.message_id,{id:cardId,message_id:j.result.message_id});
-    process.exit(0);
+    reportNotPosted();
+    process.exit(process.exitCode||0);
   }catch(e){say('Price card not posted: '+e.message);}
 }
 // Anti-flood gap for store posts and tips. It runs AFTER the gold card block on purpose: the daily
@@ -134,4 +157,5 @@ if(due){
     say('Posted '+due.id+' message '+r.message_id,{id:due.id,message_id:r.message_id});
   }
 }else say(nothingDueReason(q,now));
+reportNotPosted();
 if(changed)fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
