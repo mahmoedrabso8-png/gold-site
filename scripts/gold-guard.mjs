@@ -540,6 +540,64 @@ async function dealsPosterState(gapMinutes) {
   return out;
 }
 
+// ---- deals slot ledger (Main, 2 Jan 2027) ---------------------------------
+// The backstop firing means the primary path missed, so the count of backstop dispatches is a defect
+// count, not a success count. It could not be read without remembering it, and a pass could not tell
+// "the on-slot wake never fired" from "it fired and the dispatch call failed". One line per deals slot,
+// written once, at the start of a pass and therefore BEFORE this pass can dispatch anything:
+//   guard-dispatched   a run exists and a guard dispatch is on record within 60s of its creation
+//   run-within-10min   the primary dispatched on time
+//   run-late           a run exists, but only this many seconds after the slot, and no guard record
+//   no-run-by-30min    nothing created the run; the primary did not dispatch
+// The ledger never decides anything. It is evidence, so the question has an answer next time.
+const LEDGER = process.env.SLOT_LEDGER || "/home/sandbox/.state/slot-ledger.jsonl";
+const BACKSTOP = process.env.BACKSTOP_LOG || "/home/sandbox/.state/backstop-dispatches.jsonl";
+const DEALS_SLOTS_UTC = [8, 10, 14, 16];
+
+function readJsonl(file) {
+  try {
+    if (!fs.existsSync(file)) return [];
+    return fs.readFileSync(file, "utf8").split("\n").filter((l) => l.trim()).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  } catch { return []; }
+}
+
+async function dealsRuns(n = 20) {
+  const { body } = await gh(`/repos/${GOLD}/actions/workflows/${WORKFLOWS.deals.id}/runs?per_page=${n}`);
+  return ((body && body.workflow_runs) || []);
+}
+
+function writeSlotLedger(runs, now = new Date()) {
+  const seen = new Set(readJsonl(LEDGER).map((r) => r.slot));
+  const backstops = readJsonl(BACKSTOP);
+  const rows = [];
+  for (const h of DEALS_SLOTS_UTC) {
+    const slot = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), h, 0, 0);
+    if (slot + 12 * 60000 > now.getTime()) continue;            // this pass runs ~12 min after a slot
+    const key = new Date(slot).toISOString();
+    if (seen.has(key)) continue;
+    const hit = runs
+      .map((r) => ({ r, t: Date.parse(r.created_at) }))
+      .filter(({ t }) => t >= slot && t <= slot + 30 * 60000)
+      .sort((a, b) => a.t - b.t)[0];
+    if (!hit) { rows.push({ slot: key, pass_at: now.toISOString(), verdict: "no-run-by-30min" }); continue; }
+    const guardHit = backstops.find((b) => Math.abs(Date.parse(b.backstop_at) - hit.t) <= 60000);
+    rows.push({
+      slot: key,
+      pass_at: now.toISOString(),
+      verdict: guardHit ? "guard-dispatched" : (hit.t - slot <= 10 * 60000 ? "run-within-10min" : "run-late"),
+      run: `#${hit.r.run_number}`,
+      run_id: hit.r.id,
+      event: hit.r.event,
+      created_at: hit.r.created_at,
+      seconds_after_slot: Math.round((hit.t - slot) / 1000),
+    });
+  }
+  if (rows.length) {
+    try { fs.appendFileSync(LEDGER, rows.map((r) => JSON.stringify(r)).join("\n") + "\n"); } catch (e) { console.log(`ATTENTION: slot-ledger-unwritable - ${e.message}`); }
+  }
+  return rows;
+}
+
 // ---- checks --------------------------------------------------------------
 
 async function main() {
@@ -588,6 +646,9 @@ async function main() {
     passNo = fs.readFileSync(LOG, "utf8").split("\n").filter((l) => l.includes('"kind":"pass"')).length + 1;
   } catch { passNo = 1; }
   const out = { at: new Date().toISOString(), cairo: cairo(), passNo, checks: [], actions: [] };
+
+  // Written before any dispatch in this pass, so a run this pass creates cannot be mistaken for the primary.
+  try { const ledger = writeSlotLedger(await dealsRuns()); if (ledger.length) out.slotLedger = ledger; } catch (e) { console.log(`ATTENTION: slot-ledger-failed - ${e.message}`); }
 
   // 0. Guard liveness. First check in the pass, on purpose: the freshness guard is the mechanism
   // that dispatches the two gold builds, so if it has stopped, every other line in this pass is
