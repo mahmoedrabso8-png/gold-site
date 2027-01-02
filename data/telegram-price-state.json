@@ -1010,7 +1010,7 @@
    "key": "2027-01-02:14:00",
    "day": "2027-01-02",
    "slot": "2027-01-02T14:00:00.000Z",
-   "at": "2027-01-02T14:12:57.671Z",
+   "at": "2027-01-02T16:42:37.941Z",
    "status": "skipped",
    "reason": "closed day: 2027-01-02:22:00 already posted (message 8097), one card per closed day"
   }
