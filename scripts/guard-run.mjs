@@ -45,4 +45,12 @@ if (r.signal) loud(`guard killed by ${r.signal} - ${target}: no pass completed`,
 if (r.status !== 0) {
   loud(`guard failed - ${target}: exit ${r.status}, so this pass produced no result`, r.status || 6);
 }
+// Every pass that wrote state commits it to the repo before it ends (Main, 2 Jan 2027: /home/sandbox
+// reverts to a snapshot, and a measurement that loses rows reports a smaller number as if it were the
+// whole). The sync is additive and never blocks the pass; a failure prints and still exits 0.
+try {
+  spawnSync(process.execPath, [path.join(here, "state-sync.mjs")], { stdio: "inherit" });
+} catch (e) {
+  console.log(`ATTENTION: state-sync-failed - ${e.message}`);
+}
 process.exit(0);
