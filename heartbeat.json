@@ -1,7 +1,7 @@
 {
- "last_pass": "2027-01-02T10:07:59.611Z",
+ "last_pass": "2027-01-02T10:08:05.619Z",
  "checks": [
-  "mobiles:dispatched",
+  "mobiles:skip-busy",
   "jobs:skip-fresh",
   "goldCard:skip-grace",
   "deals:skip-idle",
