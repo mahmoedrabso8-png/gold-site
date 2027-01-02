@@ -1,12 +1,14 @@
 {
- "last_pass": "2027-01-02T12:13:13.722Z",
+ "last_pass": "2027-01-02T12:15:16.420Z",
  "checks": [
+  "slotLedger:-",
   "mobiles:skip-fresh",
-  "jobs:dispatched",
+  "jobs:held",
   "goldCard:skip-closed-day",
   "deals:skip-idle",
   "ksaPrice:skip-posted",
-  "siteQuality:none"
+  "siteQuality:none",
+  "slotLedger:-"
  ],
  "note": "Written by the guard on every pass. A watchdog workflow reads last_pass and alarms when it stops moving. Do not edit."
 }
