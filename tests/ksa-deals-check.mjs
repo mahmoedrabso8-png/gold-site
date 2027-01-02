@@ -1,7 +1,7 @@
 // Main, 2 Jan 2027: a declined slot must not read as a served one. Nothing here reaches Telegram or
 // the queue; it is the shape of the record the poster writes.
 import assert from 'node:assert/strict';
-import { checkRecord } from '../ksa-deals-check.mjs';
+import { checkRecord, declineEscalation } from '../ksa-deals-check.mjs';
 
 const slot = '2027-01-03T13:00:00+03:00';
 const decline = { slot, reason: 'Saudi snapshot is dated 2027-01-02 (Riyadh), not today (2027-01-03)' };
@@ -28,3 +28,22 @@ const both = checkRecord({ checkedAt: '2027-01-03T10:00:10Z', declines: [decline
 assert.equal(both.declined.length, 2);
 
 console.log('ksa-deals-check: ok');
+
+// Main, 2 Jan 2027: one decline is a decision and stays green; three consecutive runs, or still
+// declining an hour after the slot, fails the run with the reason in the failing line.
+const at = Date.parse(slot);
+const one = [{ slot, reason: 'snapshot dated yesterday' }];
+assert.equal(declineEscalation({ declines: [], slot, now: at + 20 * 60000 }).red, false, 'no decline, nothing to escalate');
+const firstDecline = declineEscalation({ declines: one, slot, now: at + 20 * 60000 });
+assert.equal(firstDecline.red, false, 'one decline twenty minutes after its slot is a decision, not a failure');
+assert.match(firstDecline.why, /declined once/);
+assert.match(firstDecline.why, /snapshot dated yesterday/, 'the reason is carried in the report line');
+assert.equal(declineEscalation({ declines: one, slot, now: at + 61 * 60000 }).red, true, 'an hour past the slot is not transient any more');
+assert.match(declineEscalation({ declines: one, slot, now: at + 61 * 60000 }).why, /past its slot/);
+const three = [one[0], one[0], { slot, reason: 'still the same snapshot' }];
+const red = declineEscalation({ declines: three, slot, now: at + 5 * 60000 });
+assert.equal(red.red, true, 'three consecutive declines fail the run');
+assert.match(red.why, /declined 3 times/);
+assert.match(red.why, /still the same snapshot/, 'the newest reason is the one named');
+assert.equal(declineEscalation({ declines: three, slot: '2027-01-04T13:00:00+03:00', now: at + 5 * 60000 }).red, false, 'yesterday\'s declines do not follow the day');
+console.log('ksa-deals-check: escalation ok');

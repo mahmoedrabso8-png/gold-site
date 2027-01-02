@@ -16,3 +16,26 @@ export function checkRecord({ checkedAt, due = null, posted = null, declines = [
   rec.reason = reason;
   return rec;
 }
+
+// Main, 2 Jan 2027: "A decline is a decision, not a malfunction ... But a decline that repeats is not a
+// decision any more, it is the slot not being served while everything reports success."
+//
+// So one decline stays green and is reported as declined. The same slot declining on three consecutive
+// poster runs, or still declining an hour after its slot, fails the run with the reason in the failing
+// line, because at that point somebody should look instead of the day passing as a quiet one.
+export function declineEscalation({ declines = [], slot, now = Date.now(), maxRuns = 3, maxMinutes = 60 }) {
+  // Only this slot's declines count: a record carried over from another day must not escalate today.
+  const list = (Array.isArray(declines) ? declines : []).filter((d) => !d || !d.slot || d.slot === slot);
+  if (!list.length) return { red: false, why: '' };
+  const last = list[list.length - 1];
+  const reason = (last && last.reason) || '(no reason recorded)';
+  const slotT = Date.parse(slot);
+  const minutesLate = Number.isFinite(slotT) ? (now - slotT) / 60000 : 0;
+  if (list.length >= maxRuns) {
+    return { red: true, why: 'price slot ' + slot + ' declined ' + list.length + ' times, last reason: ' + reason };
+  }
+  if (minutesLate >= maxMinutes) {
+    return { red: true, why: 'price slot ' + slot + ' is ' + Math.round(minutesLate) + ' minutes past its slot and still declined, reason: ' + reason };
+  }
+  return { red: false, why: 'price slot ' + slot + ' declined once, reason: ' + reason };
+}

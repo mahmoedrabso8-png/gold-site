@@ -7,7 +7,7 @@ import { withPostTime, postLabel } from './ksa-deal-stamp.mjs';
 import { nothingDueReason } from './ksa-deals-reason.mjs';
 import { sendDue } from './ksa-deal-send.mjs';
 import { priceRow, PRICE_SLOT } from './ksa-price-row.mjs';
-import { checkRecord } from './ksa-deals-check.mjs';
+import { checkRecord, declineEscalation } from './ksa-deals-check.mjs';
 const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
 // 30 Dec 2026: the channel is addressed by its numeric id. The username is gone on purpose: a rename
 // takes the old handle away from us and anyone can claim it, so a poster that still says '@uaejobsss'
@@ -68,6 +68,11 @@ const riyadhDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh
 const riyadhHour=()=>Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',hour12:false}).format(new Date()));
 const CARD_START='2026-12-07'; // ON from 2026-12-07: ladder + XAU guard in ksa-price-card.mjs and tests/reconcile.mjs
 const cardDay=riyadhDay(), cardId='price-'+cardDay;
+// The previous record's declines for this same slot are the counter (Main, 2 Jan 2027): carried forward
+// here, cleared when the card posts, and aged out on their own because tomorrow's slot is a new key.
+const priceSlot=cardDay+'T'+PRICE_SLOT;
+try{const prev=JSON.parse(fs.readFileSync(CHECK,'utf8'));if(Array.isArray(prev.declined))for(const d of prev.declined)if(d&&d.slot===priceSlot)declines.push(d);}catch(e){}
+const escalateDeclines=()=>{const v=declineEscalation({declines,slot:priceSlot,now:Date.now()});if(v.red){console.log('##[error] '+v.why+' - the slot has no card and this run fails so it gets looked at instead of passing as a quiet day');process.exitCode=1;}return v;};
 const cardAlready=(q)=>q.some(x=>x.id===cardId);
 // The Cloudflare Worker posts the same card at 10:00Z. Ask it first, and only stand down on a
 // clear "posted today"; anything else (no URL configured, timeout, error, dry run) posts here.
@@ -87,6 +92,7 @@ if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)&&!workerHasCard){
     // is checkable off the queue like every other row (Main, 2 Jan 2027). Built in ksa-price-row.mjs.
     q.push(priceRow({day:cardDay,card,messageId:j.result.message_id,sentAt:new Date().toISOString()}));
     fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
+    declines.length=0;
     say('Posted price card '+j.result.message_id,{id:cardId,message_id:j.result.message_id});
     reportNotPosted();
     process.exit(process.exitCode||0);
@@ -98,7 +104,7 @@ if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)&&!workerHasCard){
 // still holds for everything else, and because the card is the newest send once it posts, it now
 // also buys the card 50 minutes of clear air after itself.
 const last=Math.max(0,...q.filter(p=>p.sent_at).map(p=>Date.parse(p.sent_at)));
-if(last&&(now-last)/60000<MIN_GAP_MIN){say('Posted less than '+MIN_GAP_MIN+' minutes ago, skipping.');process.exit(0);}
+if(last&&(now-last)/60000<MIN_GAP_MIN){say('Posted less than '+MIN_GAP_MIN+' minutes ago, skipping.');escalateDeclines();process.exit(process.exitCode||0);}
 let changed=false;
 for(const p of q){
   if(p.status!=='queued')continue;
@@ -154,3 +160,5 @@ if(due){
 }else say(nothingDueReason(q,now));
 reportNotPosted();
 if(changed)fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
+// Post first, report after, red run for the human: this is the last thing the run does.
+escalateDeclines();
