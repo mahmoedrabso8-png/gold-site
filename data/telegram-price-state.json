@@ -1,20 +1,6 @@
 {
  "posts": [
   {
-   "key": "2026-12-13:16:03",
-   "day": "2026-12-13",
-   "slot": "2026-12-13T16:03:00.000Z",
-   "at": "2026-12-13T16:37:35.000Z",
-   "message_id": 7941,
-   "label": "وقت النشر: 7:37 م",
-   "quote_at": "2026-12-11T22:00:00.079Z",
-   "quote_label": "آخر إغلاق · السوق العالمي مغلق في عطلة الأسبوع",
-   "visibility": {
-    "status": "confirmed",
-    "checked_at": "2026-12-13T16:37:35.933Z"
-   }
-  },
-  {
    "key": "2026-12-14:04:03",
    "day": "2026-12-14",
    "slot": "2026-12-14T04:03:00.000Z",
@@ -1017,6 +1003,14 @@
    "day": "2027-01-02",
    "slot": "2027-01-02T10:00:00.000Z",
    "at": "2027-01-02T10:14:18.522Z",
+   "status": "skipped",
+   "reason": "closed day: 2027-01-02:22:00 already posted (message 8097), one card per closed day"
+  },
+  {
+   "key": "2027-01-02:14:00",
+   "day": "2027-01-02",
+   "slot": "2027-01-02T14:00:00.000Z",
+   "at": "2027-01-02T14:12:57.671Z",
    "status": "skipped",
    "reason": "closed day: 2027-01-02:22:00 already posted (message 8097), one card per closed day"
   }
