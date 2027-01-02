@@ -1006,6 +1006,26 @@ for (const r of (GOLD_ONLY ? [] : REPOS)) {
       out.push(rec);
       continue;
     }
+    // Main, 2 Jan 2027 17:23: a dispatch at an input that has already failed can only produce the same
+    // failure. On 1 Jan this pass dispatched #506 and then #507 eight minutes later against the same
+    // 08:26Z served stamp, and both runs failed: two runs spent to learn one thing, and the second told
+    // nobody anything. If a run created after the served stamp failed, report it and dispatch nothing for
+    // this input until the input changes (a new served stamp clears it, so a fix still gets its dispatch).
+    {
+      const stampMs = Date.parse(rec.served);
+      const failedForInput = (runs.body?.workflow_runs || []).filter(
+        (x) => Number.isFinite(stampMs) && new Date(x.created_at).getTime() > stampMs && x.conclusion === "failure"
+      );
+      if (failedForInput.length) {
+        const f = failedForInput[0];
+        rec.action = "input-failed";
+        rec.failedRun = `#${f.run_number} ${f.event} created ${f.created_at}`;
+        rec.note = `a run against this same input (served stamp ${rec.served}) failed, so this pass reports it and dispatches nothing; the next new served stamp clears it`;
+        logRow({ ts: new Date().toISOString(), repo: r.key, action: "input-failed", run: rec.failedRun, stamp: rec.served });
+        out.push(rec);
+        continue;
+      }
+    }
     // Main, 1 Jan 2027 20:39: a run that started inside the last 20 minutes has not had time to reach
     // the served stamp - a refresh lands 10-15 minutes after its fire. The live check above covers only
     // a run still running; this covers the one that just finished and has not been served yet. Without
