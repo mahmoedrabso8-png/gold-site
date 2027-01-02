@@ -9,3 +9,4 @@
 {"at":"2027-01-02T16:05:31Z","wake":"ksa-card-tip-onslot","slot":"2027-01-02T16:00:00Z","dispatch":"none - report only, the keeper owns dispatch","result":"n/a - no call made","source":"reconstructed 2027-01-02 from the day's reports"}
 {"at":"2027-01-02T16:35:00Z","wake":"ksa-card-tip-onslot","slot":"2027-01-02T16:00:00Z","dispatch":"none - report only, the keeper owns dispatch","result":"n/a - no call made","source":"reconstructed 2027-01-02 from the day's reports"}
 {"at":"2027-01-02T16:45:28.070Z","wake":"wake-log-selftest","slot":"2027-01-02T16:45:00Z","dispatch":"none - self test of the durable append","result":"appended and committed","source":"selftest"}
+{"at":"2027-01-02T18:27:21.854Z","wake":"uae-gold-card-onslot","slot":"2027-01-02T18:00:00Z","dispatch":"none - report only, the keeper owns dispatch","result":"n/a - no call made","source":"live"}
