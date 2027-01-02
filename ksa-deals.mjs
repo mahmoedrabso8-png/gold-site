@@ -6,6 +6,7 @@ import { workerPostedCard } from './ksa-card-worker-check.mjs';
 import { withPostTime, postLabel } from './ksa-deal-stamp.mjs';
 import { nothingDueReason } from './ksa-deals-reason.mjs';
 import { sendDue } from './ksa-deal-send.mjs';
+import { priceRow } from './ksa-price-row.mjs';
 const TOKEN=process.env.KSA_DEALS_BOT_TOKEN||process.env.TELEGRAM_BOT_TOKEN;
 // 30 Dec 2026: the channel is addressed by its numeric id. The username is gone on purpose: a rename
 // takes the old handle away from us and anyone can claim it, so a poster that still says '@uaejobsss'
@@ -77,7 +78,9 @@ if(cardDay>=CARD_START&&riyadhHour()>=13&&!cardAlready(q)&&!workerHasCard){
     const card=await buildCard();
     const j=await api('sendMessage',{chat_id:CHAT,text:card.text,disable_web_page_preview:true});
     if(!j.ok)throw new Error('Telegram error: '+j.description);
-    q.push({id:cardId,store:'price',template:'T5',status:'sent',sent_at:new Date().toISOString(),message_id:j.result.message_id,source_at:card.sourceAt,prices:card.prices});
+    // The row carries the slot it was due for and the hash of the words that posted, so the price card
+    // is checkable off the queue like every other row (Main, 2 Jan 2027). Built in ksa-price-row.mjs.
+    q.push(priceRow({day:cardDay,card,messageId:j.result.message_id,sentAt:new Date().toISOString()}));
     fs.writeFileSync(FILE,JSON.stringify(q,null,1)+'\n');
     say('Posted price card '+j.result.message_id,{id:cardId,message_id:j.result.message_id});
     reportNotPosted();

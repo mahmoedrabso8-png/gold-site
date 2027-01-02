@@ -32,6 +32,7 @@ jobs:
           node tests/ksa-deal-post-time.mjs
           node tests/guard-decision.mjs
           node tests/ksa-deals-reason.mjs
+          node tests/ksa-price-row.mjs
       - name: Test the guard alarms without acting
         run: |
           node scripts/test-quality-alarm.mjs
