@@ -1,0 +1,7 @@
+{
+  "_note": "Findings that existed when the lint gate went in (2 Jan 2027), by count, with the owner in the key. They are printed on every run and never hidden; a new occurrence of the same message in the same file fails the run. telegram.mjs, uaegold.mjs and ksa-deals-build-queue.mjs belong to growth, which fixes them; the keeper does not edit its files",
+  "telegram.mjs|no-undef|'chat' is not defined": 1,
+  "telegram.mjs|no-unused-vars|'mins' is assigned a value but never used. Allowed unused vars must match /^_/u": 1,
+  "uaegold.mjs|no-unused-vars|'prev21' is assigned a value but never used. Allowed unused vars must match /^_/u": 1,
+  "ksa-deals-build-queue.mjs|no-unused-vars|'t2' is assigned a value but never used. Allowed unused vars must match /^_/u": 1
+}

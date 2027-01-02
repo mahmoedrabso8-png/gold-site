@@ -79,7 +79,6 @@ async function goldChannel(nowMs) {
   const missing = [];
   const found = [];
   for (const slot of GOLD_SLOTS) {
-    const [h, m] = slot.split(':').map(Number);
     const slotAt = new Date(`${today}T${slot}:00.000Z`);
     // Only judge slots the preview can still see: an early slot that scrolled off is not a miss.
     if (slotAt.getTime() < oldest.getTime() - 15 * 60000) continue;

@@ -337,7 +337,7 @@ async function dispatch(key, reason, state, sinceWhen, markerTTLmin = null, stal
   const busy = await inflight(wf.id, wf.repo || REPO);
   if (busy) return { workflow: key, action: "skip-busy", run: `#${busy.run_number} ${busy.status}`, reason };
   if (DRY) return { workflow: key, action: "would-dispatch", reason };
-  const { status, body } = await gh(`/repos/${wf.repo || REPO}/actions/workflows/${wf.id}/dispatches`, {
+  const { status } = await gh(`/repos/${wf.repo || REPO}/actions/workflows/${wf.id}/dispatches`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ ref: "main" }),
@@ -397,14 +397,6 @@ async function readBuildStamp() {
 // exact failure of reading a remembered value instead of a live one. It now reads origin/main first,
 // with a cache-buster, and falls back to the checkout only when the fetch fails. The source is kept on
 // the object so a pass can say which one it read.
-async function stateFile(name) {
-  const url = `https://raw.githubusercontent.com/mahmoedrabso8-png/gold-site/main/data/${name}?t=${Date.now()}`;
-  try {
-    const res = await fetch(url, { headers: { "user-agent": UA_BROWSER, "cache-control": "no-cache" } });
-    if (res.ok) { const j = await res.json(); j.__source = "origin/main"; return j; }
-  } catch {}
-  try { const j = JSON.parse(fs.readFileSync(path.join("/home/sandbox/gold-site/data", name), "utf8")); j.__source = "local-checkout"; return j; } catch { return null; }
-}
 
 // ---- world-index mode ----------------------------------------------------
 // Run from the daily wake only. Dispatches the approved daily indexer when it has not run in 24h,
@@ -883,44 +875,12 @@ async function main() {
 // Same check for the mobiles digest (Main, 26 Dec 12:45): mobiles-digest.mjs formats the post from
 // https://mobiles.maelumatii.com/drops.json, so compare that feed's updatedAt with the last commit that
 // touched mobiles-digest.mjs. Unreadable holds; a feed older than the code holds, with both timestamps.
-async function mobilesBuildVsCode() {
-  try {
-    const [c, feed] = await Promise.all([
-      ghRead("/repos/mahmoedrabso8-png/gold-site/commits?path=mobiles-digest.mjs&per_page=1"),
-      fetch("https://mobiles.maelumatii.com/drops.json", { headers: { "cache-control": "no-cache" } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    ]);
-    const commit = Array.isArray(c.body) ? c.body[0] : null;
-    const codeAt = commit && commit.commit && (commit.commit.committer || commit.commit.author) && (commit.commit.committer || commit.commit.author).date;
-    const builtAt = feed && (feed.updatedAt || feed.generated_at);
-    if (!codeAt) return { ok: false, error: `mobiles-digest.mjs commit unreadable (HTTP ${c.status})` };
-    if (!builtAt) return { ok: false, error: "drops.json has no updatedAt" };
-    return { ok: true, codeAt, builtAt, stale: Date.parse(builtAt) < Date.parse(codeAt) };
-  } catch (e) {
-    return { ok: false, error: String((e && e.message) || e) };
-  }
-}
 
 // The digest the poster would send, against the code that writes it. Main, 26 Dec 12:44: never decide
 // "no digest" on a build older than the code. On 26 Dec the pass dispatched jobsDigest at 10:42:24Z
 // against a digest.json built at 10:06:24Z, two minutes before the digest.mjs fix landed at 10:08Z, so
 // the post went out with the old picker and no source count. If the served build predates the last
 // commit that touched digest.mjs, hold and say so - do not dispatch.
-async function digestBuildVsCode() {
-  try {
-    const [c, dres] = await Promise.all([
-      ghRead("/repos/mahmoedrabso8-png/gulf-jobs/commits?path=digest.mjs&per_page=1"),
-      fetch("https://jobs.maelumatii.com/digest.json", { headers: { "cache-control": "no-cache" } }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    ]);
-    const commit = Array.isArray(c.body) ? c.body[0] : null;
-    const codeAt = commit && commit.commit && (commit.commit.committer || commit.commit.author) && (commit.commit.committer || commit.commit.author).date;
-    const builtAt = dres && dres.generated_at;
-    if (!codeAt) return { ok: false, error: `digest.mjs commit unreadable (HTTP ${c.status})` };
-    if (!builtAt) return { ok: false, error: "digest.json has no generated_at" };
-    return { ok: true, codeAt, builtAt, stale: Date.parse(builtAt) < Date.parse(codeAt) };
-  } catch (e) {
-    return { ok: false, error: String((e && e.message) || e) };
-  }
-}
 
   // 6. Jobs digest — RULE REMOVED 27 Dec 2026 (Main, 10:40).
   // jobs-digest.yml's posting step is commented out on origin by the owner's decision, and a dispatch

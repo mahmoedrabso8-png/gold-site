@@ -1,0 +1,25 @@
+name: Lint
+# The gate Main asked for on 2 Jan 2027, after 1dfa095 shipped a poster that used `declines` without
+# declaring it: node --check passed (it is a syntax check), the site build never parses that file, and no
+# test reached its top level, so the next run would have posted a card and then died. This runs on every
+# push and every pull request, and it fails on anything new - the four findings that already existed are
+# listed by count in lint-baseline.json with the file that owns each one.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the linter
+        run: npm i --no-audit --no-fund eslint@9
+      - name: Lint
+        run: node scripts/lint.mjs

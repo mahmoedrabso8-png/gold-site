@@ -19,7 +19,8 @@ function legacyStep(state, refused) {
   return { action: "none", blockedSince: null, lastAlarmedAt: null };
 }
 
-const step = legacy ? legacyStep : authAlarmStep;
+// (no selection variable: the loop below picks the step inline for each call, and a `step` bound here
+// was dead - it was left behind by a refactor and lint found it.)
 let state = { blockedSince: null, lastAlarmedAt: null };
 const seq = [];
 const push = (label, now, refused) => {

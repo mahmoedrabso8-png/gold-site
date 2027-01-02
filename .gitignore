@@ -2,3 +2,4 @@ dist/
 dist-uaegold/
 dist-saudigold/
 .state/
+node_modules/
