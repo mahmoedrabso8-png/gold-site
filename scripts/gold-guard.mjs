@@ -591,7 +591,11 @@ async function main() {
   const out = { at: new Date().toISOString(), cairo: cairo(), passNo, checks: [], actions: [] };
 
   // Written before any dispatch in this pass, so a run this pass creates cannot be mistaken for the primary.
-  try { const ledger = writeSlotLedger(await dealsRuns()); if (ledger.length) out.slotLedger = ledger; } catch (e) { console.log(`ATTENTION: slot-ledger-failed - ${e.message}`); }
+  try {
+    const lr = await gh(`/repos/${GOLD}/actions/workflows/${WORKFLOWS.deals.id}/runs?per_page=20`);
+    const ledger = writeSlotLedger((lr.body && lr.body.workflow_runs) || []);
+    if (ledger.length) out.slotLedger = ledger;
+  } catch (e) { console.log(`ATTENTION: slot-ledger-failed - ${e.message}`); }
 
   // 0. Guard liveness. First check in the pass, on purpose: the freshness guard is the mechanism
   // that dispatches the two gold builds, so if it has stopped, every other line in this pass is
