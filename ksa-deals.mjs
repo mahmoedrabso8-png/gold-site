@@ -77,6 +77,25 @@ for(const p of q){
   const lateH=p.template==='T4'?MAX_LATE_TIP_H:MAX_LATE_H;
   if(now-Date.parse(p.send_at)>lateH*3600e3){p.status='missed';changed=true;console.log('Missed',p.id);continue;}
 }
+// Main, 2 Jan 2027: a due row that is not queued is a card nobody is posting, and it used to be
+// skipped in silence - the run printed "nothing due" and the channel simply stayed quiet, so the only
+// way to find out was for a person to notice the channel was missing a card. Every due row that is
+// neither queued nor already finished now says so with its status, and a status this poster does not
+// recognise fails the run, because "nothing to post" and "something to post that I am not posting"
+// must not look the same from outside.
+const FINISHED=new Set(['sent','expired','missed','refused','dropped','canceled','skipped']);
+const KNOWN_STATUS=new Set(['queued','sent','expired','missed','refused','dropped','canceled','skipped']);
+const notPosted=q.filter(p=>{
+  if(!p.text||!(p.link||p.template==='T4'))return false;
+  const at=Date.parse(p.send_at);
+  return Number.isFinite(at)&&at<=now&&p.status!=='queued'&&!FINISHED.has(p.status);
+});
+for(const p of notPosted)console.log('NOT POSTED '+p.id+': status '+JSON.stringify(p.status)+' at send_at '+p.send_at+' - due and not queued, so nothing was sent for it');
+const unknownStatus=notPosted.filter(p=>!KNOWN_STATUS.has(p.status));
+if(unknownStatus.length){
+  console.log('##[error] '+unknownStatus.length+' due row(s) carry a status this poster does not know: '+unknownStatus.map(p=>p.id+'='+JSON.stringify(p.status)).join(', ')+' - nothing was sent for them, and this run fails so the status gets looked at instead of passing as a quiet day');
+  process.exitCode=1;
+}
 const due=q.filter(p=>p.status==='queued'&&p.text&&(p.link||p.template==='T4')&&Date.parse(p.send_at)<=now).sort((a,b)=>Date.parse(a.send_at)-Date.parse(b.send_at))[0];
 // Affiliate: Amazon.sa links get the Associates tag plus a disclosure line. Other stores stay plain until real affiliate links exist.
 const AZ_TAG=process.env.AMAZON_SA_TAG||'zezo0b8-21';

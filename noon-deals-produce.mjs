@@ -59,7 +59,12 @@ const VERIFY = arg('verify', '');
 const SEND_AT_NOW = argv.includes('--send-at-now');
 const CAND = arg('candidates', '/tmp/noon-candidates.json');
 const SLOT = arg('slot', '17:00');
-const STATUS = arg('status', 'draft');
+// Main, 2 Jan 2027: an approved card is written queued, in the same call that produces it. Setting the
+// status by hand between producing and posting is the step where a card goes missing, and the person
+// setting it is a wake at four in the afternoon. The default stays draft: a producer run that has not
+// been approved must never queue anything.
+const APPROVED = argv.includes('--approved');
+const STATUS = arg('status', APPROVED ? 'queued' : 'draft');
 const MIN_PCT = Number(arg('min-pct', '10'));   // below this a "discount" is noise, not a deal
 // Candidate floor, set by Main on 23 December 2026 after a 14-riyal water pump at 71% outranked a
 // 1,099-riyal tablet at 45%: a big percentage off a trivial item is not a deal, whatever the number
