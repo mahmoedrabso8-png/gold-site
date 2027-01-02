@@ -100,7 +100,8 @@ export function ledgerFinish(runs, now = new Date()) {
       out.push({ slot: s.key, kind: s.kind, workflow: s.workflow, phase: "verdict", pass_at: now.toISOString(), verdict: s.kind === "price" ? "price-no-run-by-30min" : "no-run-by-30min" });
       continue;
     }
-    const guardHit = backstops.find((b) => String(b.target) === s.workflow.replace("ksa-deals", "deals") && Math.abs(Date.parse(b.backstop_at) - hit.t) <= 60000);
+    const backstopTarget = s.workflow === "ksa-deals" ? "deals" : "jobs";
+    const guardHit = backstops.find((b) => String(b.target) === backstopTarget && Math.abs(Date.parse(b.backstop_at) - hit.t) <= 60000);
     out.push({
       slot: s.key,
       kind: s.kind,
