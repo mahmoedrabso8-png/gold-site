@@ -1,4 +1,3 @@
 {
-  "_note": "Findings that existed when the lint gate went in (2 Jan 2027), by count, with the owner in the key. They are printed on every run and never hidden; a new occurrence of the same message in the same file fails the run. All four were fixed on 2 Jan 2027: the undeclared `chat` in telegram.mjs (the recovery path when a send returns no message id), and the unused `mins`, `prev21` and `t2`. The list is empty on purpose - an entry that never shrinks is a list of things nobody fixed.",
-  "scripts/lint-canary-tmp.mjs|no-unused-vars|'canary' is assigned a value but never used. Allowed unused vars must match /^_/u": 1
+  "_note": "Findings that existed when the lint gate went in (2 Jan 2027), by count, with the owner in the key. They are printed on every run and never hidden; a new occurrence of the same message in the same file fails the run. All four were fixed on 2 Jan 2027: the undeclared `chat` in telegram.mjs (the recovery path when a send returns no message id), and the unused `mins`, `prev21` and `t2`. The list is empty on purpose - an entry that never shrinks is a list of things nobody fixed."
 }
