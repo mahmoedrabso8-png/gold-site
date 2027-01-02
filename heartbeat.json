@@ -1,11 +1,11 @@
 {
- "last_pass": "2027-01-02T16:07:49.780Z",
+ "last_pass": "2027-01-02T16:15:51.813Z",
  "checks": [
   "slotLedger:-",
-  "mobiles:skip-fresh",
+  "mobiles:dispatched",
   "jobs:skip-fresh",
   "goldCard:skip-closed-day",
-  "deals:dispatched",
+  "deals:skip-idle",
   "ksaPrice:skip-posted",
   "siteQuality:none",
   "slotLedger:-"
