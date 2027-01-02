@@ -9,7 +9,7 @@ import { telegramFetch } from './telegram-send.mjs';
 import fs from 'node:fs';
 import { fetchXAU } from './price-source.mjs';
 import { epoch, marketClosed, priceState, PRICE_WINDOWS, closedDayCard } from './price-state.mjs';
-import { recentGoldCard, confirmGoldVisibility } from './telegram-channel.mjs';
+import { recentGoldCard, confirmGoldVisibility, CHANNEL_HANDLE } from './telegram-channel.mjs';
 import { tag } from './utm.mjs';
 import { UAE_ZONE } from './card-zone.mjs';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -65,7 +65,6 @@ const SLOTS = ['02:00', '06:00', '10:00', '14:00', '18:00', '22:00'];
 const SLOT_LEAD_MIN = 12;
 function dueSlot(now) {
   const y = now.getUTCFullYear(), m = now.getUTCMonth(), d = now.getUTCDate();
-  const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
   const lead = now.getTime() + SLOT_LEAD_MIN * 60000;
   let picked = null;
   for (const slot of SLOTS) {
@@ -370,7 +369,10 @@ async function main() {
   if (!messageId) {
     let recovered = null;
     try {
-      const pc = await recentGoldCard({ chat, now: Date.now(), cutoff: +slot.at });
+      // The verified public handle, not a bare `chat`: this block runs outside the scope where the
+      // destination was checked, so `chat` there was an undeclared reference waiting for the one day the
+      // send came back without a message id (Main, 2 Jan 2027).
+      const pc = await recentGoldCard({ chat: CHANNEL_HANDLE, now: Date.now(), cutoff: +slot.at });
       if (pc && pc.id) recovered = pc.id;
     } catch {}
     entry.message_id = recovered;

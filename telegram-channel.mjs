@@ -1,5 +1,8 @@
 // The public preview is the independent delivery record. The Bot API does not provide channel history.
 const CHANNEL = 'emaratijob';
+// The handle every channel read is verified against. Exported so the poster's recovery path asks the same
+// channel the checker requires instead of guessing a string (Main, 2 Jan 2027: `chat` was undeclared there).
+export const CHANNEL_HANDLE = '@' + CHANNEL;
 const PREVIEW = `https://t.me/s/${CHANNEL}`;
 const MARKER = /\bdata-post="([\w]+)\/(\d+)"/g;
 const plain = html => html.replace(/<br\s*\/?\s*>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();

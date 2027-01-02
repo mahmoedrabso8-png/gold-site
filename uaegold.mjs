@@ -79,7 +79,6 @@ const daily = upsertToday(readDaily(), today, raw[24]);
 const prev = [...daily.days].reverse().find((r) => r.day < today);
 const prev24 = prev ? prev.g24 : null;
 const chg = prev24 ? ((raw[24] - prev24) / prev24) * 100 : null;
-const prev21 = prev24 ? (prev24 * 21) / 24 : null;
 
 // Sanity: retail 24K must sit above raw 24K and inside the expected band.
 const gap24 = ((karats[24] - raw[24]) / raw[24]) * 100;

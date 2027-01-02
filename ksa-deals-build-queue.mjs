@@ -4,7 +4,6 @@ const NOTE='ℹ️ الأسعار والعروض بتتغير، تأكد من ص
 const L={amazon:'https://www.amazon.sa/whitefriday',noon:'https://www.noon.com/saudi-ar/yellow-friday-sale-offers/',trendyol:'https://www.trendyol.sa/'};
 const E={amazon:'🟠',noon:'🟡',trendyol:'🟣'};
 const t1=(s,name,camp,dates,claim,link)=>`🛍️ ${E[s]} ${name}: ${camp}\n📅 ${dates}\n🔥 ${claim}\n🔗 ${link}\n${NOTE}`;
-const t2=(s,name,cat,camp,link)=>`${E[s]} ${name} | ${cat} في ${camp}\nشوف عروض ${cat} اللي في الحملة 👇\n🔗 ${link}\n${NOTE}`;
 const t3=(s,name,camp,link)=>`⏰ آخر يوم! ${camp} في ${name} بتنتهي اليوم 30 نوفمبر\n🔗 ${link}`;
 const END='2026-11-30T23:59:00+03:00';
 const q=[];
