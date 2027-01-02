@@ -1044,7 +1044,8 @@ saveState(state);
   // Ledger phase two: the verdicts this pass earned, after every check has run.
   try {
     const lr = await gh(`/repos/${GOLD}/actions/workflows/${WORKFLOWS.deals.id}/runs?per_page=20`);
-    const judged = ledgerFinish((lr.body && lr.body.workflow_runs) || []);
+    const jr = await gh(`/repos/mahmoedrabso8-png/gulf-jobs/actions/workflows/refresh.yml/runs?per_page=20`);
+    const judged = ledgerFinish({ "ksa-deals": (lr.body && lr.body.workflow_runs) || [], refresh: (jr.body && jr.body.workflow_runs) || [] });
     if (judged.length) out.slotLedgerVerdicts = judged;
   } catch (e) { console.log(`ATTENTION: slot-ledger-verdict-failed - ${e.message}`); }
 

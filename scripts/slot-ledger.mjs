@@ -31,6 +31,11 @@ const LEDGER = process.env.SLOT_LEDGER || "/home/sandbox/.state/slot-ledger.json
 const BACKSTOP = process.env.BACKSTOP_LOG || "/home/sandbox/.state/backstop-dispatches.jsonl";
 export const DEALS_SLOTS_UTC = [8, 10, 14, 16];
 const isPriceSlot = (h) => h === 10;
+// The jobs digest (Main, 2 Jan 14:13): its own cron is hourly at :17 and fires about three times a day, so
+// the guard's refresh is the refresh mechanism there too. Same question as the cards, so the same ledger:
+// one line per hourly slot, so "cron served it" and "the guard served it" are counted rather than assumed.
+const JOBS_MINUTE = 17;
+const JOBS_LOOKBACK_H = 6;
 
 function readJsonl(file) {
   try {
@@ -52,7 +57,15 @@ function slotsFor(now) {
   for (const h of DEALS_SLOTS_UTC) {
     const slot = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), h, 0, 0);
     if (slot + 12 * 60000 > now.getTime()) continue;   // a pass runs about 12 minutes after a slot
-    out.push({ h, slot, key: new Date(slot).toISOString(), kind: isPriceSlot(h) ? "price" : "tip" });
+    out.push({ slot, key: new Date(slot).toISOString(), kind: isPriceSlot(h) ? "price" : "tip", workflow: "ksa-deals", from: slot - 60000, to: slot + 30 * 60000 });
+  }
+  for (let i = 1; i <= JOBS_LOOKBACK_H; i++) {
+    const d = new Date(now.getTime() - i * 3600e3);
+    const slot = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), JOBS_MINUTE, 0);
+    if (slot + 12 * 60000 > now.getTime()) continue;
+    // A jobs slot is an hour, not an instant: the hourly cron may fire a minute early, and a refresh that
+    // lands anywhere in the hour still serves that hour's readers. Anything later belongs to the next hour.
+    out.push({ slot, key: new Date(slot).toISOString(), kind: "jobs", workflow: "refresh", from: slot - 5 * 60000, to: slot + 55 * 60000 });
   }
   return out;
 }
@@ -64,12 +77,14 @@ export function ledgerStart(now = new Date()) {
   const out = [];
   for (const s of slotsFor(now)) {
     if (started.has(s.key) || judged.has(s.key)) continue;
-    out.push({ slot: s.key, kind: s.kind, phase: "start", pass_at: now.toISOString() });
+    out.push({ slot: s.key, kind: s.kind, workflow: s.workflow, phase: "start", pass_at: now.toISOString() });
   }
   return append(out);
 }
 
 export function ledgerFinish(runs, now = new Date()) {
+  // runs may be a plain array (deals only, the older call shape) or { deals, jobs }.
+  const byWorkflow = Array.isArray(runs) ? { "ksa-deals": runs, refresh: [] } : (runs || {});
   const rows = readJsonl(LEDGER);
   const judged = new Set(rows.filter((r) => r.phase !== "start").map((r) => r.slot));
   const started = new Set(rows.filter((r) => r.phase === "start").map((r) => r.slot));
@@ -77,18 +92,19 @@ export function ledgerFinish(runs, now = new Date()) {
   const out = [];
   for (const s of slotsFor(now)) {
     if (judged.has(s.key) || !started.has(s.key)) continue;
-    const hit = (runs || [])
+    const hit = (byWorkflow[s.workflow] || [])
       .map((r) => ({ r, t: Date.parse(r.created_at) }))
-      .filter(({ t }) => t >= s.slot && t <= s.slot + 30 * 60000)
+      .filter(({ t }) => t >= s.from && t <= s.to)
       .sort((a, b) => a.t - b.t)[0];
     if (!hit) {
-      out.push({ slot: s.key, kind: s.kind, phase: "verdict", pass_at: now.toISOString(), verdict: s.kind === "price" ? "price-no-run-by-30min" : "no-run-by-30min" });
+      out.push({ slot: s.key, kind: s.kind, workflow: s.workflow, phase: "verdict", pass_at: now.toISOString(), verdict: s.kind === "price" ? "price-no-run-by-30min" : "no-run-by-30min" });
       continue;
     }
-    const guardHit = backstops.find((b) => Math.abs(Date.parse(b.backstop_at) - hit.t) <= 60000);
+    const guardHit = backstops.find((b) => String(b.target) === s.workflow.replace("ksa-deals", "deals") && Math.abs(Date.parse(b.backstop_at) - hit.t) <= 60000);
     out.push({
       slot: s.key,
       kind: s.kind,
+      workflow: s.workflow,
       phase: "verdict",
       pass_at: now.toISOString(),
       verdict: guardHit

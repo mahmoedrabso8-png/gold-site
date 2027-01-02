@@ -1419,7 +1419,8 @@ state.dispatches = state.dispatches.filter((d) => Date.now() - new Date(d.ts).ge
 // Ledger phase two: the verdicts this pass earned, written after every check has run.
 try {
   const lr = await gh(`https://api.github.com/repos/${DEALS.repo}/actions/workflows/${DEALS.workflow}/runs?per_page=20`);
-  const judged = ledgerFinish(lr.body?.workflow_runs || []);
+  const jr = await gh(`https://api.github.com/repos/mahmoedrabso8-png/gulf-jobs/actions/workflows/refresh.yml/runs?per_page=20`);
+  const judged = ledgerFinish({ "ksa-deals": lr.body?.workflow_runs || [], refresh: jr.body?.workflow_runs || [] });
   if (judged.length) out.push({ check: "slotLedger", phase: "verdict", rows: judged });
 } catch (e) { out.push({ check: "slotLedger", phase: "verdict", error: e.message }); }
 
