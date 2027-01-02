@@ -110,3 +110,4 @@ populated (10 of 12 cards), so the backstop belongs in the workflow, not in the 
 | 2027-01-02T14:41Z | 2027-01-02:14:00 | skip-closed-day (weekend; card posted 14:12Z #306) | yes | 13m |
 - 2027-01-02T18:11Z | slot 18:00Z | action=dispatched, minsAfterSlot=12 | posted-today record: closed day, 8097 from 01 Jan 22:14Z holds it | run #311 created 18:11:44Z success | no card landed (closed day, decline by design)
 - 2027-01-02T18:25Z | slot 18:00Z | action=skip-closed-day, minsAfterSlot=26 | posted-today record: closed day, 8097 holds it | run #311 (18:11Z) declined by design | no card (closed day)
+- 2027-01-02T18:42Z | slot 18:00Z | action=skip-closed-day, minsAfterSlot=43 | posted-today record: closed day, 8097 holds it | no card (closed day)
