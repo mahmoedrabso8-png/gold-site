@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-26T18:48 Cairo",
+ "source": "live count of every child of https://jobs.maelumatii.com/sitemap.xml (curl, <loc> count)",
+ "children": {
+  "sitemap-pages.xml": {
+   "locs": 917,
+   "job_urls": 91,
+   "page_urls": 826
+  },
+  "sitemap-jobs-1..5.xml": {
+   "locs_each": 1000,
+   "job_urls_each": 1000
+  },
+  "sitemap-jobs-6.xml": {
+   "locs": 429,
+   "job_urls": 429
+  }
+ },
+ "total_locs": 6346,
+ "job_urls": 5520,
+ "page_urls": 826,
+ "same_method_as_yesterday": {
+  "jobs_sitemaps": 5429,
+  "pages_sitemap": 917,
+  "total": 6346
+ },
+ "yesterday_evening_2026_12_25": {
+  "jobs_sitemaps": 5443,
+  "pages_sitemap": 916,
+  "total": 6359
+ },
+ "delta_total": -13,
+ "gsc_jobs_discovered": {
+  "today": 6352,
+  "yesterday": 6320,
+  "delta": 32,
+  "last_read": "2026-12-26",
+  "status": "success"
+ },
+ "note": "Live total moved -13 because jobs close and open with each rebuild (deploy 16:35Z). GSC's discovered number rose 32 and its last read is today, so it has not stalled. The gap changed sign: yesterday GSC was 39 below the live count, today it is 6 above it, which is build timing rather than a trend."
+}

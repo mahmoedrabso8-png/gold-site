@@ -1,0 +1,151 @@
+{
+ "at": "2027-01-02T07:23Z",
+ "property": "sc-domain:maelumatii.com",
+ "config": "config-b",
+ "ui_language": "ar",
+ "performance": {
+  "28d": {
+   "window": "2026-12-04..2026-12-31",
+   "clicks": "2.26K",
+   "impressions": "545K",
+   "ctr": "0.4%",
+   "position": 9.5
+  },
+  "90d": {
+   "window": "2026-10-01..2026-12-31",
+   "clicks": "2.79K",
+   "impressions": "714K",
+   "ctr": "0.4%",
+   "position": 11.1
+  },
+  "report_modified": "3h before read",
+  "previous_28d": {
+   "window": "2026-12-03..2026-12-30",
+   "clicks": "2.27K",
+   "impressions": "553K",
+   "position": 9.7
+  }
+ },
+ "country_hubs": {
+  "filter": "page URLs containing jobs.maelumatii.com/country/",
+  "28d": {
+   "window": "2026-12-04..2026-12-31",
+   "clicks": 5,
+   "impressions": 156,
+   "ctr": "3.2%",
+   "position": 27.8,
+   "rows": {
+    "kuwait": [
+     3,
+     66
+    ],
+    "uae": [
+     2,
+     39
+    ],
+    "uae-p4": [
+     0,
+     14
+    ],
+    "qatar-p2": [
+     0,
+     12
+    ],
+    "bahrain-p2": [
+     0,
+     9
+    ],
+    "saudi-p13": [
+     0,
+     5
+    ],
+    "saudi-p16": [
+     0,
+     3
+    ],
+    "saudi-p20": [
+     0,
+     3
+    ],
+    "kuwait-p2": [
+     0,
+     1
+    ],
+    "uae-p14": [
+     0,
+     1
+    ]
+   },
+   "note": "main hub pages for saudi, qatar, bahrain, oman have zero impressions; only paginated variants appear"
+  },
+  "7d": {
+   "window": "2026-12-25..2026-12-31",
+   "clicks": 0,
+   "impressions": 0,
+   "ctr": "NaN",
+   "position": "no data"
+  }
+ },
+ "pages": {
+  "report_last_update": "2026-12-28",
+  "indexed": "2.94K",
+  "not_indexed": "19.5K",
+  "reasons": {
+   "404": 6578,
+   "alternate_canonical": 1944,
+   "noindex": 1468,
+   "redirect": 361,
+   "robots": 43,
+   "duplicate_without_canonical": 42,
+   "redirect_error": 3,
+   "server_error_5xx": 1,
+   "crawled_not_indexed": 5369,
+   "duplicate_google_canonical": 3
+  },
+  "reasons_shown": "10 of 12"
+ },
+ "sitemaps": [
+  {
+   "url": "https://www.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-28",
+   "last_read": "2026-12-28",
+   "pages": 143
+  },
+  {
+   "url": "https://uaejobs.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-16",
+   "last_read": "2027-01-02",
+   "pages": 6200
+  },
+  {
+   "url": "https://jobs.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-08",
+   "last_read": "2027-01-02",
+   "pages": 6200
+  },
+  {
+   "url": "https://qahwa.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-03",
+   "last_read": "2027-01-02",
+   "pages": 167
+  },
+  {
+   "url": "https://tools.maelumatii.com/sitemap.xml",
+   "submitted": "2026-11-30",
+   "last_read": "2026-12-31",
+   "pages": 99
+  },
+  {
+   "url": "https://mobiles.maelumatii.com/sitemap.xml",
+   "submitted": "2026-11-28",
+   "last_read": "2027-01-02",
+   "pages": 371
+  }
+ ],
+ "uaegold_sitemap_listed": false,
+ "manual_actions": "none",
+ "security_issues": "none",
+ "screenshots": [
+  "/downloads/cloud-browser-20270102-072046.png (28d, /country/uae filter)"
+ ]
+}

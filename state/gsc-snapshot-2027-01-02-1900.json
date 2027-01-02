@@ -1,0 +1,104 @@
+{
+ "read_at": "2027-01-02T18:20-18:23 Cairo",
+ "property": "sc-domain:maelumatii.com",
+ "properties_total": 1,
+ "note": "one domain property; no per-subdomain properties. Subdomain splits below are sitemap entries inside it.",
+ "config": "config-b",
+ "ui_language": "ar",
+ "performance": {
+  "report_modified": "~3.5h before the read (~12:50Z)",
+  "28d": {
+   "window": "2026-12-04..2026-12-31",
+   "clicks": "2.26K",
+   "impressions": "545K",
+   "ctr": "0.4%",
+   "position": 9.5
+  },
+  "90d": {
+   "window": "2026-10-01..2026-12-31",
+   "clicks": "2.79K",
+   "impressions": "714K",
+   "ctr": "0.4%",
+   "position": 11.1
+  },
+  "previous_28d": {
+   "window": "2026-12-03..2026-12-30",
+   "clicks": "2.27K",
+   "impressions": "553K",
+   "position": 9.7
+  },
+  "unchanged_since_0723Z_read": true
+ },
+ "pages": {
+  "report_last_modified": "2026-12-28",
+  "indexed": "2.94K",
+  "not_indexed": "19.5K",
+  "reasons_shown": "11",
+  "reasons": {
+   "404": 6578,
+   "crawled_not_indexed": 5369,
+   "alternate_canonical": 1944,
+   "noindex": 1468,
+   "redirect": 361,
+   "robots": 43,
+   "duplicate_without_canonical": 42,
+   "redirect_error": 3,
+   "server_error_5xx": 1,
+   "duplicate_google_canonical": 3
+  }
+ },
+ "sitemaps": [
+  {
+   "url": "https://www.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-28",
+   "last_read": "2026-12-28",
+   "status": "success",
+   "pages": 143,
+   "live_locs": 148
+  },
+  {
+   "url": "https://uaejobs.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-16",
+   "last_read": "2027-01-02",
+   "status": "success",
+   "pages": 6194,
+   "live_note": "301 -> jobs.maelumatii.com/sitemap.xml"
+  },
+  {
+   "url": "https://jobs.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-08",
+   "last_read": "2027-01-02",
+   "status": "success",
+   "pages": 6194,
+   "live_note": "index of 7 child sitemaps"
+  },
+  {
+   "url": "https://qahwa.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-03",
+   "last_read": "2027-01-02",
+   "status": "success",
+   "pages": 167
+  },
+  {
+   "url": "https://tools.maelumatii.com/sitemap.xml",
+   "submitted": "2026-11-30",
+   "last_read": "2026-12-31",
+   "status": "success",
+   "pages": 99
+  },
+  {
+   "url": "https://mobiles.maelumatii.com/sitemap.xml",
+   "submitted": "2026-11-28",
+   "last_read": "2027-01-02",
+   "status": "success",
+   "pages": 371,
+   "live_locs": 368
+  }
+ ],
+ "manual_actions": "none (read 18:22 Cairo today)",
+ "security_issues": "none (read 18:22 Cairo today)",
+ "watch": {
+  "www_sitemap": "still 2026-12-28, fifth day; status success, 143 discovered against 148 live URLs",
+  "double_read": "uaejobs sitemap 301s to the jobs sitemap: same 6,194 URLs under two entries"
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "read_at": "2026-12-24T10:43+02:00",
+ "source": "GSC Pages report, sitemap filter (pages=SITEMAP&sitemap=<url>), property sc-domain:maelumatii.com",
+ "report_last_update": "2026-12-21",
+ "note": "Pages report filter offers only All known / All submitted / Unsubmitted only + the six sitemaps. No hostname-prefix filter. Counts are sitemap-scoped and dated 21 Dec.",
+ "per_host": {
+  "www.maelumatii.com": {
+   "indexed": 646,
+   "not_indexed": 92,
+   "known": 738
+  },
+  "jobs.maelumatii.com": {
+   "indexed": 384,
+   "not_indexed": 4519,
+   "known": 4903
+  },
+  "uaejobs.maelumatii.com": {
+   "indexed": 74,
+   "not_indexed": 3164,
+   "known": 3238
+  },
+  "mobiles.maelumatii.com": {
+   "indexed": 219,
+   "not_indexed": 244,
+   "known": 463
+  },
+  "qahwa.maelumatii.com": {
+   "indexed": 6,
+   "not_indexed": 161,
+   "known": 167
+  },
+  "tools.maelumatii.com": {
+   "indexed": 23,
+   "not_indexed": 76,
+   "known": 99
+  }
+ },
+ "per_host_reasons": {
+  "www.maelumatii.com": {
+   "discovered_not_indexed": 91,
+   "crawled_not_indexed": 1
+  },
+  "jobs.maelumatii.com": {
+   "noindex": 233,
+   "not_found_404": 12,
+   "crawled_not_indexed": 2504,
+   "discovered_not_indexed": 1769,
+   "duplicate_google_canonical": 1
+  },
+  "uaejobs.maelumatii.com": {
+   "not_found_404": 9,
+   "discovered_not_indexed": 3141,
+   "crawled_not_indexed": 14
+  },
+  "mobiles.maelumatii.com": {
+   "noindex": 4,
+   "redirect": 2,
+   "crawled_not_indexed": 197,
+   "discovered_not_indexed": 41
+  },
+  "qahwa.maelumatii.com": {
+   "discovered_not_indexed": 136,
+   "crawled_not_indexed": 25
+  },
+  "tools.maelumatii.com": {
+   "crawled_not_indexed": 43,
+   "discovered_not_indexed": 33
+  }
+ },
+ "site_wide": {
+  "indexed": 3210,
+  "not_indexed": "19.9K",
+  "reasons": {
+   "not_found_404": 6089,
+   "alternate_page_canonical": 2203,
+   "noindex": 972,
+   "redirect": 273,
+   "robots_blocked": 48,
+   "duplicate_without_canonical": 44,
+   "redirect_error": 3,
+   "server_error_5xx": 1,
+   "crawled_not_indexed": 5030,
+   "duplicate_google_canonical": 2,
+   "forbidden_403": 0,
+   "discovered_not_indexed": 5211
+  }
+ },
+ "arithmetic": {
+  "sum_indexed_in_sitemaps": 1352,
+  "indexed_outside_sitemaps": 1858,
+  "sum_discovered_not_indexed_in_sitemaps": 5211,
+  "sum_crawled_not_indexed_in_sitemaps": 2784
+ }
+}

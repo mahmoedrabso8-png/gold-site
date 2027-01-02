@@ -1,0 +1,72 @@
+{
+ "read_at": "2026-12-26T18:47 Cairo",
+ "property": "sc-domain:maelumatii.com",
+ "source": "Search Console UI, config-b, signed in as zza570310@gmail.com",
+ "manual_actions": "none - لم يتم رصد أي مشاكل",
+ "security_issues": "none - لم يتم رصد أي مشاكل",
+ "pages": {
+  "indexed": 3210,
+  "not_indexed": 19900,
+  "last_update": "2026-12-21",
+  "reasons": {
+   "404": 6089,
+   "Crawled - currently not indexed": 5030,
+   "Alternate page with proper canonical tag": 2203,
+   "noindex": 972,
+   "Page with redirect": 273,
+   "robots.txt": 48,
+   "Duplicate without user-selected canonical": 44,
+   "Redirect error": 3,
+   "Duplicate, Google chose different canonical": 2,
+   "Server error (5xx)": 1
+  }
+ },
+ "performance_28d": {
+  "clicks": 2440,
+  "impressions": 647000,
+  "ctr": "0.4%",
+  "position": 11
+ },
+ "performance_90d": {
+  "clicks": 2450,
+  "impressions": 647000,
+  "ctr": "0.4%",
+  "position": 11,
+  "range": "2026-09-25..2026-12-24",
+  "note": "identical to 28d within rounding: all traffic is inside the last four weeks"
+ },
+ "sitemaps": [
+  {
+   "url": "https://www.maelumatii.com/sitemap.xml",
+   "last_read": "2026-12-24",
+   "pages": 752
+  },
+  {
+   "url": "https://uaejobs.maelumatii.com/sitemap.xml",
+   "last_read": "2026-12-26",
+   "pages": 6352
+  },
+  {
+   "url": "https://jobs.maelumatii.com/sitemap.xml",
+   "last_read": "2026-12-26",
+   "pages": 6352
+  },
+  {
+   "url": "https://qahwa.maelumatii.com/sitemap.xml",
+   "last_read": "2026-12-24",
+   "pages": 167
+  },
+  {
+   "url": "https://tools.maelumatii.com/sitemap.xml",
+   "last_read": "2026-12-26",
+   "pages": 99
+  },
+  {
+   "url": "https://mobiles.maelumatii.com/sitemap.xml",
+   "last_read": "2026-12-26",
+   "pages": 362
+  }
+ ],
+ "indexing_delta_since_morning": "none: 3210 -> 3210 indexed, 19900 -> 19900 not indexed, last update still 2026-12-21",
+ "requests_made": "none - read only"
+}

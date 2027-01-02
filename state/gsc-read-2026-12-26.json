@@ -1,0 +1,69 @@
+{
+ "read_at": "2026-12-26T10:28 Cairo",
+ "property": "sc-domain:maelumatii.com",
+ "manual_actions": "none - No issues detected",
+ "security_issues": "none - No issues detected",
+ "pages": {
+  "indexed": 3210,
+  "not_indexed": 19900,
+  "last_update": "2026-12-21",
+  "reasons": {
+   "Not found (404)": 6089,
+   "Crawled - currently not indexed": 5030,
+   "Alternate page with proper canonical tag": 2203,
+   "Excluded by noindex tag": 972,
+   "Page with redirect": 273,
+   "Blocked by robots.txt": 48,
+   "Duplicate without user-selected canonical": 44,
+   "Redirect error": 3,
+   "Duplicate, Google chose different canonical": 2,
+   "Server error (5xx)": 1
+  }
+ },
+ "performance_28d": {
+  "clicks": 2440,
+  "impressions": 647000,
+  "ctr": "0.4%",
+  "position": 11
+ },
+ "sitemaps": [
+  {
+   "url": "https://www.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-24",
+   "last_read": "2026-12-24",
+   "pages": 752
+  },
+  {
+   "url": "https://uaejobs.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-16",
+   "last_read": "2026-12-25",
+   "pages": 6352
+  },
+  {
+   "url": "https://jobs.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-08",
+   "last_read": "2026-12-25",
+   "pages": 6352
+  },
+  {
+   "url": "https://qahwa.maelumatii.com/sitemap.xml",
+   "submitted": "2026-12-03",
+   "last_read": "2026-12-24",
+   "pages": 167
+  },
+  {
+   "url": "https://tools.maelumatii.com/sitemap.xml",
+   "submitted": "2026-11-30",
+   "last_read": "2026-12-26",
+   "pages": 99
+  },
+  {
+   "url": "https://mobiles.maelumatii.com/sitemap.xml",
+   "submitted": "2026-11-28",
+   "last_read": "2026-12-26",
+   "pages": 362
+  }
+ ],
+ "uaegold_sitemap_listed": false,
+ "note": "uaegold.maelumatii.com retired 22 Dec. Its sitemap is NOT in the property's list, so per the instruction the redirect check is dropped after saying so once."
+}

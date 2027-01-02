@@ -1,0 +1,58 @@
+{
+ "read_at": "2026-12-25T10:15 Cairo",
+ "config": "config-b",
+ "sitemaps": {
+  "www.maelumatii.com": {
+   "discovered": 752,
+   "last_read": "2026-12-24",
+   "status": "Success"
+  },
+  "uaejobs.maelumatii.com": {
+   "discovered": 6320,
+   "last_read": "2026-12-24",
+   "status": "Success"
+  },
+  "jobs.maelumatii.com": {
+   "discovered": 6320,
+   "last_read": "2026-12-25",
+   "status": "Success"
+  },
+  "qahwa.maelumatii.com": {
+   "discovered": 167,
+   "last_read": "2026-12-24",
+   "status": "Success"
+  },
+  "tools.maelumatii.com": {
+   "discovered": 99,
+   "last_read": "2026-12-22",
+   "status": "Success"
+  },
+  "mobiles.maelumatii.com": {
+   "discovered": 364,
+   "last_read": "2026-12-25",
+   "status": "Success"
+  }
+ },
+ "uaegold_sitemap_in_property": false,
+ "pages": {
+  "indexed": 3210,
+  "not_indexed": "19.9K",
+  "last_update": "12/21/26",
+  "top_reasons": {
+   "404": 6089,
+   "alternate_canonical": 2203,
+   "noindex": 972,
+   "redirect": 273,
+   "robots": 48
+  }
+ },
+ "performance_28d": {
+  "clicks": "2.41K",
+  "impressions": "636K",
+  "ctr": "0.4%",
+  "position": 11
+ },
+ "manual_actions": "none",
+ "security_issues": "none",
+ "note": "jobs sitemap discovered 6,320 today vs live 6,362 counted from children on 24 Dec; uaejobs row carries the same 6,320 because its sitemap serves jobs' index"
+}

@@ -1,0 +1,75 @@
+{
+ "read_at": "2026-12-22T09:45 Cairo",
+ "note": "Daily read done on the UAE-hub session lease; the 09:00 wake's parts are covered by this file. Property sc-domain:maelumatii.com, config-b, zza570310@gmail.com.",
+ "uae_hub": {
+  "url": "https://jobs.maelumatii.com/country/uae",
+  "verdict": "URL is not on Google",
+  "page_indexing": "Crawled - currently not indexed",
+  "last_crawl": "2026-12-10 19:25 Cairo",
+  "crawler": "Googlebot smartphone",
+  "crawl_allowed": true,
+  "fetch": "success",
+  "indexing_allowed": true,
+  "user_canonical": "https://jobs.maelumatii.com/country/uae",
+  "google_canonical": "none reported",
+  "point": "last crawl 10 Dec, so Google has not fetched it since before the 18 Dec rebuild"
+ },
+ "sitemaps": [
+  {
+   "url": "https://www.maelumatii.com/sitemap.xml",
+   "type": "index",
+   "submitted": "17/12/2026",
+   "last_read": "17/12/2026",
+   "discovered": 743
+  },
+  {
+   "url": "https://uaejobs.maelumatii.com/sitemap.xml",
+   "type": "sitemap",
+   "submitted": "16/12/2026",
+   "last_read": "21/12/2026",
+   "discovered": 3282
+  },
+  {
+   "url": "https://jobs.maelumatii.com/sitemap.xml",
+   "type": "index",
+   "submitted": "08/12/2026",
+   "last_read": "21/12/2026",
+   "discovered": 4931
+  },
+  {
+   "url": "https://qahwa.maelumatii.com/sitemap.xml",
+   "type": "sitemap",
+   "submitted": "03/12/2026",
+   "last_read": "15/12/2026",
+   "discovered": 167
+  },
+  {
+   "url": "https://tools.maelumatii.com/sitemap.xml",
+   "type": "sitemap",
+   "submitted": "30/11/2026",
+   "last_read": "18/12/2026",
+   "discovered": 99
+  },
+  {
+   "url": "https://mobiles.maelumatii.com/sitemap.xml",
+   "type": "sitemap",
+   "submitted": "28/11/2026",
+   "last_read": "22/12/2026",
+   "discovered": 364
+  }
+ ],
+ "uaegold_sitemap_listed": false,
+ "pages": {
+  "indexed": 3652,
+  "not_indexed": 15942
+ },
+ "manual_actions": "none detected",
+ "security_issues": "none detected",
+ "performance_28d": {
+  "window": "23 Nov - 20 Dec 2026",
+  "clicks": "about 2000 (report rounds to 2K)",
+  "impressions": "542K",
+  "ctr": "0.4%",
+  "position": 11.1
+ }
+}

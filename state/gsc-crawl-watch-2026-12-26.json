@@ -1,0 +1,65 @@
+{
+ "read_at": "2026-12-26T10:14 Cairo",
+ "source": "Search Console URL inspection, config-b, sc-domain:maelumatii.com",
+ "gold": [
+  {
+   "url": "https://www.maelumatii.com/saudi/gold-21k/",
+   "status": "indexed",
+   "last_crawl": "2026-12-15 09:59:47",
+   "baseline": "Dec 15 09:59:47",
+   "moved": false
+  },
+  {
+   "url": "https://www.maelumatii.com/saudi/gold-22k/",
+   "status": "indexed",
+   "last_crawl": "2026-12-25 14:11:11",
+   "baseline": "Dec 18 13:48:05",
+   "moved": true
+  },
+  {
+   "url": "https://www.maelumatii.com/saudi/gold-24k/",
+   "status": "indexed",
+   "last_crawl": "2026-12-24 12:33:24",
+   "baseline": "Dec 18 12:58:52",
+   "moved": true
+  },
+  {
+   "url": "https://www.maelumatii.com/gold-21k/",
+   "status": "indexed",
+   "last_crawl": "2026-12-21 01:47:34",
+   "baseline": "Dec 18 01:21:05",
+   "moved": true
+  },
+  {
+   "url": "https://www.maelumatii.com/gold-22k/",
+   "status": "indexed",
+   "last_crawl": "2026-12-26 02:17:53",
+   "baseline": "Dec 18 04:34:28",
+   "moved": true
+  },
+  {
+   "url": "https://www.maelumatii.com/gold-24k/",
+   "status": "indexed",
+   "last_crawl": "2026-12-26 09:23:22",
+   "baseline": "Dec 17 08:12:49",
+   "moved": true
+  }
+ ],
+ "jobs": [
+  {
+   "url": "https://jobs.maelumatii.com/",
+   "status": "crawled - currently not indexed",
+   "last_crawl": "2026-12-18 11:48:14",
+   "baseline": "Dec 18 11:48:14",
+   "moved": false
+  },
+  {
+   "url": "https://jobs.maelumatii.com/country/uae",
+   "status": "crawled - currently not indexed",
+   "last_crawl": "2026-12-26 07:44:14",
+   "baseline": "Dec 20 08:32:25",
+   "moved": true
+  }
+ ],
+ "note": "Five of six gold URLs re-crawled since 21 Dec after a stall from 15-18 Dec. Both jobs URLs still refuse indexing; the UAE country page was re-crawled today at 07:44 and still refused."
+}

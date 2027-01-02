@@ -1,0 +1,71 @@
+{
+ "note": "One Search Console indexing request per day, rationed. Order set by Main 23 Dec 11:07, amended 14:30. Inspect first: if the page already shows as indexed, skip it and take the next URL without spending an attempt. Stop for the day on the first refusal. If two attempts in a row are refused, stop for a week and say so once. 10:30 Cairo is a conservative slot, not a verified quota-reset time (Google documents a quota but not its reset; the midnight-Pacific figure came from a different API). /gold-coin-price/ was accepted 2026-12-23 and is never to be requested again.",
+ "order": [
+  "https://www.maelumatii.com/en/gold-rate-today/",
+  "https://www.maelumatii.com/en/gold-coin-price/",
+  "https://www.maelumatii.com/uae-gold-markets/",
+  "https://www.maelumatii.com/en/uae-gold-markets/",
+  "https://www.maelumatii.com/used-gold-price/",
+  "https://www.maelumatii.com/en/used-gold-price/"
+ ],
+ "log": [
+  {
+   "date": "2026-12-23",
+   "url": "https://www.maelumatii.com/gold-coin-price/",
+   "outcome": "accepted",
+   "prior_status": "URL is not on Google / URL is unknown to Google",
+   "note": "first of a batch of seven asked the same day; the six after it were refused with the generic submission error"
+  },
+  {
+   "date": "2026-12-23",
+   "url": "https://www.maelumatii.com/en/gold-rate-today/",
+   "outcome": "refused",
+   "prior_status": "URL is not on Google / Discovered - currently not indexed"
+  },
+  {
+   "date": "2026-12-23",
+   "url": "https://www.maelumatii.com/en/gold-coin-price/",
+   "outcome": "refused",
+   "prior_status": "URL is not on Google / URL is unknown to Google"
+  },
+  {
+   "date": "2026-12-23",
+   "url": "https://www.maelumatii.com/uae-gold-markets/",
+   "outcome": "refused",
+   "prior_status": "URL is not on Google / URL is unknown to Google"
+  },
+  {
+   "date": "2026-12-23",
+   "url": "https://www.maelumatii.com/en/uae-gold-markets/",
+   "outcome": "refused",
+   "prior_status": "URL is not on Google / Discovered - currently not indexed"
+  },
+  {
+   "date": "2026-12-23",
+   "url": "https://www.maelumatii.com/used-gold-price/",
+   "outcome": "refused",
+   "prior_status": "URL is not on Google / URL is unknown to Google"
+  },
+  {
+   "date": "2026-12-23",
+   "url": "https://www.maelumatii.com/en/used-gold-price/",
+   "outcome": "refused",
+   "prior_status": "URL is not on Google / URL is unknown to Google"
+  },
+  {
+   "date": "2026-12-24",
+   "url": "https://www.maelumatii.com/en/gold-rate-today/",
+   "outcome": "accepted",
+   "prior_status": "Page is not indexed: Discovered - currently not indexed (sitemap-declared, HTTP 200, robots index,follow)",
+   "note": "first submit returned a transient 'Something went wrong' while the live test was still running; retried once after the test finished and Google confirmed 'Indexing requested - URL was added to a priority crawl queue'."
+  }
+ ],
+ "closed": {
+  "at": "2026-12-26T10:54 Cairo",
+  "by": "Main",
+  "what": "The daily indexing-request slot is closed for good. The wake is deleted.",
+  "rule": "No scheduled indexing requests. A request is sent by decision, on a page that has changed materially - never because time passed.",
+  "why": "A daily request on a rotating URL became a habit, not a strategy. The thing it solved is solved: /en/gold-rate-today/ was indexed on 24 Dec. The rest are either already indexed or proven not to move on a request (the UAE hub: five visits, five refusals). The quota is small, and repeated requests on a signed-in property put the account under review rather than help it.",
+  "next": "The first request under the new rule is /country/uae, after the rebuild deploys, because that is a change to the page itself. Main sends it and watches the crawl for a week. I tell him when the rebuild lands."
+ }
+}

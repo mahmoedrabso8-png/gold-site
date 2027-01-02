@@ -1,0 +1,71 @@
+{
+ "read_at": "2026-12-24T18:45 Cairo",
+ "property": "sc-domain:maelumatii.com",
+ "config": "config-h (default, signed in)",
+ "sitemaps": {
+  "www.maelumatii.com": {
+   "discovered": 752,
+   "last_read": "2026-12-24",
+   "status": "Success",
+   "type": "index"
+  },
+  "uaejobs.maelumatii.com": {
+   "discovered": 6350,
+   "last_read": "2026-12-23",
+   "status": "Success",
+   "type": "index"
+  },
+  "jobs.maelumatii.com": {
+   "discovered": 6350,
+   "last_read": "2026-12-24",
+   "status": "Success",
+   "type": "index"
+  },
+  "qahwa.maelumatii.com": {
+   "discovered": 167,
+   "last_read": "2026-12-24",
+   "status": "Success",
+   "type": "sitemap"
+  },
+  "tools.maelumatii.com": {
+   "discovered": 99,
+   "last_read": "2026-12-22",
+   "status": "Success",
+   "type": "sitemap"
+  },
+  "mobiles.maelumatii.com": {
+   "discovered": 365,
+   "last_read": "2026-12-24",
+   "status": "Success",
+   "type": "sitemap"
+  }
+ },
+ "jobs_denominator_live": {
+  "total": 6362,
+  "job_urls": 5443,
+  "page_urls": 919,
+  "children": {
+   "sitemap-pages.xml": 919,
+   "sitemap-jobs-1.xml": 1000,
+   "sitemap-jobs-2.xml": 1000,
+   "sitemap-jobs-3.xml": 1000,
+   "sitemap-jobs-4.xml": 1000,
+   "sitemap-jobs-5.xml": 1000,
+   "sitemap-jobs-6.xml": 443
+  }
+ },
+ "pages": {
+  "indexed": 3210,
+  "not_indexed": "19.9K",
+  "reasons": 11,
+  "last_update": "12/21/26"
+ },
+ "performance_28d": {
+  "range": "2026-09-23 to 2026-12-22",
+  "clicks": "2.36K",
+  "impressions": "614K",
+  "ctr": "0.4%",
+  "position": 11.1,
+  "data_age": "3.5 hours"
+ }
+}

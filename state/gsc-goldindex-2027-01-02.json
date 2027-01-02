@@ -1,0 +1,61 @@
+{
+ "at": "2027-01-02T08:07Z",
+ "property": "sc-domain:maelumatii.com",
+ "config": "config-b",
+ "ui_language": "en",
+ "gold": {
+  "https://www.maelumatii.com/gold-21k/": {
+   "last_crawl": "2026-12-30T03:44:12",
+   "baseline": "2026-12-21T01:47:34",
+   "moved": true,
+   "status": "Page is indexed"
+  },
+  "https://www.maelumatii.com/gold-22k/": {
+   "last_crawl": "2027-01-02T01:41:24",
+   "baseline": "2026-12-26T17:34:58",
+   "moved": true,
+   "status": "Page is indexed"
+  },
+  "https://www.maelumatii.com/gold-24k/": {
+   "last_crawl": "2027-01-01T22:07:30",
+   "baseline": "2026-12-26T09:23:22",
+   "moved": true,
+   "status": "Page is indexed"
+  },
+  "https://www.maelumatii.com/saudi/gold-21k/": {
+   "last_crawl": "2026-12-15T09:59:47",
+   "baseline": "2026-12-15T09:59:47",
+   "moved": false,
+   "status": "Page is indexed"
+  },
+  "https://www.maelumatii.com/saudi/gold-22k/": {
+   "last_crawl": "2026-12-25T14:11:11",
+   "baseline": "2026-12-25T14:11:11",
+   "moved": false,
+   "status": "Page is indexed"
+  },
+  "https://www.maelumatii.com/saudi/gold-24k/": {
+   "last_crawl": "2026-12-24T12:33:24",
+   "baseline": "2026-12-24T12:33:24",
+   "moved": false,
+   "status": "Page is indexed"
+  }
+ },
+ "jobs": {
+  "https://jobs.maelumatii.com/": {
+   "last_crawl": "2026-12-31T13:19:01",
+   "baseline": "2026-12-18T11:48:14",
+   "moved": true,
+   "status": "Page is not indexed: Crawled - currently not indexed",
+   "crawl_allowed": true,
+   "fetch": "successful"
+  },
+  "https://jobs.maelumatii.com/country/uae": {
+   "last_crawl": "2027-01-02T00:45:18",
+   "baseline": "2026-12-29",
+   "moved": true,
+   "status": "Page is not indexed: Crawled - currently not indexed"
+  }
+ },
+ "saudigoldprices_search": "google.com search for the host returned only www.maelumatii.com results; no saudigoldprices host shown (same as 28 Dec, not evidence either way)"
+}

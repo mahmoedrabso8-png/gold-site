@@ -1,0 +1,82 @@
+{
+ "read_at": "2027-01-02T18:22Z (GSC) + 18:44Z (live sitemap count)",
+ "property": "sc-domain:maelumatii.com",
+ "jobs_sitemap": {
+  "url": "https://jobs.maelumatii.com/sitemap.xml",
+  "gsc_discovered": 6194,
+  "gsc_last_read": "2027-01-02",
+  "gsc_status": "success",
+  "live_count": {
+   "pages": 901,
+   "job_urls": 5261,
+   "total": 6162,
+   "children": {
+    "sitemap-pages": 901,
+    "sitemap-jobs-1": 1000,
+    "sitemap-jobs-2": 1000,
+    "sitemap-jobs-3": 1000,
+    "sitemap-jobs-4": 1000,
+    "sitemap-jobs-5": 1000,
+    "sitemap-jobs-6": 261
+   }
+  },
+  "trend": {
+   "2026-12-27_evening": 6338,
+   "2027-01-02_morning": 6200,
+   "2027-01-02_evening": 6194,
+   "live_now": 6162
+  },
+  "verdict": "no stall, no reversal: 6338 -> 6194 over five days while the live file holds 6162; GSC reads 32 above live, which is the lag of one build"
+ },
+ "pages": {
+  "indexed": "2.94K",
+  "not_indexed": "19.5K",
+  "last_update": "2026-12-28",
+  "moved_since_0723Z": false
+ },
+ "sitemaps": [
+  {
+   "url": "https://www.maelumatii.com/sitemap.xml",
+   "last_read": "2026-12-28",
+   "status": "success",
+   "pages": 143
+  },
+  {
+   "url": "https://uaejobs.maelumatii.com/sitemap.xml",
+   "last_read": "2027-01-02",
+   "status": "success",
+   "pages": 6194
+  },
+  {
+   "url": "https://jobs.maelumatii.com/sitemap.xml",
+   "last_read": "2027-01-02",
+   "status": "success",
+   "pages": 6194
+  },
+  {
+   "url": "https://qahwa.maelumatii.com/sitemap.xml",
+   "last_read": "2027-01-02",
+   "status": "success",
+   "pages": 167
+  },
+  {
+   "url": "https://tools.maelumatii.com/sitemap.xml",
+   "last_read": "2026-12-31",
+   "status": "success",
+   "pages": 99
+  },
+  {
+   "url": "https://mobiles.maelumatii.com/sitemap.xml",
+   "last_read": "2027-01-02",
+   "status": "success",
+   "pages": 371
+  }
+ ],
+ "performance_28d": {
+  "window": "2026-12-04..2026-12-31",
+  "clicks": "2.26K",
+  "impressions": "545K",
+  "ctr": "0.4%",
+  "position": 9.5
+ }
+}
