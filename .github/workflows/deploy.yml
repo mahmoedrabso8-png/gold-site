@@ -79,7 +79,7 @@ jobs:
             # in production (28 Dec 2026).
             git fetch -q origin main
             if git rebase --autostash -q FETCH_HEAD; then
-              git push -q origin HEAD:main && exit 0
+              : # rebased onto main; the workflow guard below decides whether it may be pushed
             else
               # A rebase conflict is not transient: another workflow committed a reading at the same
               # moment, and retrying cannot fix it - on 28 Dec 2026 a conflict here spent the whole
@@ -91,10 +91,28 @@ jobs:
               git show FETCH_HEAD:data/dgjg-history.json > /tmp/dgjg-theirs.json
               node scripts/merge-dgjg-archive.mjs /tmp/dgjg-ours.json /tmp/dgjg-theirs.json > data/dgjg-history.json || exit 1
               cp data/dgjg-history.json /tmp/dgjg-ours.json
-              git reset -q --soft FETCH_HEAD
+              # A MIXED reset, not --soft. --soft moves HEAD but leaves the index built from the
+              # older checkout, so the commit that followed carried the whole old tree and silently
+              # reverted whatever main had gained since. On 1 Jan 2027 that included a
+              # .github/workflows/watchdog.yml change, and GitHub refused the push at this step with a
+              # message about App permissions that named neither the file's origin nor this line (run
+              # 53147585307). A mixed reset makes the commit's diff exactly the one data file.
+              git reset -q FETCH_HEAD
               git add data/dgjg-history.json
               git commit -q -m "chore: dgjg price archive [skip ci]"
             fi
+            # This step never pushes a workflow change. The token has contents: write but not
+            # workflows, and that guardrail is deliberate: a price-archive job that can rewrite
+            # .github/workflows is a bigger surface than the problem (Main, 2 Jan 2027). Fail here,
+            # where the line names the cause, instead of letting GitHub refuse the push three times.
+            if git diff --name-only FETCH_HEAD HEAD | grep -q '^\.github/workflows/'; then
+              echo "dgjg archive: refusing to push - the commit to push changes .github/workflows,"
+              echo "which this job's token may not update. The reading is fine; the tree it was built"
+              echo "on is stale. Files:"
+              git diff --name-only FETCH_HEAD HEAD -- .github/workflows
+              exit 1
+            fi
+            git push -q origin HEAD:main && exit 0
             sleep 4
           done
           exit 1
