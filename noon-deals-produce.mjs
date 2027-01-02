@@ -153,13 +153,21 @@ const pct = pick ? Math.floor((1 - pick.price / pick.strike) * 100) : 0;
 // The store's title, cut for reading only: noon appends campaign strings ("مع هدايا حصرية…",
 // "- نسخة الشرق الأوسط"), and a card that ends mid-parenthesis reads like a broken scrape. The model
 // name survives; nothing else is touched, and every number on the card comes from the JSON-LD.
-const cardName = (raw) => {
+const cardName = (raw, shortName) => {
+  // Main, 2 Jan 2027: a name cut mid-phrase reads as something we did not finish. When the producer
+  // knows a short name that is a name - the maker's own model line plus the category - the card uses
+  // it. Otherwise the cut drops trailing connectors so the line never ends on "and".
+  if (shortName && String(shortName).trim()) return String(shortName).replace(/\s+/g, ' ').trim();
   let name = String(raw).replace(/\s+/g, ' ').trim();
   const paren = name.indexOf(' (');
   if (paren >= 25) name = name.slice(0, paren).trim();
   name = name.replace(/\s+-\s+نسخة الشرق الأوسط.*$/, '').trim();
   name = name.replace(/\s+-\s+Middle East Version\b/i, '').trim();
-  if (name.length > 78) name = name.slice(0, 75).replace(/[\s،,-]+\S*$/, '') + '…';
+  if (name.length > 78) {
+    name = name.slice(0, 75).replace(/[\s،,-]+\S*$/, '');
+    name = name.replace(/[\s،,-]+(and|with|for|plus|و|مع|من|في|على|إلى|عن|أو)$/i, '');
+    name += '…';
+  }
   return name;
 };
 
@@ -183,7 +191,7 @@ const buildCardText = (pick, pct, readMs) => {
   const validText = fmtRiyadh(pick.validMs, true);
   const readText = fmtRiyadh(readMs, true);
   const lines = [];
-  lines.push(`🟡 نون السعودية | ${cardName(pick.name)}`);
+  lines.push(`🟡 نون السعودية | ${cardName(pick.name, pick.shortName || pick.short_name)}`);
   const offersNote = pick.offersPrice > 0 && pick.offersPrice < pick.price ? ' (قبل عروض الخصم)' : '';
   if (pick.listPrice) {
     // Main, 2 Jan 2027: when the struck-through number is the maker's list price - the same number
