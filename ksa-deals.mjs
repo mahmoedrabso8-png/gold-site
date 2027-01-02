@@ -28,7 +28,13 @@ const CHECK=process.env.KSA_DEALS_CHECK||'data/ksa-deals-last-check.json'; // en
 const LEAD_CARD=process.env.KSA_LEAD_CARD||'';
 const LEAD_SLOT=process.env.KSA_SLOT_SECOND||'';
 const LEAD_PRICE=LEAD_CARD.startsWith('price:');
-function say(reason,posted){console.log(reason);try{fs.writeFileSync(CHECK,JSON.stringify({checked_at:new Date().toISOString(),due:(posted&&posted.id)||null,posted:posted||null,reason,lead:LEAD_CARD?{card:LEAD_CARD,slot:LEAD_SLOT||null,read_at:new Date().toISOString()}:null},null,1)+'\n');}catch(e){console.log('check record not written:',e.message);}}
+// Declines are kept for the rest of the run and carried into every record (Main, 2 Jan 2027): the price
+// card's refusal used to be printed and then overwritten by the run's closing line. The declaration is
+// part of this block on purpose - 1dfa095 replaced the record assembly and left `declines` undeclared,
+// which node --check cannot see and no test could reach, so the next poster run would have died at the
+// end of its work. Keep the two together.
+const declines=[];
+function say(reason,posted){console.log(reason);try{fs.writeFileSync(CHECK,JSON.stringify(checkRecord({checkedAt:new Date().toISOString(),due:(posted&&posted.id)||null,posted:posted||null,declines,lead:LEAD_CARD?{card:LEAD_CARD,slot:LEAD_SLOT||null,read_at:new Date().toISOString()}:null,reason}),null,1)+'\n');}catch(e){console.log('check record not written:',e.message);}}
 const MIN_GAP_MIN=50, MAX_LATE_H=12, MAX_LATE_TIP_H=26;
 if(!TOKEN)throw new Error('bot token missing');
 const api=(m,b)=>telegramFetch(`https://api.telegram.org/bot${TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json());

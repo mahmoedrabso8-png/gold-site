@@ -47,3 +47,20 @@ assert.match(red.why, /declined 3 times/);
 assert.match(red.why, /still the same snapshot/, 'the newest reason is the one named');
 assert.equal(declineEscalation({ declines: three, slot: '2027-01-04T13:00:00+03:00', now: at + 5 * 60000 }).red, false, 'yesterday\'s declines do not follow the day');
 console.log('ksa-deals-check: escalation ok');
+
+// The lead field and the declines share one record and neither erases the other (Main, 2 Jan 2027).
+const withLead = checkRecord({ checkedAt: '2027-01-03T10:00:05Z', declines: [decline], lead: { card: 'price:2027-01-03', slot, read_at: '2027-01-03T09:59:00Z' }, reason: 'Price card not posted: x' });
+assert.equal(withLead.lead.card, 'price:2027-01-03');
+assert.equal(withLead.declined.length, 1, 'the lead field does not displace the decline');
+assert.equal('lead' in checkRecord({ checkedAt: '2027-01-03T10:00:05Z', reason: 'x' }), false, 'no lead, no field');
+console.log('ksa-deals-check: lead ok');
+
+// 1dfa095 replaced the poster's record assembly and left `declines` undeclared: node --check cannot see
+// that and no test could reach it, so the next poster run would have died at the end of its work. The
+// declaration and its use are one contract, so the test holds them together.
+import fs from 'node:fs';
+const poster = fs.readFileSync(new URL('../ksa-deals.mjs', import.meta.url), 'utf8');
+assert.match(poster, /const declines\s*=\s*\[\]/, 'the poster declares the decline list it carries into every record');
+assert.match(poster, /checkRecord\(\{[^}]*declines/, 'the poster passes the decline list to checkRecord');
+assert.match(poster, /escalateDeclines\(\)/, 'the poster still escalates a repeated decline');
+console.log('ksa-deals-check: poster wiring ok');

@@ -10,9 +10,12 @@
 //
 // Declines are carried in every record the run writes after them, so the last write of the run still
 // says what was declined and why.
-export function checkRecord({ checkedAt, due = null, posted = null, declines = [], reason }) {
+export function checkRecord({ checkedAt, due = null, posted = null, declines = [], lead = null, reason }) {
   const rec = { checked_at: checkedAt, due: due || null, posted: posted || null };
   if (declines && declines.length) rec.declined = declines;
+  // The lead pass records which card it dispatched this run for (Main, 2 Jan 2027). Carried through here
+  // so the record has one writer and the poster never assembles JSON by hand.
+  if (lead) rec.lead = lead;
   rec.reason = reason;
   return rec;
 }
