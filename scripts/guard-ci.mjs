@@ -242,8 +242,29 @@ try {
 }
 
 console.log(JSON.stringify({ attention, acted, notes }, null, 1));
+
+// Per-target verdicts (Main, 2 Jan 2027). On 2 Jan this pass was awake, refused the gold 06:00Z card
+// because it could not tell whether it posted, and that refusal was reported as one verdict for the whole
+// run. The three targets are separate jobs with separate owners: uncertainty about the gold card must not
+// be readable as uncertainty about the KSA tip, and each line here says which target refused and why.
+// Each target already runs in its own try/catch above, so one refusal cannot stop another's dispatch; this
+// makes the record say the same thing the code does.
+const TARGETS = ['gold', 'deals', 'price'];
+const refused = [];
+for (const t of TARGETS) {
+  const mine = attention.filter((x) => String(x).startsWith(t));
+  const done = acted.filter((x) => String(x.label || x.key || '').startsWith(t));
+  const line = mine.length
+    ? `REFUSED - ${mine.join('; ')}`
+    : done.length
+      ? `acted - ${done.map((x) => x.key || x.label).join(', ')}`
+      : 'no refusal, nothing to dispatch';
+  console.log(`${t}: ${line}`);
+  if (mine.length) refused.push(t);
+}
+
 if (attention.length) {
-  console.log(`ATTENTION: ${attention.length} item(s) need a person`);
+  console.log(`ATTENTION: ${attention.length} item(s) need a person, on ${refused.join(', ') || 'no named target'}`);
   process.exit(1);
 }
 console.log('nothing to report');

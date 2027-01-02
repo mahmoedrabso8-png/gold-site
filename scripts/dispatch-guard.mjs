@@ -616,7 +616,13 @@ async function dealsPass() {
     // day (14:02Z on 20 Dec), which turns the backstop into the primary and makes the dispatch count
     // meaningless: every dispatch would be ours. Ten minutes clears the :07 cron with room for
     // GitHub's own start delay while leaving a same-day card (validity 23:59Z) ten hours of margin.
-    const DEALS_GRACE_MS = 10 * 60e3;
+    // Main, 2 Jan 2027: the poster's own cron has not fired at :07 or :37 since 18 Dec - 41 scheduled runs
+    // in the record, two of them in the 08:00 hour and none since - so the ten minutes were spent waiting
+    // for something that does not arrive. On the slot-anchored pass the guard IS the primary: a card due at
+    // its slot is dispatched at its slot. The thirty-minute pass keeps the ten-minute grace, so it stays a
+    // second net rather than a second primary. The grace itself is unchanged for every other caller.
+    const SLOT_PRIMARY = process.env.SLOT_PRIMARY === "1";
+    const DEALS_GRACE_MS = SLOT_PRIMARY ? 0 : 10 * 60e3;
     const dueAll = all.filter(
       (x) => x.status === "queued" && Date.parse(x.send_at) + DEALS_GRACE_MS <= now && Date.parse(x.expire_at) > now
     );
