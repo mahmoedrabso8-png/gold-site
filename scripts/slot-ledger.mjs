@@ -15,7 +15,11 @@ import fs from "node:fs";
 
 const LEDGER = process.env.SLOT_LEDGER || "/home/sandbox/.state/slot-ledger.jsonl";
 const BACKSTOP = process.env.BACKSTOP_LOG || "/home/sandbox/.state/backstop-dispatches.jsonl";
+// 08:00, 14:00 and 16:00 are the tip/store slots this ledger measures. 10:00 is the KSA price card,
+// which the guard dispatches at slot+12 by design (its own ten-minute grace, which Main has told me not
+// to touch), so it gets its own verdicts and is never counted as a missed tip.
 export const DEALS_SLOTS_UTC = [8, 10, 14, 16];
+const isPriceSlot = (h) => h === 10;
 
 function readJsonl(file) {
   try {
@@ -38,12 +42,18 @@ export function writeSlotLedger(runs, now = new Date()) {
       .map((r) => ({ r, t: Date.parse(r.created_at) }))
       .filter(({ t }) => t >= slot && t <= slot + 30 * 60000)
       .sort((a, b) => a.t - b.t)[0];
-    if (!hit) { rows.push({ slot: key, pass_at: now.toISOString(), verdict: "no-run-by-30min" }); continue; }
+    if (!hit) {
+      rows.push({ slot: key, pass_at: now.toISOString(), kind: isPriceSlot(h) ? "price" : "tip", verdict: isPriceSlot(h) ? "price-no-run-by-30min" : "no-run-by-30min" });
+      continue;
+    }
     const guardHit = backstops.find((b) => Math.abs(Date.parse(b.backstop_at) - hit.t) <= 60000);
     rows.push({
       slot: key,
       pass_at: now.toISOString(),
-      verdict: guardHit ? "guard-dispatched" : (hit.t - slot <= 10 * 60000 ? "run-within-10min" : "run-late"),
+      kind: isPriceSlot(h) ? "price" : "tip",
+      verdict: guardHit
+        ? (isPriceSlot(h) ? "price-dispatched-by-guard" : "guard-dispatched")
+        : (hit.t - slot <= 10 * 60000 ? "run-within-10min" : "run-late"),
       run: `#${hit.r.run_number}`,
       run_id: hit.r.id,
       event: hit.r.event,
