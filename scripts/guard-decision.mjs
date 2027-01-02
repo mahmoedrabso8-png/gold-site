@@ -80,6 +80,13 @@ export function decideSlot({ now, dueAt, graceMs, runs, attemptAt, lastCheck, la
       why: `${label}: run ${num} recorded that it posted ${rec.posted.id} as message ${rec.posted.message_id} and the card is still missing - the write did not land. Not dispatching: that would post it twice.`,
     };
   }
+  // A record that says the run declined BY DESIGN (closed day, minimum-gap deferral) is an answer, not a
+  // hole (Main, 2 Jan 2027: on a closed day this raised an attention item twice, and a guard that cries
+  // twice a day on a healthy day is one people stop reading). Before this branch existed the guard had
+  // no record at all to read, which is why a correct closed-day skip looked like a lost card.
+  if (rec.action === 'skipped-by-design' || /closed day|minimum gap|deferred/i.test(rec.reason || '')) {
+    return { action: 'skip', why: `${label}: run ${num} skipped it by design ("${rec.reason || rec.action}") - not an attention item` };
+  }
   if (retryOnDecline) {
     return {
       action: 'dispatch',

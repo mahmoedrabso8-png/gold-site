@@ -45,6 +45,19 @@ async function send(text) {
 // أو تشغيل يدوي) يُنسب إلى آخر فتحة مرّت، فتشغيلان لنفس الفتحة لا ينشران مرتين مهما كان التوقيت.
 // السجل في data/telegram-price-state.json ويُرفع مع كل نشر.
 const STATE_FILE = 'data/telegram-price-state.json';
+// The record the slot guard reads (Main, 2 Jan 2027). Until now a run that declined - closed day,
+// deferred, already posted - wrote its decision into the price state and nothing anywhere else, so
+// guard-decision saw "a run covered the slot, no check record" and raised an attention item twice on a
+// closed day. A refusal that looks like a failure is the same missing fact as a refusal that looks like
+// a success. This file carries what the run decided, in the shape the guard already reads.
+const CHECK_FILE = process.env.GOLD_CHECK_FILE || 'data/gold-last-check.json';
+function noteCheck(action, posted, reason) {
+  try {
+    fs.writeFileSync(CHECK_FILE, JSON.stringify({ checked_at: new Date().toISOString(), action, posted: posted || null, reason: reason || null }, null, 1) + '\n');
+  } catch (e) {
+    console.log('check record not written: ' + e.message);
+  }
+}
 const SLOTS = ['02:00', '06:00', '10:00', '14:00', '18:00', '22:00'];
 // التشغيل يسبق الفتحة دقائق حتى تصل البطاقة مع افتتاحها لا بعد عشر دقائق.
 // نافذة السماح تحدد أي فتحة يخدمها التشغيل، ولا تغيّر موعد الفتحة نفسها.
@@ -240,6 +253,7 @@ async function main() {
     }
     console.log('already posted for ' + step.slot.key + ' (message ' + (step.already.message_id || 'unknown') + ' at ' + step.already.at + '), nothing to do');
     if (changed && !process.env.DRY_RUN) saveState(state);
+    noteCheck('posted-already', { id: step.slot.key, message_id: step.already.message_id }, 'already posted for this slot before this run');
     return;
   }
   if (step.action === 'closed-day') {
@@ -248,12 +262,14 @@ async function main() {
       status: 'skipped', reason: 'closed day: ' + step.closedCard.key + ' already posted (message ' + (step.closedCard.message_id || 'unknown') + '), one card per closed day' });
     if (!process.env.DRY_RUN) saveState(state);
     console.log('skipped ' + step.slot.key + ': closed day, ' + step.closedCard.key + ' already posted as message ' + (step.closedCard.message_id || 'unknown') + ', one card per closed day');
+    noteCheck('skipped-by-design', null, 'closed day: ' + step.closedCard.key + ' already posted (message ' + (step.closedCard.message_id || 'unknown') + '), one card per closed day');
     return;
   }
   if (step.action === 'deferred') {
     recordDecision(state, { key: step.slot.key, day: step.slot.dayKey, slot: step.slot.at.toISOString(), at: now.toISOString(), status: 'deferred', reason: step.reason });
     if (!process.env.DRY_RUN) saveState(state);
     console.log('deferred ' + step.slot.key + ': ' + step.reason + ', minimum gap is 120 minutes');
+    noteCheck('skipped-by-design', null, 'deferred: ' + step.reason + ', minimum gap is 120 minutes');
     return;
   }
   const slot = step.slot;

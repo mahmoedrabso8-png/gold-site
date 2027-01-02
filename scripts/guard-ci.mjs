@@ -133,8 +133,13 @@ try {
     if (runs) {
       // graceMs 0 and attemptAt null: the two branches above already own those cases, so the decision
       // here is only about whether a run actually covered the slot.
+      // The poster writes data/gold-last-check.json on every path, including the closed-day skip that
+      // used to leave no record at all (Main, 2 Jan 2027). Without it this call could not tell a card
+      // declined by rule from a card lost, and reported the worse of the two.
+      let goldCheck = null;
+      try { goldCheck = JSON.parse(fs.readFileSync(GOLD.check, 'utf8')); } catch { goldCheck = null; }
       const d = decideSlot({
-        now, dueAt: slot.at.getTime(), graceMs: 0, runs, attemptAt: null, lastCheck: null,
+        now, dueAt: slot.at.getTime(), graceMs: 0, runs, attemptAt: null, lastCheck: goldCheck,
         label: `gold ${slot.key}`, retryOnDecline: false,
       });
       await actOn(d, { workflow: GOLD.workflow, key: `gold:${slot.key}` });

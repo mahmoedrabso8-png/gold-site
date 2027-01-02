@@ -103,3 +103,25 @@ assert.equal(coveringRun([run('2026-12-30T16:00:00Z')], dueAt).run_number, 224, 
 assert.equal(coveringRun([run('2026-12-30T15:59:59Z')], dueAt), null, 'one second before the slot is not');
 
 console.log('guard-decision: all assertions passed');
+
+// 9. A closed-day skip is an answer, not a hole (Main, 2 Jan 2027). The poster now writes a check record
+//    on every path; before it did, this exact situation raised an attention item twice on a closed day,
+//    because a run covered the slot and there was no record to read.
+{
+  const runs = [run('2027-01-02T14:12:51Z')];
+  const lc = { checked_at: '2027-01-02T14:13:02Z', action: 'skipped-by-design', posted: null,
+               reason: 'closed day: 2027-01-01:22:00 already posted (message 8097), one card per closed day' };
+  const d = decideSlot({ now: at('2027-01-02T14:20:00Z'), dueAt: Date.parse('2027-01-02T14:00:00Z'), graceMs: 0,
+                         runs, attemptAt: null, lastCheck: lc, label: 'gold 2027-01-02:14:00', retryOnDecline: false });
+  assert.equal(d.action, 'skip', 'a closed-day skip must not be an attention item');
+  assert.match(d.why, /by design|closed day/i);
+}
+// 9b. The same record with no by-design marker, and no reason, is still attention: the branch must not
+//     swallow a genuine unknown just because a record exists.
+{
+  const runs = [run('2027-01-02T14:12:51Z')];
+  const lc = { checked_at: '2027-01-02T14:13:02Z', action: 'looked', posted: null, reason: 'nothing due' };
+  const d = decideSlot({ now: at('2027-01-02T14:20:00Z'), dueAt: Date.parse('2027-01-02T14:00:00Z'), graceMs: 0,
+                         runs, attemptAt: null, lastCheck: lc, label: 'gold 2027-01-02:14:00', retryOnDecline: false });
+  assert.equal(d.action, 'attention', 'an unexplained non-post is still attention');
+}
