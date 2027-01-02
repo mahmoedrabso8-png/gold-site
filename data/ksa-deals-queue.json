@@ -1905,7 +1905,7 @@
   "id": "noon-deal-2027-01-02",
   "store": "noon",
   "template": "T6",
-  "status": "queued",
+  "status": "sent",
   "text": "🟡 نون السعودية | DEEBOT T50S OMNI Robot Vacuum\nالسعر على صفحة نون: 2,299 ر.س\nسعر القائمة: 5,599 ر.س — خصم 58% من القائمة، مش من آخر سعر بيع\nالبائع: Ecovacs SA (بيع عبر نون، وليس نون نفسها)\n🔗 https://www.noon.com/saudi-en/deebot-t50s-omni-robot-vacuum-and-mop-25000-pa-with-zerotangle-3-0-and-truedetect-3d-black-2000-w-t50s-omni-black/N70380548V/p/\n⏳ قرأناه من صفحة نون في 2 يناير في 04:59 م، وصلاحيته المعلنة في بيانات الصفحة حتى 3 يناير في 02:59 ص.\nℹ️ الأسعار والعروض بتتغير، تأكد من صفحة المتجر.",
   "text_sha256": "3b365801ec7bbd21",
   "link": "https://www.noon.com/saudi-en/deebot-t50s-omni-robot-vacuum-and-mop-25000-pa-with-zerotangle-3-0-and-truedetect-3d-black-2000-w-t50s-omni-black/N70380548V/p/",
@@ -1927,6 +1927,9 @@
    "fit_kind": "full",
    "fit_weight": 1,
    "read_at": "2027-01-02T13:59:30.756Z"
-  }
+  },
+  "sent_at": "2027-01-02T14:00:08.201Z",
+  "message_id": 618,
+  "label": "وقت النشر: 5:00 م"
  }
 ]

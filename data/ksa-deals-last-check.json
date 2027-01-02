@@ -1,9 +1,9 @@
 {
- "checked_at": "2027-01-02T10:12:44.145Z",
- "due": "price-2027-01-02",
+ "checked_at": "2027-01-02T14:00:08.519Z",
+ "due": "noon-deal-2027-01-02",
  "posted": {
-  "id": "price-2027-01-02",
-  "message_id": 617
+  "id": "noon-deal-2027-01-02",
+  "message_id": 618
  },
- "reason": "Posted price card 617"
+ "reason": "Posted noon-deal-2027-01-02 message 618"
 }
