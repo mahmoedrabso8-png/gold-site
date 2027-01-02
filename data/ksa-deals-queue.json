@@ -1885,5 +1885,20 @@
   "status": "queued",
   "produced_by": "ksa-deals-daily",
   "text_sha256": "c217b394005c0edb"
+ },
+ {
+  "id": "price-2027-01-02",
+  "store": "price",
+  "template": "T5",
+  "status": "sent",
+  "sent_at": "2027-01-02T10:12:44.144Z",
+  "message_id": 617,
+  "source_at": "2027-01-02T09:24:26.191Z",
+  "prices": {
+   "18": 323.33,
+   "21": 377.22,
+   "22": 395.18,
+   "24": 431.11
+  }
  }
 ]
